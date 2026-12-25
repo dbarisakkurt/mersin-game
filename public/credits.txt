@@ -1,0 +1,59 @@
+MERSIN GAME - CREDITS AND THIRD-PARTY NOTICES
+
+Copyright © 2026 Barış Akkurt. All rights reserved.
+The material below belongs to others, or is in the public domain, and stays
+under its own terms.
+
+
+MAP DATA
+
+Streets, coast, river and landmark positions:
+© OpenStreetMap contributors, https://www.openstreetmap.org/copyright
+Available under the Open Database License (ODbL) 1.0:
+https://opendatacommons.org/licenses/odbl/1-0/
+The data was simplified, scaled and partly moved for the game. The adapted map
+data is available under the same license.
+
+
+3D MODELS
+
+All under CC0 1.0 (public domain, credit not required):
+https://creativecommons.org/publicdomain/zero/1.0/
+
+- Kenney, https://kenney.nl
+  Car Kit, City Kit (Commercial), Train Kit, Watercraft Kit
+- 3DAssets.dev, https://3dassets.dev
+  Shipyard and Dry Dock pack
+
+
+NAMES AND LOGOS
+
+This is an unofficial amateur project. Names and logos of real places and
+businesses belong to their owners, who have not endorsed the game.
+
+
+SOFTWARE
+
+three.js, https://threejs.org
+
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

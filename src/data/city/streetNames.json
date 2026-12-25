@@ -1,0 +1,31 @@
+{
+  "words": {
+    "Bulvarı": "Boulevard",
+    "Caddesi": "Avenue",
+    "Cadde": "Avenue",
+    "Cd.": "Avenue",
+    "Blv.": "Boulevard",
+    "Sokağı": "Street",
+    "Sk.": "Street",
+    "Yolu": "Road"
+  },
+  "signs": {
+    "Gazi Mustafa Kemal Bulvarı": "GMK Bulvarı"
+  },
+  "names": {
+    "Sahil Yolu": "Coastal Road",
+    "Çukurova Havalimanı Yolu": "Çukurova Airport Road",
+    "Mersin Üniversitesi Kampüs Alanı": "Mersin University Campus",
+    "Mersin Gıda Toptancıları Sitesi": "Mersin Food Wholesalers",
+    "Üniversite Cd.": "University Avenue",
+    "Sanayi Cd.": "Industry Avenue",
+    "Stadyum Cd.": "Stadium Avenue",
+    "Mezarlık Cadde": "Cemetery Avenue",
+    "Barbaros Hayrettin Paşa Cd.": "Barbaros Hayrettin Pasha Avenue",
+    "Vali Şenol Engin Cd.": "Governor Şenol Engin Avenue",
+    "Avukat Ahmet Boz Cd.": "Ahmet Boz Avenue",
+    "Şehit Üst Teğmen Emrah Şahin Sokağı": "Lieutenant Emrah Şahin Street",
+    "Şehit Uzman Çavuş Mustafa Korkmaz Sokağı": "Sergeant Mustafa Korkmaz Street",
+    "Şehit Emniyet Müdürü Ragıp Ali Bilgen Sk.": "Ragıp Ali Bilgen Street"
+  }
+}

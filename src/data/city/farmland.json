@@ -1,0 +1,29 @@
+{
+  "road": "havalimani",
+  "fields": [
+    {"crop": "orange", "side": "south", "from": 72, "to": 222, "near": 27, "depth": 80},
+    {"crop": "sunflower", "side": "south", "from": 372, "to": 492, "near": 25, "depth": 82},
+    {"crop": "greenhouse", "side": "south", "from": 504, "to": 622, "near": 27, "depth": 80},
+    {"crop": "corn", "side": "south", "from": 634, "to": 744, "near": 25, "depth": 82},
+    {"crop": "lemon", "side": "south", "from": 756, "to": 862, "near": 25, "depth": 82},
+    {"crop": "wheat", "side": "south", "from": 874, "to": 984, "near": 25, "depth": 82},
+    {"crop": "vegetables", "side": "south", "from": 996, "to": 1088, "near": 25, "depth": 82},
+    {"crop": "wheat", "side": "south", "from": 72, "to": 222, "near": 116, "depth": 90},
+    {"crop": "cotton", "side": "south", "from": 242, "to": 360, "near": 122, "depth": 84},
+    {"crop": "ploughed", "side": "south", "from": 380, "to": 550, "near": 116, "depth": 90},
+    {"crop": "stubble", "side": "south", "from": 562, "to": 744, "near": 116, "depth": 90},
+    {"crop": "cotton", "side": "south", "from": 756, "to": 900, "near": 116, "depth": 90},
+    {"crop": "orange", "side": "south", "from": 912, "to": 1088, "near": 116, "depth": 90},
+    {"crop": "cotton", "side": "north", "from": 402, "to": 506, "near": 25, "depth": 94},
+    {"crop": "stubble", "side": "north", "from": 518, "to": 616, "near": 25, "depth": 94},
+    {"crop": "greenhouse", "side": "north", "from": 628, "to": 716, "near": 27, "depth": 72},
+    {"crop": "sunflower", "side": "north", "from": 1034, "to": 1090, "near": 25, "depth": 94}
+  ],
+  "lanes": [
+    {"side": "south", "from": 66, "to": 1090, "offset": 111.5, "width": 4.5}
+  ],
+  "tractors": [
+    {"side": "north", "at": 566, "offset": 42, "paint": "#b3271f"},
+    {"side": "south", "at": 470, "offset": 134, "paint": "#2f6fa8"}
+  ]
+}

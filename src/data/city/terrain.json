@@ -1,0 +1,27 @@
+{
+  "mountains": [
+    { "x": -1480, "z": -520, "radius": 400, "height": 140, "range": "far" },
+    { "x": 1500, "z": -620, "radius": 400, "height": 138, "range": "far" },
+    { "x": -1200, "z": -420, "radius": 260, "height": 84, "range": "mid" },
+    { "x": -1050, "z": -780, "radius": 380, "height": 150, "range": "far" },
+    { "x": -600, "z": -820, "radius": 420, "height": 165, "range": "far" },
+    { "x": -150, "z": -785, "radius": 390, "height": 145, "range": "far" },
+    { "x": 300, "z": -815, "radius": 410, "height": 158, "range": "far" },
+    { "x": 750, "z": -780, "radius": 380, "height": 148, "range": "far" },
+    { "x": 1150, "z": -810, "radius": 400, "height": 155, "range": "far" },
+    { "x": -820, "z": -650, "radius": 280, "height": 105, "range": "mid" },
+    { "x": -380, "z": -635, "radius": 295, "height": 112, "range": "mid" },
+    { "x": 80, "z": -655, "radius": 305, "height": 116, "range": "mid" },
+    { "x": 540, "z": -640, "radius": 285, "height": 108, "range": "mid" },
+    { "x": 960, "z": -650, "radius": 290, "height": 110, "range": "mid" }
+  ],
+  "sailboats": [
+    { "x": -1500, "z": 1500, "rotDeg": 25.8, "hullColor": "#2c5aa0" },
+    { "x": -520, "z": 560, "rotDeg": -18.3, "hullColor": "#c44536" },
+    { "x": 60, "z": 330, "rotDeg": 12.6, "hullColor": "#1a4d6d" },
+    { "x": 420, "z": 300, "rotDeg": 25.8, "hullColor": "#2c5aa0" },
+    { "x": 900, "z": 60, "rotDeg": -11.5, "hullColor": "#c44536" },
+    { "x": -250, "z": 470, "rotDeg": 60, "hullColor": "#1a4d6d" }
+  ],
+  "clouds": { "cover": 0.47, "size": 1.7, "seed": 21.7 }
+}

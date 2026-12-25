@@ -1,0 +1,17 @@
+Mersin Game
+Copyright © 2026 Barış Akkurt. All rights reserved.
+
+The source code, texts, sounds and artwork made for this game may not be copied,
+changed, published or distributed without written permission of the copyright
+holder.
+
+This notice does not cover third-party material, which stays under its own terms:
+
+- Map data © OpenStreetMap contributors, Open Database License (ODbL) 1.0:
+  src/data/city/network.json, and positions elsewhere in src/data/city/ that
+  were taken from OpenStreetMap. That data may be used under the ODbL.
+- three.js, MIT License.
+- 3D models in public/models/, CC0 1.0 (public domain).
+
+Details and full notices are in public/credits.txt.
+Names and logos of real places and businesses belong to their owners.

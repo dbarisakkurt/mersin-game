@@ -1,0 +1,20 @@
+{
+  "roundabouts": [
+    { "id": "abide", "name": "Abide Roundabout", "roads": ["inonu", "istiklal"], "x": 1064, "z": -630, "radius": 28, "width": 13 }
+  ],
+  "underpasses": [
+    { "id": "tulumba", "name": "TULUMBA KAVŞAĞI", "under": "inonu", "over": "gmk", "x": 179, "z": -71, "depth": 5.3, "flat": 32, "ramp": 72 }
+  ],
+  "overpasses": [
+    { "id": "egemenlik", "text": "Egemenlik ulusundur", "road": "gmk", "x": 105, "z": -45 }
+  ],
+  "bikeLanes": [
+    { "road": "silifke", "side": "right", "from": [737, -419], "to": [809, -543], "width": 1.5 }
+  ],
+  "withoutLights": [
+    { "roads": ["gmk", "silifke"], "x": 200, "z": -79 }
+  ],
+  "extraArms": [
+    { "roads": ["gmk", "1314-sokak"], "joins": "cadde-16" }
+  ]
+}

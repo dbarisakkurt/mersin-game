@@ -1,0 +1,23 @@
+{
+  "boxes": [
+    {"x": -1882.3, "z": 1489.1},
+    {"x": -1900.4, "z": 13.3},
+    {"x": -313.7, "z": -1763.9},
+    {"x": 680.6, "z": -348.1},
+    {"x": 1880, "z": -1961}
+  ],
+  "races": [
+    {
+      "id": "forumToSchool",
+      "seconds": 165,
+      "from": {"name": "Forum Mersin", "x": -374.9, "z": 127.7},
+      "to": {"name": "İçel Anatolian High School", "x": -2055.1, "z": 1669.6}
+    },
+    {
+      "id": "garToMarina",
+      "seconds": 145,
+      "from": {"name": "Mersin Railway Station", "x": 1013.4, "z": -595.7},
+      "to": {"name": "Mersin Marina", "x": -879.8, "z": 426.3}
+    }
+  ]
+}

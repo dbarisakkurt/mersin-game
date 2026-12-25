@@ -1,0 +1,146 @@
+{
+  "greeting": [
+    {"tr": "Merhaba!", "en": "Hello!"},
+    {"tr": "Merhaba, nasılsınız?", "en": "Hello, how are you?"},
+    {"tr": "Kolay gelsin!", "en": "Take it easy!"},
+    {"tr": "Hava ne güzel bugün!", "en": "What lovely weather today!"},
+    {"tr": "Pardon, saat kaç?", "en": "Excuse me, what time is it?"}
+  ],
+  "nearMiss": [
+    {"tr": "Yavaş be kardeşim!", "en": "Slow down, brother!"},
+    {"tr": "Önüne baksana!", "en": "Watch where you're going!"},
+    {"tr": "Ayağını gazdan çek!", "en": "Ease off the gas!"},
+    {"tr": "Oha, az kalsın eziyordun!", "en": "Whoa, you nearly ran me over!"},
+    {"tr": "Ehliyeti nereden aldın?", "en": "Where did you get your licence?"}
+  ],
+  "chat": [
+    {"tr": "Ee, daha daha nasılsın?", "en": "So, how are things with you?"},
+    {"tr": "Vallahi çok sıcak!", "en": "I swear, it's so hot!"},
+    {"tr": "Akşam sahile inelim mi?", "en": "Shall we go to the seafront tonight?"},
+    {"tr": "Bir çay içelim ya!", "en": "Let's have a tea!"},
+    {"tr": "Maçı izledin mi?", "en": "Did you watch the match?"},
+    {"tr": "Hayırlısı olsun.", "en": "Hope it turns out well."}
+  ],
+  "sea": [
+    {"tr": "Oh, mis gibi deniz havası!", "en": "Ah, that fresh sea air!"},
+    {"tr": "Deniz bugün çarşaf gibi.", "en": "The sea is flat calm today."},
+    {"tr": "Gün batımına kalalım.", "en": "Let's stay for the sunset."}
+  ],
+  "tea": [
+    {"tr": "Bir çay daha!", "en": "Another tea, please!"},
+    {"tr": "Çay tavşan kanı!", "en": "The tea is brewed just right!"},
+    {"tr": "Usta, şeker var mı?", "en": "Chief, is there any sugar?"},
+    {"tr": "Yanına bir cezerye alalım.", "en": "Let's get some cezerye with it."}
+  ],
+  "tavla": [
+    {"tr": "Şeş beş!", "en": "Six-five!"},
+    {"tr": "Dü şeş! Hadi bakalım!", "en": "Double six! Here we go!"},
+    {"tr": "Bu oyun mars!", "en": "This game is a gammon!"},
+    {"tr": "Zar tutma ama!", "en": "Hey, no loading the dice!"}
+  ],
+  "bus": [
+    {"tr": "10 numara geçti mi?", "en": "Has the number 10 gone by?"},
+    {"tr": "Bu otobüs hep mi geç gelir?", "en": "Is this bus always late?"},
+    {"tr": "Forum'a gider mi?", "en": "Does it go to the Forum?"}
+  ],
+  "fishing": [
+    {"tr": "Rastgele!", "en": "Good luck with the catch!"},
+    {"tr": "Bugün balık yok...", "en": "No fish today..."},
+    {"tr": "Bir levrek kaçırdım, bu kadar!", "en": "I lost a sea bass, this big!"},
+    {"tr": "Şşt, balıkları ürkütme.", "en": "Shh, don't scare the fish."}
+  ],
+  "photo": [
+    {"tr": "Gülümse!", "en": "Smile!"},
+    {"tr": "Deniz de çıksın!", "en": "Get the sea in too!"},
+    {"tr": "Bir tane daha çek!", "en": "Take one more!"}
+  ],
+  "play": [
+    {"tr": "Sıra bende!", "en": "My turn!"},
+    {"tr": "Bir, iki, üç, dört!", "en": "One, two, three, four!"},
+    {"tr": "Anne, bana bak!", "en": "Mum, look at me!"}
+  ],
+  "simit": [
+    {"tr": "Taze simit!", "en": "Fresh simit!"},
+    {"tr": "Gevrek gevrek, sıcak simit!", "en": "Crispy, hot simit!"},
+    {"tr": "Buyur abi!", "en": "Here you go, brother!"}
+  ],
+  "pamukSekeri": [
+    {"tr": "Pamuk şekeri!", "en": "Cotton candy!"},
+    {"tr": "Çocuklar, pamuk şeker!", "en": "Kids, cotton candy!"}
+  ],
+  "tantuni": [
+    {"tr": "Buyurun, tantuni!", "en": "Come and get it, tantuni!"},
+    {"tr": "Bol acılı mı olsun?", "en": "Extra spicy?"},
+    {"tr": "Bir buçuk dürüm, hemen!", "en": "A wrap and a half, coming up!"},
+    {"tr": "Et mi, tavuk mu?", "en": "Beef or chicken?"}
+  ],
+  "doner": [
+    {"tr": "Buyurun, sıcak döner!", "en": "Come on in, hot döner!"},
+    {"tr": "Yarım ekmek mi, dürüm mü?", "en": "Half a loaf or a wrap?"},
+    {"tr": "Yanına bir ayran?", "en": "An ayran with that?"},
+    {"tr": "Yaprak yaprak kesiyorum!", "en": "Sliced thin, just for you!"}
+  ],
+  "hamburger": [
+    {"tr": "Buyurun, sıcak hamburger!", "en": "Come on in, hot hamburgers!"},
+    {"tr": "Kaşarlı mı olsun?", "en": "With cheese?"},
+    {"tr": "Yanına patates ister misin?", "en": "Want fries with that?"}
+  ],
+  "transitCard": [
+    {"tr": "Mersin Kart, dolum yapılır!", "en": "Mersin Kart, sales and top-ups!"},
+    {"tr": "Kartınıza ne kadar yükleyelim?", "en": "How much shall I load on your card?"},
+    {"tr": "Otobüse kartsız binilmez!", "en": "No getting on the bus without a card!"}
+  ],
+  "bubbleTea": [
+    {"tr": "Bubble tea! İncili, buz gibi!", "en": "Bubble tea! With pearls, ice cold!"},
+    {"tr": "Çilekli mi, mangolu mu?", "en": "Strawberry or mango?"},
+    {"tr": "İncisi bol olsun mu?", "en": "Extra pearls?"}
+  ],
+  "fanShop": [
+    {"tr": "Haydi Mersin İdman Yurdu!", "en": "Come on, Mersin İdman Yurdu!"},
+    {"tr": "Forma, atkı, bayrak burada!", "en": "Shirts, scarves and flags here!"},
+    {"tr": "Yeni sezon formaları geldi!", "en": "The new season's shirts are in!"},
+    {"tr": "Formanın arkasına isim yazalım mı?", "en": "Shall we print a name on the back?"}
+  ],
+  "juice": [
+    {"tr": "Taze portakal suyu!", "en": "Fresh orange juice!"},
+    {"tr": "Vitamin deposu, Mersin'in narenciyesi!", "en": "Full of vitamins, Mersin's own citrus!"},
+    {"tr": "Buz gibi limonata!", "en": "Ice-cold lemonade!"}
+  ],
+  "salgam": [
+    {"tr": "Şalgam! Acılı, acısız!", "en": "Şalgam! Spicy or plain!"},
+    {"tr": "Buz gibi şalgam suyu!", "en": "Ice-cold turnip juice!"}
+  ],
+  "cezerye": [
+    {"tr": "Cezerye! Tadına bakın!", "en": "Cezerye! Have a taste!"},
+    {"tr": "Bol cevizli cezerye!", "en": "Cezerye with lots of walnuts!"}
+  ],
+  "corn": [
+    {"tr": "Süt mısır, közde mısır!", "en": "Sweetcorn, grilled corn!"},
+    {"tr": "Sıcak kestane!", "en": "Hot chestnuts!"}
+  ],
+  "bread": [
+    {"tr": "Ekmek yeni çıktı!", "en": "Fresh out of the oven!"},
+    {"tr": "Sıcak pide, sıcak poğaça!", "en": "Hot pide, hot poğaça!"}
+  ],
+  "candy": [
+    {"tr": "Buyurun, lokum ikram edelim!", "en": "Please, have a Turkish delight!"},
+    {"tr": "Akide şekeri, taze taze!", "en": "Rock candy, freshly made!"}
+  ],
+  "clothes": [
+    {"tr": "Buyurun, içeride çeşit çok!", "en": "Come in, there's plenty more inside!"},
+    {"tr": "Sezon sonu indirimi!", "en": "End of season sale!"}
+  ],
+  "gym": [
+    {"tr": "Haydi, son üç tekrar!", "en": "Come on, last three reps!"},
+    {"tr": "İlk ders bizden, buyurun!", "en": "First session is on us, come in!"}
+  ],
+  "realEstate": [
+    {"tr": "Deniz manzaralı dairemiz var!", "en": "We have a flat with a sea view!"},
+    {"tr": "Kiralık mı, satılık mı bakmıştınız?", "en": "Looking to rent or to buy?"}
+  ],
+  "driver": [
+    {"tr": "Yürü be abi!", "en": "Move it, brother!"},
+    {"tr": "Yolun ortasında durulur mu?", "en": "Who stops in the middle of the road?"},
+    {"tr": "Hadi hadi, yeşil yandı!", "en": "Come on, the light is green!"}
+  ]
+}

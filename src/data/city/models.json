@@ -1,0 +1,53 @@
+{
+  "placements": [
+    {"file": "gantry-crane.glb", "y": 1.1, "scale": 1.55, "x": 1322.6, "z": -715.2, "rotDeg": 34.5, "solid": false},
+    {"file": "gantry-crane.glb", "y": 1.1, "scale": 1.55, "x": 1396.8, "z": -766.2, "rotDeg": 34.5, "solid": false},
+    {"file": "tug.glb", "y": -0.6, "scale": 1.15, "x": 1348.9, "z": -585.2, "rotDeg": 109.5},
+    {"file": "store-container.glb", "y": 1.1, "scale": 1.6, "x": 1263.9, "z": -708.8, "rotDeg": 41.4},
+    {"file": "store-container.glb", "y": 1.1, "scale": 1.6, "x": 1275.4, "z": -716.8, "rotDeg": 31.1},
+    {"file": "floodlight.glb", "y": 1.1, "scale": 2.15, "x": 1270.2, "z": -735, "rotDeg": 214.5},
+    {"file": "floodlight.glb", "y": 1.1, "scale": 2.15, "x": 1413.6, "z": -833.5, "rotDeg": 214.5},
+    {"file": "train-diesel-a.glb", "y": 0.55, "scale": 2.6, "x": 964.3, "z": -755.8, "rotDeg": 124.5},
+    {"file": "train-carriage-container-blue.glb", "y": 0.55, "scale": 2.6, "x": 958.3, "z": -751.7, "rotDeg": 124.5},
+    {"file": "train-carriage-container-red.glb", "y": 0.55, "scale": 2.6, "x": 952.3, "z": -747.6, "rotDeg": 124.5},
+    {"file": "train-carriage-container-green.glb", "y": 0.55, "scale": 2.6, "x": 946.3, "z": -743.4, "rotDeg": 124.5},
+    {"file": "train-carriage-tank.glb", "y": 0.55, "scale": 2.6, "x": 940.3, "z": -739.3, "rotDeg": 124.5},
+    {"file": "train-carriage-tank.glb", "y": 0.55, "scale": 2.6, "x": 934.2, "z": -735.2, "rotDeg": 124.5},
+    {"file": "train-carriage-container-blue.glb", "y": 0.55, "scale": 2.6, "x": 928.2, "z": -731, "rotDeg": 124.5},
+    {"file": "train-carriage-container-red.glb", "y": 0.55, "scale": 2.6, "x": 922.2, "z": -726.9, "rotDeg": 124.5},
+    {"file": "bollard.glb", "y": 1.1, "scale": 1.5, "x": 1335.5, "z": -629.4, "rotDeg": 34.5, "count": 9, "step": 24},
+    {"file": "boat-sail-b.glb", "x": -729.4, "y": 0.1, "z": 568.5, "scale": 3.4, "rotDeg": -40.11},
+    {"file": "boat-sail-a.glb", "x": -636, "y": 0.1, "z": 493.1, "scale": 3.2, "rotDeg": 68.75},
+    {"file": "boat-sail-b.glb", "x": 311.6, "y": 0.1, "z": 321.7, "scale": 4, "rotDeg": 51.57},
+    {"file": "boat-sail-a.glb", "x": -339.9, "y": 0.1, "z": 341.6, "scale": 4.2, "rotDeg": -22.92}
+  ],
+  "parkedCars": [
+    {"body": "hatchback", "paint": "#e9e9e6", "share": 14},
+    {"body": "sedan", "paint": "#ecebe7", "share": 14},
+    {"body": "classic", "paint": "#e8e4d6", "share": 4},
+    {"body": "classic", "paint": "#7d1f1c", "share": 2},
+    {"body": "classic", "paint": "#5f7f95", "share": 2},
+    {"body": "crossover", "paint": "#e4e5e4", "share": 3},
+    {"body": "crossover", "paint": "#41474c", "share": 3},
+    {"body": "crossover", "paint": "#a3342a", "share": 2},
+    {"body": "sedan", "paint": "#a9aeb2", "share": 8},
+    {"body": "hatchback", "paint": "#8f969b", "share": 7},
+    {"body": "sedan", "paint": "#2b2e31", "share": 7},
+    {"body": "hatchback", "paint": "#8d1f1c", "share": 5},
+    {"body": "suv", "paint": "#dcdcd8", "share": 7},
+    {"body": "suv", "paint": "#3a3f43", "share": 7},
+    {"body": "hatchback", "paint": "#27476b", "share": 5},
+    {"body": "sedan", "paint": "#1f3550", "share": 4},
+    {"body": "van", "paint": "#efeeea", "share": 9},
+    {"body": "van", "paint": "#7f878c", "share": 3},
+    {"body": "suv", "paint": "#6d1c1d", "share": 2},
+    {"body": "hatchback", "paint": "#c8b48a", "share": 2},
+    {"body": "taxi", "paint": "#e9bf1f", "share": 4}
+  ],
+  "parkedRows": [
+    {"x": -786.8, "z": 425.7, "rotDeg": 24.3, "count": 6, "gap": 5.4},
+    {"x": 1251.6, "z": -712.5, "rotDeg": -55.5, "count": 5, "gap": 5.6},
+    {"x": -463.7, "z": 134.5, "rotDeg": 111.3, "count": 8, "gap": 6},
+    {"x": -456.6, "z": 86.7, "rotDeg": -68.7, "count": 8, "gap": 6}
+  ]
+}

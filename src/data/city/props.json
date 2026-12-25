@@ -1,0 +1,201 @@
+{
+  "picnicTables": [
+    {"x": -696.4, "z": 412.8, "on": "coast", "offset": -18, "rotDeg": 0},
+    {"x": 224.8, "z": 185.9, "on": "coast", "offset": -19, "rotDeg": 90},
+    {"x": 802.8, "z": -210, "on": "coast", "offset": -18, "rotDeg": 0},
+    {"x": -1498.2, "z": 1027.8, "on": "coast", "offset": -18},
+    {"x": -1333.6, "z": 840.2, "on": "coast", "offset": -20, "rotDeg": 90},
+    {"x": -1174.8, "z": 675.4, "on": "coast", "offset": -18}
+  ],
+  "fountains": [
+    {"x": 279.1, "z": 157.4, "on": "coast", "offset": -19.5, "rotDeg": 0, "radius": 3.4},
+    {"x": -1423.9, "z": 933.7, "on": "coast", "offset": -19, "radius": 3.4},
+    {"x": 953.9, "z": -421.3, "on": "coast", "offset": -19, "radius": 3.4}
+  ],
+  "publicToilets": [
+    {"x": 973.8, "z": -446.5, "on": "coast", "offset": -17, "rotDeg": 0},
+    {"x": -1256.8, "z": 748.1, "on": "coast", "offset": -17},
+    {"x": -190.3, "z": 254.8, "on": "coast", "offset": -17}
+  ],
+  "piers": [
+    {"x": 299.3, "z": 145.2, "on": "coast", "offset": -1.6, "rotDeg": 0, "length": 58, "width": 4.6},
+    {"x": -1383.1, "z": 889.7, "on": "coast", "offset": -1.6, "length": 58, "width": 4.6}
+  ],
+  "infoBoards": [
+    {"x": -596.8, "z": 372.7, "on": "coast", "offset": -7.5, "rotDeg": 0, "title": "KÜLTÜR PARK", "subtitle": "YÜRÜYÜŞ • SPOR • SAHİL"},
+    {"x": 722.6, "z": -124.8, "on": "coast", "offset": -7.5, "rotDeg": 0, "title": "AKDENİZ SAHİLİ", "subtitle": "KÜLTÜR PARK • MARİNA"},
+    {"x": -1525.2, "z": 1069.9, "on": "coast", "offset": -8.5, "title": "MEZİTLİ SAHİLİ", "subtitle": "KÜLTÜR PARK • MARİNA →"}
+  ],
+  "simitCarts": [
+    {"x": -250.3, "z": 266.8, "on": "coast", "offset": -6.5, "rotDeg": 180},
+    {"x": -56.1, "z": 230.5, "on": "coast", "offset": -6.5, "rotDeg": 188.59},
+    {"x": 144, "z": 213.8, "on": "coast", "offset": -6.5, "rotDeg": 174.27},
+    {"x": -579.7, "z": 367.5, "on": "coast", "offset": -6.5, "rotDeg": 180},
+    {"x": 470.3, "z": 73, "on": "coast", "offset": -6.5, "rotDeg": 180},
+    {"x": -1474.8, "z": 995.4, "on": "coast", "offset": -6.5, "rotDeg": 180},
+    {"x": 856.1, "z": -270.3, "on": "coast", "offset": -6.5, "rotDeg": 180},
+    {"x": -282.8, "z": 103.3, "on": "gmk", "offset": -16.5, "rotDeg": 180},
+    {"x": 721.4, "z": -532.8, "on": "istiklal", "offset": 8.5, "rotDeg": 180},
+    {"x": 756.2, "z": -562.2, "on": "istiklal", "offset": -8.4, "rotDeg": 180},
+    {"x": 868.7, "z": -579.0, "on": "istiklal", "offset": 8.4, "rotDeg": 180}
+  ],
+  "pamukSekeriCarts": [
+    {"x": -116.4, "z": 240.5, "on": "coast", "offset": -6.4, "rotDeg": 191.46},
+    {"x": 95.4, "z": 220.3, "on": "coast", "offset": -6.4, "rotDeg": 171.41},
+    {"x": -425.6, "z": 318.9, "on": "coast", "offset": -6.4, "rotDeg": 180},
+    {"x": 324, "z": 130.2, "on": "coast", "offset": -6.4, "rotDeg": 180},
+    {"x": -1287.3, "z": 787.7, "on": "coast", "offset": -6.4, "rotDeg": 180},
+    {"x": 911.1, "z": -353.7, "on": "coast", "offset": -6.4, "rotDeg": 180},
+    {"x": 792.6, "z": -555.7, "on": "istiklal", "offset": 8.4, "rotDeg": 180}
+  ],
+  "teaGardens": [
+    {"x": -407, "z": 312.1, "on": "coast", "offset": -19.5, "rotDeg": 0},
+    {"x": -1214.7, "z": 705.5, "on": "coast", "offset": -19.5},
+    {"x": 788.9, "z": -196.4, "on": "coast", "offset": -19.5}
+  ],
+  "foodStands": [
+    {"x": -467.8, "z": 175.7, "on": "gmk", "offset": 19.1, "rotDeg": 180, "type": "tantuni"},
+    {"x": -300, "z": 110.1, "on": "gmk", "offset": -19.1, "rotDeg": 180, "type": "salgam"},
+    {"x": 60.5, "z": -28.6, "on": "gmk", "offset": 19.1, "rotDeg": 180, "type": "juice"},
+    {"x": -1501.4, "z": 808.9, "on": "gmk", "offset": 19.1, "rotDeg": 180, "type": "tantuni"},
+    {"x": 557.2, "z": -930.9, "on": "gmk", "offset": -19.1, "rotDeg": 180, "type": "cezerye"},
+    {"x": 697.1, "z": -194, "on": "inonu", "offset": 19.1, "rotDeg": 180, "type": "tantuni"},
+    {"x": 994.1, "z": -565.1, "on": "inonu", "offset": -19.1, "rotDeg": 180, "type": "salgam"},
+    {"x": -89.3, "z": 173.7, "on": "menderes", "offset": -20, "rotDeg": 180, "type": "juice"},
+    {"x": -19.9, "z": 226.6, "on": "coast", "offset": -10.6, "type": "juice"},
+    {"x": -589.9, "z": 370.5, "on": "coast", "offset": -10.6, "type": "tantuni"},
+    {"x": 209.2, "z": 193.1, "on": "coast", "offset": -10.6, "type": "tantuni"},
+    {"x": -1438.8, "z": 951, "on": "coast", "offset": -10.6, "type": "juice"},
+    {"x": 761, "z": -168.9, "on": "coast", "offset": -10.6, "type": "cezerye"},
+    {"x": 307, "z": 140.5, "on": "coast", "offset": -10.6, "type": "salgam"},
+    {"x": -701.4, "z": 266.4, "on": "gmk", "offset": 19.1, "rotDeg": 180, "type": "juice"},
+    {"x": 788.6, "z": -572.0, "on": "istiklal", "offset": -8.4, "rotDeg": 180, "type": "corn"},
+    {"x": 824.2, "z": -581.1, "on": "istiklal", "offset": -8.4, "rotDeg": 180, "type": "juice"},
+    {"x": 860.1, "z": -593.6, "on": "istiklal", "offset": -8.4, "rotDeg": 180, "type": "salgam"},
+    {"x": 757.1, "z": -544.2, "on": "istiklal", "offset": 8.4, "rotDeg": 180, "type": "cezerye"},
+    {"x": 772.3, "z": -550.2, "on": "istiklal", "offset": 8.4, "rotDeg": 180, "type": "corn"},
+    {"x": 847.4, "z": -570.6, "on": "istiklal", "offset": 8.4, "rotDeg": 180, "type": "tantuni"},
+    {"x": 880.8, "z": -584.4, "on": "istiklal", "offset": 8.4, "rotDeg": 180, "type": "corn"}
+  ],
+  "outdoorGyms": [
+    {"x": 397.3, "z": 97.5, "on": "coast", "offset": -20, "rotDeg": 0},
+    {"x": -1456.1, "z": 971.9, "on": "coast", "offset": -20}
+  ],
+  "tennisCourts": [
+    {"x": -57.5, "z": 230.7, "on": "coast", "offset": -20},
+    {"x": -1133.4, "z": 647.3, "on": "coast", "offset": -20}
+  ],
+  "basketballCourts": [
+    {"x": -101.9, "z": 238, "on": "coast", "offset": -20},
+    {"x": 746.7, "z": -153.8, "on": "coast", "offset": -20}
+  ],
+  "playgrounds": [
+    {"x": 67.2, "z": 222, "on": "coast", "offset": -19},
+    {"x": -1361.9, "z": 868.5, "on": "coast", "offset": -19},
+    {"x": 686.5, "z": -74, "on": "coast", "offset": -19}
+  ],
+  "bikeRacks": [
+    {"x": 32.2, "z": 223.6, "on": "coast", "offset": -25.5},
+    {"x": -1396.8, "z": 904.2, "on": "coast", "offset": -25.5},
+    {"x": -535.7, "z": 354.5, "on": "coast", "offset": -25.5},
+    {"x": 715.5, "z": -114.8, "on": "coast", "offset": -25.5}
+  ],
+  "billboards": [
+    {"x": -651.2, "z": 391.1, "on": "coast", "offset": -28.4, "rotDeg": 180, "style": "board", "title": "MERSİN NARENCİYE", "subtitle": "AKDENİZ'İN GÜNEŞİ SOFRANIZDA", "color": "#d9682e"},
+    {"x": 126.7, "z": 216.7, "on": "coast", "offset": -28.4, "rotDeg": 180, "style": "board", "title": "MERSİN MARİNA", "subtitle": "DENİZE AÇILAN KAPI", "color": "#1d5262"},
+    {"x": 741, "z": -147.6, "on": "coast", "offset": -28.4, "rotDeg": 180, "style": "board", "title": "TANTUNİ FESTİVALİ", "subtitle": "KÜLTÜR PARK • BU HAFTA SONU", "color": "#a5281f"},
+    {"x": -622.1, "z": 235.9, "on": "gmk", "offset": -19, "rotDeg": 180, "style": "column", "title": "KONSER", "subtitle": "MERSİN KÜLTÜR MERKEZİ", "color": "#5b3a7e"},
+    {"x": -84, "z": 25, "on": "gmk", "offset": 19, "rotDeg": 180, "style": "column", "title": "TİYATRO", "subtitle": "HER CUMA 20:00", "color": "#8c3a12"},
+    {"x": 495, "z": -888.9, "on": "gmk", "offset": -19, "rotDeg": 180, "style": "column", "title": "KİTAP FUARI", "subtitle": "YENİŞEHİR • GİRİŞ ÜCRETSİZ", "color": "#1b6d3b"}
+  ],
+  "atms": [
+    {"x": -466.3, "z": 175.2, "on": "gmk", "offset": -18.9, "rotDeg": 180, "brand": "tarim"},
+    {"x": 669.8, "z": -491.4, "on": "istiklal", "offset": 9.9, "rotDeg": 180, "brand": "tarim"},
+    {"x": -367, "z": -25.4, "on": "cadde-20", "offset": 12.4, "rotDeg": 180, "brand": "tarim"},
+    {"x": 688.5, "z": -691.5, "on": "kuvayi-milliye", "offset": 9.4, "rotDeg": 180, "brand": "tarim"}
+  ],
+  "busStops": [
+    {"x": -1918.6, "z": 1157.8, "on": "gmk", "offset": 16.1, "rotDeg": 180, "name": "SOLİ"},
+    {"x": -1520.8, "z": 825.1, "on": "gmk", "offset": -16.1, "rotDeg": 180, "name": "MEZİTLİ"},
+    {"x": -1098.6, "z": 481.8, "on": "gmk", "offset": 16.1, "rotDeg": 180, "name": "KUYULUK"},
+    {"x": -750.3, "z": 285.2, "on": "gmk", "offset": -16.1, "rotDeg": 180, "name": "POZCU"},
+    {"x": -454.2, "z": 170.5, "on": "gmk", "offset": 16.1, "rotDeg": 180, "name": "FORUM"},
+    {"x": -128.8, "z": 43.1, "on": "gmk", "offset": -16.1, "rotDeg": 180, "name": "GÜVENEVLER"},
+    {"x": 83.6, "z": -37.2, "on": "gmk", "offset": 16.1, "rotDeg": 180, "name": "MUĞDAT"},
+    {"x": 376.7, "z": -488.5, "on": "gmk", "offset": 16.1, "rotDeg": 180, "name": "ÇAMLIBEL"},
+    {"x": 525.1, "z": -910.6, "on": "gmk", "offset": -16.1, "rotDeg": 180, "name": "ÜÇOCAK"},
+    {"x": 898.5, "z": -984, "on": "gmk", "offset": 16.1, "rotDeg": 180, "name": "ESKİ OTOGAR"},
+    {"x": 1300.1, "z": -1008.2, "on": "gmk", "offset": -16.1, "rotDeg": 180, "name": "SERBEST BÖLGE"},
+    {"x": -1216.1, "z": -1208.5, "on": "inonu", "offset": 16.1, "rotDeg": 180, "name": "ÜNİVERSİTE"},
+    {"x": -516.7, "z": -679.1, "on": "inonu", "offset": -16.1, "rotDeg": 180, "name": "BARBAROS"},
+    {"x": 8.5, "z": -210.6, "on": "inonu", "offset": 16.1, "rotDeg": 180, "name": "YENİŞEHİR"},
+    {"x": 700.1, "z": -197.5, "on": "inonu", "offset": -16.1, "rotDeg": 180, "name": "KÜLTÜR MERKEZİ"},
+    {"x": 989.2, "z": -561, "on": "inonu", "offset": 16.1, "rotDeg": 180, "name": "GAR"},
+    {"x": 1295.6, "z": -833.8, "on": "inonu", "offset": -16.1, "rotDeg": 180, "name": "LİMAN"},
+    {"x": -630.7, "z": 319.2, "on": "menderes", "offset": -17.1, "rotDeg": 180, "name": "MARİNA"},
+    {"x": -100.8, "z": 175.8, "on": "menderes", "offset": -17.1, "rotDeg": 180, "name": "MÜZE"}
+  ],
+  "destinationSigns": [
+    {"x": -1254.3, "z": 604.7, "on": "gmk", "offset": -17.5, "rotDeg": 90, "destinations": [{"name": "ANTALYA", "km": 480},{"name": "ANAMUR", "km": 220}]},
+    {"x": -2037.4, "z": 1252.3, "on": "gmk", "offset": -17.5, "rotDeg": 90, "destinations": [{"name": "SOLİ ANTİK KENTİ", "km": 1},{"name": "SİLİFKE", "km": 76}]},
+    {"x": -2151.2, "z": 1348.7, "on": "gmk", "offset": -17.5, "rotDeg": 90, "destinations": [{"name": "ANTALYA", "km": 475},{"name": "SİLİFKE", "km": 75}]},
+    {"x": 1049.2, "z": -993.3, "on": "gmk", "offset": 17.5, "rotDeg": -90, "destinations": [{"name": "TARSUS", "km": 27},{"name": "ADANA", "km": 69}]},
+    {"x": 1745.2, "z": -1137.1, "on": "havalimani", "offset": 17.5, "rotDeg": -90, "destinations": [{"name": "TARSUS", "km": 25},{"name": "ADANA", "km": 67}]},
+    {"x": 313, "z": -957, "on": "s-17", "offset": -14, "rotDeg": -90, "destinations": [{"name": "ÇAMLIYAYLA", "km": 82}]}
+  ],
+  "overheadSigns": [
+    {"x": -1447, "z": 763.4, "on": "gmk", "offset": 14.7, "rotDeg": -90, "left": [{"name": "ÜNİVERSİTE"}, {"name": "STADYUM"}], "ahead": [{"name": "ŞEHİR MERKEZİ"}, {"name": "FORUM MERSİN"}], "right": [{"name": "SAHİL YOLU"}, {"name": "MARİNA"}]},
+    {"x": -1388.5, "z": 715, "on": "gmk", "offset": -14.7, "rotDeg": -90, "left": [{"name": "SAHİL YOLU"}], "ahead": [{"name": "MEZİTLİ"}, {"name": "SOLİ ANTİK KENTİ", "tourist": true}], "right": [{"name": "ÜNİVERSİTE"}, {"name": "STADYUM"}]},
+    {"x": -314.8, "z": 116, "on": "gmk", "offset": 14.7, "rotDeg": -90, "left": [{"name": "20. CADDE"}, {"name": "İNÖNÜ BULVARI"}], "ahead": [{"name": "ŞEHİR MERKEZİ"}, {"name": "ARKEOLOJİ MÜZESİ", "tourist": true}]},
+    {"x": -231.2, "z": 82.8, "on": "gmk", "offset": -14.7, "rotDeg": -90, "ahead": [{"name": "FORUM MERSİN"}, {"name": "MEZİTLİ"}], "right": [{"name": "20. CADDE"}, {"name": "İNÖNÜ BULVARI"}]},
+    {"x": -61.7, "z": 17.1, "on": "gmk", "offset": 14.7, "rotDeg": -90, "left": [{"name": "16. CADDE"}, {"name": "İNÖNÜ BULVARI"}], "ahead": [{"name": "ŞEHİR MERKEZİ"}, {"name": "LİMAN"}], "right": [{"name": "MUĞDAT CAMİİ", "tourist": true}, {"name": "ARKEOLOJİ MÜZESİ", "tourist": true}]},
+    {"x": 9.5, "z": -9.5, "on": "gmk", "offset": -14.7, "rotDeg": -90, "left": [{"name": "MUĞDAT CAMİİ", "tourist": true}, {"name": "ARKEOLOJİ MÜZESİ", "tourist": true}], "ahead": [{"name": "FORUM MERSİN"}, {"name": "MEZİTLİ"}], "right": [{"name": "16. CADDE"}, {"name": "İNÖNÜ BULVARI"}]},
+    {"x": 340.5, "z": -285.7, "on": "gmk", "offset": 14.7, "rotDeg": -90, "ahead": [{"name": "OTOGAR"}, {"name": "TARSUS"}], "right": [{"name": "ŞEHİR MERKEZİ"}, {"name": "MERSİN GARI"}]},
+    {"x": 355, "z": -371.4, "on": "gmk", "offset": -14.7, "rotDeg": -90, "left": [{"name": "ŞEHİR MERKEZİ"}, {"name": "MERSİN GARI"}], "ahead": [{"name": "FORUM MERSİN"}, {"name": "MEZİTLİ"}]},
+    {"x": 449.2, "z": -837, "on": "gmk", "offset": 14.7, "rotDeg": -90, "left": [{"name": "AKBELEN BULVARI"}, {"name": "OTOGAR"}], "ahead": [{"name": "TARSUS"}, {"name": "HAVALİMANI"}]},
+    {"x": 506.3, "z": -897.6, "on": "gmk", "offset": -14.7, "rotDeg": -90, "ahead": [{"name": "FORUM MERSİN"}, {"name": "MEZİTLİ"}], "right": [{"name": "AKBELEN BULVARI"}, {"name": "OTOGAR"}]},
+    {"x": 526.4, "z": -911.5, "on": "gmk", "offset": 14.7, "rotDeg": -90, "left": [{"name": "HASTANE"}], "ahead": [{"name": "TARSUS"}, {"name": "HAVALİMANI"}], "right": [{"name": "ŞEHİR MERKEZİ"}, {"name": "METROPOL"}]},
+    {"x": 600.3, "z": -953.4, "on": "gmk", "offset": -14.7, "rotDeg": -90, "left": [{"name": "ŞEHİR MERKEZİ"}, {"name": "METROPOL"}], "ahead": [{"name": "OTOGAR"}, {"name": "MEZİTLİ"}], "right": [{"name": "HASTANE"}]},
+    {"x": 284.2, "z": 14.9, "on": "inonu", "offset": 14.7, "rotDeg": -90, "ahead": [{"name": "ŞEHİR MERKEZİ"}, {"name": "LİMAN"}], "right": [{"name": "SAHİL YOLU"}, {"name": "MARİNA"}]},
+    {"x": 353.7, "z": 41.8, "on": "inonu", "offset": -14.7, "rotDeg": -90, "left": [{"name": "SAHİL YOLU"}, {"name": "MARİNA"}], "ahead": [{"name": "GMK BULVARI"}, {"name": "STADYUM"}]},
+    {"x": 296.1, "z": 71.7, "on": "menderes", "offset": 15.7, "rotDeg": -90, "left": [{"name": "GMK BULVARI"}, {"name": "STADYUM"}], "right": [{"name": "ŞEHİR MERKEZİ"}, {"name": "LİMAN"}]},
+    {"x": 895.8, "z": -451.3, "on": "inonu", "offset": 14.7, "rotDeg": -90, "left": [{"name": "KUVAYİ MİLLİYE CAD."}, {"name": "METROPOL"}], "ahead": [{"name": "MERSİN GARI"}, {"name": "LİMAN"}]},
+    {"x": 940.9, "z": -514.8, "on": "inonu", "offset": -14.7, "rotDeg": -90, "ahead": [{"name": "SAHİL YOLU"}, {"name": "MARİNA"}], "right": [{"name": "KUVAYİ MİLLİYE CAD."}, {"name": "METROPOL"}]},
+    {"x": -318.2, "z": -568.9, "on": "inonu", "offset": 14.7, "rotDeg": -90, "ahead": [{"name": "ŞEHİR MERKEZİ"}, {"name": "LİMAN"}], "right": [{"name": "16. CADDE"}, {"name": "MUĞDAT CAMİİ", "tourist": true}]},
+    {"x": -251.5, "z": -530.4, "on": "inonu", "offset": -14.7, "rotDeg": -90, "left": [{"name": "16. CADDE"}, {"name": "MUĞDAT CAMİİ", "tourist": true}], "ahead": [{"name": "STADYUM"}]},
+    {"x": -1140.9, "z": -1149.8, "on": "inonu", "offset": 14.7, "rotDeg": -90, "ahead": [{"name": "ŞEHİR MERKEZİ"}, {"name": "LİMAN"}], "right": [{"name": "20. CADDE"}, {"name": "FORUM MERSİN"}]},
+    {"x": -1075.5, "z": -1100.3, "on": "inonu", "offset": -14.7, "rotDeg": -90, "left": [{"name": "20. CADDE"}, {"name": "FORUM MERSİN"}], "ahead": [{"name": "STADYUM"}]}
+  ],
+  "cityLimitSigns": [
+    {"x": 2011, "z": -1195, "on": "havalimani", "offset": -17.5, "rotDeg": -90, "city": "MERSİN", "population": "1.950.000", "elevation": 5}
+  ],
+  "trafficSigns": [
+    {"type": "parking", "x": -432.2, "z": 129.6, "rotDeg": 21.3},
+    {"type": "parking", "x": -470, "z": 141, "on": "gmk", "offset": -15, "rotDeg": -90},
+    {"type": "parking", "x": -790.7, "z": 427.5, "rotDeg": 24.3},
+    {"type": "parking", "x": 2410, "z": -1273.5, "rotDeg": -90},
+    {"type": "parking", "x": 2392.5, "z": -1241, "rotDeg": 0}
+  ],
+  "serviceVehicles": [
+    {"type": "bus", "x": 1036.2, "z": -1080.4, "rotDeg": -178.8, "route": "10", "destination": "KÜLTÜR PARK"},
+    {"type": "garbageTruck", "x": 1016.2, "z": -1079.9, "rotDeg": -178.8},
+    {"type": "minivan", "x": 996.2, "z": -1079.5, "rotDeg": -178.8},
+    {"type": "motorcycle", "x": 976.2, "z": -1079.1, "rotDeg": -178.8},
+    {"type": "policeCar", "x": 956.2, "z": -1078.7, "rotDeg": -178.8},
+    {"type": "ambulance", "x": 936.2, "z": -1078.3, "rotDeg": -178.8},
+    {"type": "fireCar", "x": 916.2, "z": -1077.8, "rotDeg": -178.8},
+    {"type": "policeCar", "x": 584, "z": -551.4, "rotDeg": 173.3},
+    {"type": "policeCar", "x": -749.8, "z": 245.4, "rotDeg": 21},
+    {"type": "fireCar", "x": 390.3, "z": -388.9, "rotDeg": -189.6},
+    {"type": "fireCar", "x": -1487.7, "z": 683.2, "rotDeg": -50.1}
+  ],
+  "treeRows": {
+    "sahilMedian": ["palm"],
+    "gmkMedian": ["oak","orange","oak","lemon"],
+    "avenue": ["orange","oak","lemon","pine"],
+    "promenade": ["palm"],
+    "cornichePalms": ["palm","date-palm"],
+    "cornicheLawn": ["stone-pine","lemon","oak","pine","orange"],
+    "cityPark": ["oak","stone-pine","pine","orange"]
+  }
+}
