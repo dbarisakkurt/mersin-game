@@ -11,8 +11,10 @@ const model = () => session.game.page.evaluate(() => {
 const standing = () => session.game.page.evaluate(() => window.__mersin.streetCars.standing.map((left) => ({ ...left })));
 /** Puts the player on the driver's side of a vehicle in the traffic, which then waits. */
 const stopTraffic = (kind) => session.game.page.evaluate(async (wanted) => {
-  const { traffic, player } = window.__mersin;
-  const index = traffic.getColliders().findIndex(({ minZ, maxZ }) => (wanted === 'bus') === maxZ - minZ > 11);
+  const { traffic, player, world } = window.__mersin;
+  // Not beside an underpass, into which the player would fall
+  const isLevel = ({ x, z }) => [-20, 0, 20].every((dx) => [-20, 0, 20].every((dz) => world.groundHeightAt(x + dx, z + dz) === 0));
+  const index = traffic.getColliders().findIndex(({ minZ, maxZ }, i) => (wanted === 'bus') === maxZ - minZ > 11 && isLevel(traffic.positions[i]));
   const beside = () => {
     const { x, y, z, yaw } = traffic.positions[index];
     const { minX, maxX } = traffic.getColliders()[index];
@@ -38,9 +40,15 @@ describe('stealing', () => {
     await session.play();
     const before = (await game.state()).car;
     const parked = await game.page.evaluate(() => {
-      const { world, player } = window.__mersin;
-      const box = world.colliders.find((candidate) => candidate.parked?.data.body && candidate.label === 'park etmiş araba');
-      const [x, z] = [(box.minX + box.maxX) / 2, (box.minZ + box.maxZ) / 2];
+      const { world, player, car } = window.__mersin;
+      const centre = (box) => [(box.minX + box.maxX) / 2, (box.minZ + box.maxZ) / 2];
+      const away = (box) => Math.hypot(centre(box)[0] - car.position.x, centre(box)[1] - car.position.z);
+      const cars = world.colliders.filter((candidate) => candidate.parked);
+      const isAlone = (box) => cars.every((other) => other === box || Math.hypot(centre(other)[0] - centre(box)[0], centre(other)[1] - centre(box)[1]) > 9);
+      // The nearest one: the own car is towed away if it is left far behind
+      const box = cars.filter((candidate) => candidate.parked.data.body && candidate.label === 'park etmiş araba' && isAlone(candidate))
+        .reduce((a, b) => (away(b) < away(a) ? b : a));
+      const [x, z] = centre(box);
       const [yaw, side] = [box.rotY + box.parked.turn, (box.maxX - box.minX) / 2 + 0.8];
       player.placeAt(x + Math.cos(yaw) * side, 0, z - Math.sin(yaw) * side, 0);
       return { x, z, plate: box.parked.data.plate };
@@ -48,7 +56,7 @@ describe('stealing', () => {
     await game.step(0.1);
     expect(await game.isShown('prompt')).toBe(true);
     expect(await game.role('prompt-text').textContent()).toBe('Steal Car');
-    await game.tap('KeyE');
+    await session.useCar();
     expect(await game.isShown('speed-panel')).toBe(true);
     expect((await model()).plate).toBe(parked.plate);
     expect(distance((await game.state()).car, parked)).toBeLessThan(0.5);
@@ -58,7 +66,7 @@ describe('stealing', () => {
     expect(own.own).toBe(true);
 
     // Out again next to it: this one now belongs to the player
-    await game.tap('KeyE');
+    await session.useCar();
     await game.step(0.1);
     expect(await game.role('prompt-text').textContent()).toBe('Enter Car');
     await game.tap('KeyR');
@@ -73,7 +81,7 @@ describe('stealing', () => {
     const target = await stopTraffic(kind);
     expect(target.speed).toBeLessThan(1);
     expect(await game.role('prompt-text').textContent()).toBe('Steal Car');
-    await game.tap('KeyE');
+    await session.useCar();
     const { halfLength, plate } = await model();
     expect(halfLength > 5).toBe(kind === 'bus');
     expect(plate).not.toBe('33 MRS 33');
@@ -98,9 +106,9 @@ describe('stealing', () => {
         return true;
       }, vehicle);
       expect(found, vehicle).toBe(true);
-      await game.tap('KeyE');
+      await session.useCar();
       expect((await model()).vehicle).toBe(vehicle);
-      await game.tap('KeyE');
+      await session.useCar();
       expect(await game.isShown('speed-panel'), vehicle).toBe(false);
     }
   });

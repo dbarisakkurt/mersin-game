@@ -61,9 +61,7 @@ export function buildSailboat(hullColor: number): THREE.Group {
   return boat;
 }
 
-
-
-/** Chain-link style fence around a sports court, with a gate gap on one side. */
+/** Chain-link style fence around a sports court, with a gate gap in the side at -Z or, with `gateSide` 1, at +Z. */
 export function buildCourtFence(
   scene: THREE.Object3D,
   cx: number,
@@ -72,7 +70,8 @@ export function buildCourtFence(
   depth: number,
   height: number,
   colliders: BoxCollider[],
-  label: string
+  label: string,
+  gateSide: 1 | -1 = -1
 ): void {
   const postMat = new THREE.MeshStandardMaterial({ color: 0x3c4247, roughness: 0.5, metalness: 0.6 });
   const meshMat = new THREE.MeshStandardMaterial({
@@ -84,11 +83,12 @@ export function buildCourtFence(
     side: THREE.DoubleSide,
   });
   const gateHalf = 2;
+  const [gateZ, backZ] = [cz + (gateSide * depth) / 2, cz - (gateSide * depth) / 2];
   const sides: Array<{ x: number; z: number; len: number; rotY: number }> = [
-    // North side in two halves, leaving the gate open
-    { x: cx - width / 4 - gateHalf / 2, z: cz - depth / 2, len: width / 2 - gateHalf, rotY: 0 },
-    { x: cx + width / 4 + gateHalf / 2, z: cz - depth / 2, len: width / 2 - gateHalf, rotY: 0 },
-    { x: cx, z: cz + depth / 2, len: width, rotY: 0 },
+    // This side in two halves, leaving the gate open
+    { x: cx - width / 4 - gateHalf / 2, z: gateZ, len: width / 2 - gateHalf, rotY: 0 },
+    { x: cx + width / 4 + gateHalf / 2, z: gateZ, len: width / 2 - gateHalf, rotY: 0 },
+    { x: cx, z: backZ, len: width, rotY: 0 },
     { x: cx - width / 2, z: cz, len: depth, rotY: Math.PI / 2 },
     { x: cx + width / 2, z: cz, len: depth, rotY: Math.PI / 2 },
   ];
@@ -113,18 +113,16 @@ export function buildCourtFence(
       scene.add(post);
     }
   }
-  // Perimeter colliders (gate left open in the middle of the north side)
+  // Perimeter colliders (gate left open)
   const t = 0.25;
   colliders.push(
-    { minX: cx - width / 2, maxX: cx - gateHalf, minZ: cz - depth / 2 - t, maxZ: cz - depth / 2 + t, label },
-    { minX: cx + gateHalf, maxX: cx + width / 2, minZ: cz - depth / 2 - t, maxZ: cz - depth / 2 + t, label },
-    { minX: cx - width / 2, maxX: cx + width / 2, minZ: cz + depth / 2 - t, maxZ: cz + depth / 2 + t, label },
+    { minX: cx - width / 2, maxX: cx - gateHalf, minZ: gateZ - t, maxZ: gateZ + t, label },
+    { minX: cx + gateHalf, maxX: cx + width / 2, minZ: gateZ - t, maxZ: gateZ + t, label },
+    { minX: cx - width / 2, maxX: cx + width / 2, minZ: backZ - t, maxZ: backZ + t, label },
     { minX: cx - width / 2 - t, maxX: cx - width / 2 + t, minZ: cz - depth / 2, maxZ: cz + depth / 2, label },
     { minX: cx + width / 2 - t, maxX: cx + width / 2 + t, minZ: cz - depth / 2, maxZ: cz + depth / 2, label }
   );
 }
-
-
 
 export function flatLine(
   scene: THREE.Object3D,
@@ -140,8 +138,6 @@ export function flatLine(
   line.position.set(x, y, z);
   scene.add(line);
 }
-
-
 
 /** Hard tennis court (tenis kortu) on the Kültür Park corniche. */
 export function buildTennisCourt(
@@ -278,20 +274,19 @@ export function buildTennisCourt(
   buildCourtFence(scene, cx, cz, courtW, courtD, 3.2, colliders, 'tennisCourt');
 }
 
-
-
-/** Outdoor basketball court (basketbol sahası) on the corniche. */
-export function buildBasketballCourt(
+/** Floor, lines and hoops of a basketball court, with the hoops at ±X. */
+export function buildBasketballFloor(
   scene: THREE.Scene,
   cx: number,
   cz: number,
-  colliders: BoxCollider[]
+  colliders: BoxCollider[],
+  color = 0x38618c
 ): void {
   const courtW = BASKETBALL_COURT_SIZE.width;
   const courtD = BASKETBALL_COURT_SIZE.depth;
   const slab = new THREE.Mesh(
     new THREE.BoxGeometry(courtW, 0.14, courtD),
-    new THREE.MeshStandardMaterial({ color: 0x38618c, roughness: 0.88 })
+    new THREE.MeshStandardMaterial({ color, roughness: 0.88 })
   );
   slab.position.set(cx, 0.1, cz);
   slab.receiveShadow = true;
@@ -341,65 +336,77 @@ export function buildBasketballCourt(
     scene.add(arc);
   }
 
-  // Hoops: pole, arm, backboard, rim and net
+  for (const side of [-1, 1] as const) buildBasketballHoop(scene, cx + side * (playW / 2 + 0.7), cz, side, colliders);
+}
+
+/** Pole, arm, backboard, rim and net at the `side` end of a court; the basket hangs towards the middle. */
+export function buildBasketballHoop(scene: THREE.Object3D, baseX: number, cz: number, side: 1 | -1, colliders: BoxCollider[]): void {
   const steelMat = new THREE.MeshStandardMaterial({ color: 0x333a40, roughness: 0.45, metalness: 0.65 });
-  for (const side of [-1, 1]) {
-    const hoop = new THREE.Group();
-    const baseX = cx + side * (playW / 2 + 0.7);
-    hoop.position.set(baseX, 0.14, cz);
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 3.9, 8), steelMat);
-    pole.position.y = 1.95;
-    pole.castShadow = true;
-    hoop.add(pole);
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 0.12), steelMat);
-    arm.position.set(-side * 0.7, 3.78, 0);
-    hoop.add(arm);
-    const board = new THREE.Mesh(
-      new THREE.BoxGeometry(0.07, 1.05, 1.8),
-      new THREE.MeshStandardMaterial({
-        color: 0xeef2f2,
-        roughness: 0.25,
-        transparent: true,
-        opacity: 0.92,
-      })
-    );
-    board.position.set(-side * 1.42, 3.45, 0);
-    board.castShadow = true;
-    hoop.add(board);
-    const boardSquare = new THREE.Mesh(
-      new THREE.BoxGeometry(0.03, 0.5, 0.62),
-      new THREE.MeshStandardMaterial({ color: 0xd9532b, roughness: 0.6 })
-    );
-    boardSquare.position.set(-side * 1.48, 3.28, 0);
-    hoop.add(boardSquare);
-    const rim = new THREE.Mesh(
-      new THREE.TorusGeometry(0.24, 0.025, 6, 18),
-      new THREE.MeshStandardMaterial({ color: 0xd9532b, roughness: 0.45, metalness: 0.5 })
-    );
-    rim.rotation.x = Math.PI / 2;
-    rim.position.set(-side * 1.78, 3.05, 0);
-    hoop.add(rim);
-    const net = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.23, 0.15, 0.42, 10, 1, true),
-      new THREE.MeshStandardMaterial({
-        color: 0xf2f0e8,
-        transparent: true,
-        opacity: 0.6,
-        side: THREE.DoubleSide,
-        roughness: 0.9,
-      })
-    );
-    net.position.set(-side * 1.78, 2.83, 0);
-    hoop.add(net);
-    scene.add(hoop);
-    colliders.push({
-      minX: baseX - 0.25,
-      maxX: baseX + 0.25,
-      minZ: cz - 0.25,
-      maxZ: cz + 0.25,
-      label: 'basketballHoop',
-    });
-  }
+  const hoop = new THREE.Group();
+  hoop.position.set(baseX, 0.14, cz);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 3.9, 8), steelMat);
+  pole.position.y = 1.95;
+  pole.castShadow = true;
+  hoop.add(pole);
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 0.12), steelMat);
+  arm.position.set(-side * 0.7, 3.78, 0);
+  hoop.add(arm);
+  const board = new THREE.Mesh(
+    new THREE.BoxGeometry(0.07, 1.05, 1.8),
+    new THREE.MeshStandardMaterial({
+      color: 0xeef2f2,
+      roughness: 0.25,
+      transparent: true,
+      opacity: 0.92,
+    })
+  );
+  board.position.set(-side * 1.42, 3.45, 0);
+  board.castShadow = true;
+  hoop.add(board);
+  const boardSquare = new THREE.Mesh(
+    new THREE.BoxGeometry(0.03, 0.5, 0.62),
+    new THREE.MeshStandardMaterial({ color: 0xd9532b, roughness: 0.6 })
+  );
+  boardSquare.position.set(-side * 1.48, 3.28, 0);
+  hoop.add(boardSquare);
+  const rim = new THREE.Mesh(
+    new THREE.TorusGeometry(0.24, 0.025, 6, 18),
+    new THREE.MeshStandardMaterial({ color: 0xd9532b, roughness: 0.45, metalness: 0.5 })
+  );
+  rim.rotation.x = Math.PI / 2;
+  rim.position.set(-side * 1.78, 3.05, 0);
+  hoop.add(rim);
+  const net = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.23, 0.15, 0.42, 10, 1, true),
+    new THREE.MeshStandardMaterial({
+      color: 0xf2f0e8,
+      transparent: true,
+      opacity: 0.6,
+      side: THREE.DoubleSide,
+      roughness: 0.9,
+    })
+  );
+  net.position.set(-side * 1.78, 2.83, 0);
+  hoop.add(net);
+  scene.add(hoop);
+  colliders.push({
+    minX: baseX - 0.25,
+    maxX: baseX + 0.25,
+    minZ: cz - 0.25,
+    maxZ: cz + 0.25,
+    label: 'basketballHoop',
+  });
+}
+
+/** Outdoor basketball court (basketbol sahası) on the corniche. */
+export function buildBasketballCourt(
+  scene: THREE.Scene,
+  cx: number,
+  cz: number,
+  colliders: BoxCollider[]
+): void {
+  const { width: courtW, depth: courtD } = BASKETBALL_COURT_SIZE;
+  buildBasketballFloor(scene, cx, cz, colliders);
 
   // Benches, spare balls, scoreboard, floodlights
   const benchMatB = new THREE.MeshStandardMaterial({ color: 0x9b663a, roughness: 0.85 });
@@ -442,270 +449,7 @@ export function buildBasketballCourt(
   buildCourtFence(scene, cx, cz, courtW, courtD, 3.0, colliders, 'basketballCourt');
 }
 
-
-
-
-function collapseByMaterial(group: THREE.Group, allowShadows = true): void {
-  group.updateMatrixWorld(true);
-  const inverse = new THREE.Matrix4().copy(group.matrixWorld).invert();
-  const buckets = new Map<
-    string,
-    { mat: THREE.Material; cast: boolean; receive: boolean; geos: THREE.BufferGeometry[] }
-  >();
-  const originals: THREE.Mesh[] = [];
-  group.traverse((obj) => {
-    if (!(obj instanceof THREE.Mesh) || Array.isArray(obj.material)) return;
-    if (!(obj.material instanceof THREE.MeshStandardMaterial)) return;
-    const geo = obj.geometry.index ? obj.geometry.toNonIndexed() : obj.geometry.clone();
-    if (!geo.attributes.normal) geo.computeVertexNormals();
-    if (!geo.attributes.uv) {
-      const count = geo.attributes.position.count;
-      geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(count * 2), 2));
-    }
-    const matrix = new THREE.Matrix4().multiplyMatrices(inverse, obj.matrixWorld);
-    geo.applyMatrix4(matrix);
-    const cast = allowShadows && obj.castShadow;
-    const key = [obj.material.uuid, cast ? 1 : 0, obj.receiveShadow ? 1 : 0].join('|');
-    let bucket = buckets.get(key);
-    if (!bucket) {
-      bucket = { mat: obj.material, cast, receive: obj.receiveShadow, geos: [] };
-      buckets.set(key, bucket);
-    }
-    bucket.geos.push(geo);
-    originals.push(obj);
-  });
-  for (const obj of originals) obj.parent?.remove(obj);
-  for (const bucket of buckets.values()) {
-    const merged = mergeGeometries(bucket.geos, false);
-    bucket.geos.forEach((geo) => geo.dispose());
-    if (!merged) continue;
-    const mesh = new THREE.Mesh(merged, bucket.mat);
-    mesh.castShadow = bucket.cast;
-    mesh.receiveShadow = bucket.receive;
-    group.add(mesh);
-  }
-}
-
-
-function collapseVertexColored(group: THREE.Group): void {
-  group.updateMatrixWorld(true);
-  const inverse = new THREE.Matrix4().copy(group.matrixWorld).invert();
-  const geos: THREE.BufferGeometry[] = [];
-  const originals: THREE.Mesh[] = [];
-  group.traverse((obj) => {
-    if (!(obj instanceof THREE.Mesh) || Array.isArray(obj.material)) return;
-    const mat = obj.material;
-    if (!(mat instanceof THREE.MeshStandardMaterial) || mat.map) return;
-    const geo = obj.geometry.index ? obj.geometry.toNonIndexed() : obj.geometry.clone();
-    if (!geo.attributes.normal) geo.computeVertexNormals();
-    if (!geo.attributes.uv) {
-      const count = geo.attributes.position.count;
-      geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(count * 2), 2));
-    }
-    const count = geo.attributes.position.count;
-    const colors = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      colors[i * 3] = mat.color.r;
-      colors[i * 3 + 1] = mat.color.g;
-      colors[i * 3 + 2] = mat.color.b;
-    }
-    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    const matrix = new THREE.Matrix4().multiplyMatrices(inverse, obj.matrixWorld);
-    geo.applyMatrix4(matrix);
-    geos.push(geo);
-    originals.push(obj);
-  });
-  for (const obj of originals) obj.parent?.remove(obj);
-  const merged = mergeGeometries(geos, false);
-  geos.forEach((geo) => geo.dispose());
-  if (!merged) return;
-  const mesh = new THREE.Mesh(
-    merged,
-    new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.08 })
-  );
-  mesh.receiveShadow = true;
-  group.add(mesh);
-}
-
-function partBox(
-  parent: THREE.Object3D,
-  w: number,
-  h: number,
-  d: number,
-  mat: THREE.Material,
-  x: number,
-  y: number,
-  z: number,
-  castShadow = true
-): THREE.Mesh {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-  mesh.position.set(x, y, z);
-  mesh.castShadow = castShadow;
-  mesh.receiveShadow = true;
-  parent.add(mesh);
-  return mesh;
-}
-
-function partCylinder(
-  parent: THREE.Object3D,
-  rTop: number,
-  rBottom: number,
-  h: number,
-  mat: THREE.Material,
-  x: number,
-  y: number,
-  z: number,
-  segments = 10
-): THREE.Mesh {
-  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBottom, h, segments), mat);
-  mesh.position.set(x, y, z);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  parent.add(mesh);
-  return mesh;
-}
-
 export type PlaygroundVariant = 'corniche' | 'city';
-
-function buildLegacyPlayground(
-  scene: THREE.Scene,
-  cx: number,
-  cz: number,
-  colliders: BoxCollider[],
-  variant: PlaygroundVariant,
-  baseY = 0.12
-): THREE.Group {
-  const group = new THREE.Group();
-  group.name = `playground-${variant}`;
-  group.position.set(cx, baseY, cz);
-
-  const padMat = new THREE.MeshStandardMaterial({
-    color: variant === 'corniche' ? 0xb7563b : 0x3f7d6b,
-    roughness: 0.92,
-  });
-  const borderMat = new THREE.MeshStandardMaterial({ color: 0xf2e9d8, roughness: 0.8 });
-  const frameMat = new THREE.MeshStandardMaterial({ color: 0x3c4247, roughness: 0.45, metalness: 0.6 });
-  const redMat = new THREE.MeshStandardMaterial({ color: 0xd9532b, roughness: 0.6 });
-  const blueMat = new THREE.MeshStandardMaterial({ color: 0x2e6da8, roughness: 0.6 });
-  const yellowMat = new THREE.MeshStandardMaterial({ color: 0xf2c14e, roughness: 0.62 });
-  const greenMat = new THREE.MeshStandardMaterial({ color: 0x3e7d4e, roughness: 0.65 });
-  const woodMat = new THREE.MeshStandardMaterial({ color: 0x9b663a, roughness: 0.85 });
-  const sandMat = new THREE.MeshStandardMaterial({ color: 0xe4cf9a, roughness: 0.95 });
-  const chainMat = new THREE.MeshStandardMaterial({ color: 0x8a9096, roughness: 0.4, metalness: 0.7 });
-
-  partBox(group, 22, 0.08, 12, padMat, 0, 0.04, 0, false);
-  for (const side of [-1, 1]) {
-    partBox(group, 21.4, 0.025, 0.22, borderMat, 0, 0.086, side * 5.65, false);
-    partBox(group, 0.22, 0.025, 11.3, borderMat, side * 10.7, 0.086, 0, false);
-  }
-
-  // Swings
-  const swingCenterX = -4;
-  for (const ex of [-8, 0]) {
-    for (const side of [-1, 1]) {
-      const leg = partCylinder(group, 0.075, 0.085, 2.72, frameMat, ex, 1.32, side * 0.28, 8);
-      leg.rotation.x = side > 0 ? -0.22 : 0.22;
-    }
-  }
-  const topBar = partCylinder(group, 0.075, 0.075, 8.5, frameMat, swingCenterX, 2.62, 0, 10);
-  topBar.rotation.z = Math.PI / 2;
-  const seatMats = [redMat, blueMat, yellowMat];
-  for (let i = 0; i < 3; i++) {
-    const sx = swingCenterX + (i - 1) * 2.2;
-    for (const side of [-1, 1]) {
-      partBox(group, 0.035, 1.8, 0.035, chainMat, sx + side * 0.3, 1.68, 0, false);
-    }
-    partBox(group, 0.82, 0.08, 0.34, seatMats[i], sx, 0.76, 0.05);
-  }
-  colliders.push(
-    { minX: cx - 8.25, maxX: cx - 7.75, minZ: cz - 0.55, maxZ: cz + 0.55, label: 'playground swing frame' },
-    { minX: cx - 0.25, maxX: cx + 0.25, minZ: cz - 0.55, maxZ: cz + 0.55, label: 'playground swing frame' }
-  );
-
-  // Slide tower with pyramid roof and chute
-  for (const [px, pz] of [[6.25, -3.25], [7.75, -3.25], [6.25, -1.75], [7.75, -1.75]] as const) {
-    partCylinder(group, 0.07, 0.08, 1.7, frameMat, px, 0.85, pz, 8);
-  }
-  partBox(group, 1.8, 0.14, 1.8, yellowMat, 7, 1.64, -2.5);
-  const roof = new THREE.Mesh(new THREE.ConeGeometry(1.5, 0.95, 4), redMat);
-  roof.position.set(7, 2.56, -2.5);
-  roof.rotation.y = Math.PI / 4;
-  roof.castShadow = true;
-  group.add(roof);
-  for (let rung = 0; rung < 4; rung++) {
-    partBox(group, 0.95, 0.07, 0.1, frameMat, 7, 0.35 + rung * 0.38, -1.72, false);
-  }
-  const slide = new THREE.Group();
-  slide.position.set(7, 0.94, 0.55);
-  slide.rotation.x = 0.27;
-  partBox(slide, 1.15, 0.08, 4.9, blueMat, 0, 0, 0);
-  for (const side of [-1, 1]) {
-    partBox(slide, 0.07, 0.24, 4.9, yellowMat, side * 0.6, 0.15, 0);
-  }
-  partBox(slide, 1.15, 0.05, 0.4, yellowMat, 0, 0.035, 2.32, false);
-  group.add(slide);
-  colliders.push({ minX: cx + 6.05, maxX: cx + 7.95, minZ: cz - 3.45, maxZ: cz - 1.55, label: 'playground slide tower' });
-
-  // Seesaw
-  partCylinder(group, 0.1, 0.28, 0.62, redMat, 0, 0.31, 3.25, 10);
-  const plank = partBox(group, 4.2, 0.14, 0.48, greenMat, 0, 0.7, 3.25);
-  plank.rotation.z = 0.1;
-  for (const side of [-1, 1]) {
-    partCylinder(group, 0.035, 0.035, 0.55, frameMat, side * 1.55, 0.98, 3.25, 6);
-    partBox(group, 0.05, 0.05, 0.75, frameMat, side * 1.55, 1.25, 3.25, false);
-  }
-  colliders.push({ minX: cx - 0.35, maxX: cx + 0.35, minZ: cz + 2.9, maxZ: cz + 3.6, label: 'playground seesaw' });
-
-  // Sandbox
-  const sbX = -6.6;
-  const sbZ = 3.1;
-  partBox(group, 3.4, 0.18, 2.4, woodMat, sbX, 0.18, sbZ);
-  partBox(group, 3.0, 0.08, 2.0, sandMat, sbX, 0.29, sbZ, false);
-  partBox(group, 0.5, 0.12, 0.32, blueMat, sbX + 0.5, 0.39, sbZ - 0.2, false);
-  partCylinder(group, 0.04, 0.04, 0.7, yellowMat, sbX - 0.7, 0.58, sbZ + 0.3, 6);
-
-  // Spring riders
-  for (const [rx, mat] of [[8.7, yellowMat], [-9.2, redMat]] as const) {
-    const rz = 2.7;
-    partCylinder(group, 0.16, 0.2, 0.12, frameMat, rx, 0.22, rz, 10);
-    partCylinder(group, 0.07, 0.07, 0.48, chainMat, rx, 0.5, rz, 8);
-    const seat = new THREE.Mesh(new THREE.SphereGeometry(0.34, 10, 8), mat);
-    seat.position.set(rx, 0.92, rz);
-    seat.scale.set(1.1, 0.85, 1.45);
-    seat.castShadow = true;
-    group.add(seat);
-    partCylinder(group, 0.04, 0.04, 0.5, mat, rx, 1.2, rz - 0.28, 6).rotation.x = Math.PI / 2;
-    colliders.push({ minX: cx + rx - 0.35, maxX: cx + rx + 0.35, minZ: cz + rz - 0.45, maxZ: cz + rz + 0.45, label: 'playground spring rider' });
-  }
-
-  // Parent bench + entrance sign
-  partBox(group, 2.4, 0.12, 0.62, woodMat, -9.1, 0.62, -4.9);
-  partBox(group, 2.4, 0.5, 0.09, woodMat, -9.1, 0.96, -4.62);
-  for (const lx of [-1, 1]) {
-    partBox(group, 0.1, 0.46, 0.52, frameMat, -9.1 + lx, 0.35, -4.9, false);
-  }
-  const signMat = new THREE.MeshStandardMaterial({
-    map: createSignTexture(
-      variant === 'city' ? 'GÜVENEVLER PARKI' : 'KÜLTÜR PARK',
-      'ÇOCUK PARKI • OYUN ALANI',
-      '#1d5262',
-      '#ffffff',
-      '#f2c14e'
-    ),
-    roughness: 0.5,
-    side: THREE.DoubleSide,
-  });
-  for (const side of [-1, 1]) {
-    partCylinder(group, 0.06, 0.07, 2.35, frameMat, side * 1.65, 1.18, -5.45, 8);
-  }
-  const board = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 1.0), signMat);
-  board.position.set(0, 2.35, -5.45);
-  group.add(board);
-
-  collapseVertexColored(group);
-  scene.add(group);
-  return group;
-}
 
 export interface SeagullFlock {
   group: THREE.Group;
@@ -799,157 +543,4 @@ export function buildSeagullFlock(): SeagullFlock {
   };
   update(0);
   return { group, update };
-}
-
-function buildLegacyGasStation(
-  scene: THREE.Scene,
-  cx: number,
-  cz: number,
-  colliders: BoxCollider[]
-): THREE.Group {
-  const group = new THREE.Group();
-  group.name = 'gas-station';
-  group.position.set(cx, 0, cz);
-
-  const asphaltMat = new THREE.MeshStandardMaterial({ color: 0x4b4f53, roughness: 0.94 });
-  const apronMat = new THREE.MeshStandardMaterial({ color: 0x55595d, roughness: 0.94 });
-  const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf3f0e8, roughness: 0.7 });
-  const greenMat = new THREE.MeshStandardMaterial({ color: 0x1f6b3a, roughness: 0.55 });
-  const redMat = new THREE.MeshStandardMaterial({ color: 0xc8392b, roughness: 0.55 });
-  const steelMat = new THREE.MeshStandardMaterial({ color: 0x9aa2a7, roughness: 0.4, metalness: 0.65 });
-  const darkMat = new THREE.MeshStandardMaterial({ color: 0x23272a, roughness: 0.55, metalness: 0.35 });
-  const glassMat = new THREE.MeshStandardMaterial({ color: 0x223845, roughness: 0.16, metalness: 0.55 });
-  const yellowPaint = new THREE.MeshStandardMaterial({ color: 0xe8c23d, roughness: 0.7 });
-  const lineMat = new THREE.MeshStandardMaterial({ color: 0xf3f0e8, roughness: 0.75 });
-
-  partBox(group, 36, 0.08, 40, asphaltMat, 0, 0.04, 0, false).receiveShadow = true;
-  partBox(group, 12, 0.02, 14.5, apronMat, 0, 0.155, 27.5, false);
-  for (const side of [-1, 1]) {
-    const edge = partBox(group, 0.22, 0.012, 14, lineMat, side * 4.8, 0.17, 27.5, false);
-    edge.receiveShadow = false;
-  }
-  partBox(group, 0.24, 0.012, 12, yellowPaint, 0, 0.17, 27.5, false);
-
-  const canopy = new THREE.Group();
-  canopy.position.set(0, 0, 2);
-  partBox(canopy, 27, 0.42, 15.5, whiteMat, 0, 5.35, 0);
-  partBox(canopy, 27.4, 0.78, 15.9, greenMat, 0, 5.0, 0);
-  partBox(canopy, 27.5, 0.12, 16, redMat, 0, 5.45, 0, false);
-  const fasciaTex = createSignTexture('MERSİN PETROL', 'AKARYAKIT • MARKET', '#1f6b3a', '#ffffff', '#f2c14e');
-  const fasciaMat = twoSidedSign(fasciaTex, 0.45);
-  const fascia = new THREE.Mesh(new THREE.PlaneGeometry(13, 0.62), fasciaMat);
-  fascia.position.set(0, 5.0, 8.0);
-  canopy.add(fascia);
-  const fasciaBack = fascia.clone();
-  fasciaBack.position.z = -8.0;
-  fasciaBack.rotation.y = Math.PI;
-  canopy.add(fasciaBack);
-  for (const px of [-10.5, 10.5]) {
-    for (const pz of [-5.6, 5.6]) {
-      partCylinder(canopy, 0.24, 0.28, 4.8, steelMat, px, 2.4, pz, 12);
-      partCylinder(canopy, 0.36, 0.42, 0.3, darkMat, px, 0.15, pz, 10);
-    }
-  }
-  group.add(canopy);
-  for (const px of [-10.5, 10.5]) {
-    for (const pz of [-3.6, 7.6]) {
-      colliders.push({
-        minX: cx + px - 0.4,
-        maxX: cx + px + 0.4,
-        minZ: cz + pz - 0.4,
-        maxZ: cz + pz + 0.4,
-        label: 'gas station column',
-      });
-    }
-  }
-
-  for (const [ix, ixLabel] of [[-8, 'A'], [0, 'B'], [8, 'C']] as const) {
-    partBox(group, 2.5, 0.16, 6.2, whiteMat, ix, 0.16, 2);
-    partBox(group, 2.5, 0.02, 0.22, yellowPaint, ix, 0.25, 5.05, false);
-    partBox(group, 2.5, 0.02, 0.22, yellowPaint, ix, 0.25, -1.05, false);
-    for (const side of [-1, 1]) {
-      const pz = 2 + side * 1.1;
-      partBox(group, 0.95, 1.65, 0.68, whiteMat, ix + side * 0.55, 1.1, pz);
-      partBox(group, 0.78, 0.44, 0.04, darkMat, ix + side * 0.55, 1.48, pz + side * 0.36, false);
-      partBox(group, 0.56, 0.56, 0.03, greenMat, ix + side * 0.55, 0.94, pz + side * 0.36, false);
-      partBox(group, 0.14, 0.42, 0.14, redMat, ix + side * 1.12, 1.25, pz, false);
-      const hose = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.045, 6, 14, Math.PI * 1.25), darkMat);
-      hose.position.set(ix + side * 1.1, 0.95, pz + 0.08);
-      hose.rotation.z = side > 0 ? -0.6 : Math.PI + 0.6;
-      group.add(hose);
-    }
-    colliders.push({
-      minX: cx + ix - 1.25,
-      maxX: cx + ix + 1.25,
-      minZ: cz - 1.1,
-      maxZ: cz + 5.1,
-      label: `gas pump island ${ixLabel}`,
-    });
-  }
-
-  const shopW = 23;
-  const shopD = 8;
-  const shopZ = -14.2;
-  partBox(group, shopW, 3.9, shopD, whiteMat, 0, 1.95, shopZ);
-  partBox(group, shopW + 0.3, 0.25, shopD + 0.3, greenMat, 0, 3.98, shopZ);
-  partBox(group, shopW + 0.45, 0.42, shopD + 0.45, greenMat, 0, 3.78, shopZ);
-  for (const wx of [-7.6, -3.2, 3.2, 7.6]) {
-    partBox(group, 3.4, 1.75, 0.06, glassMat, wx, 1.95, shopZ + shopD / 2 + 0.035, false);
-  }
-  partBox(group, 2.2, 2.15, 0.07, glassMat, 0, 1.18, shopZ + shopD / 2 + 0.04, false);
-  const shopSign = createSignTexture('PETROL MARKET', '24 SAAT AÇIK • KAHVE • ATIŞTIRMALIK', '#1f6b3a', '#ffffff', '#f2c14e');
-  const shopBoard = new THREE.Mesh(
-    new THREE.PlaneGeometry(15, 0.82),
-    new THREE.MeshStandardMaterial({ map: shopSign, roughness: 0.5 })
-  );
-  shopBoard.position.set(0, 3.4, shopZ + shopD / 2 + 0.08);
-  group.add(shopBoard);
-  colliders.push({
-    minX: cx - shopW / 2,
-    maxX: cx + shopW / 2,
-    minZ: cz + shopZ - shopD / 2,
-    maxZ: cz + shopZ + shopD / 2,
-    label: 'gas station market',
-  });
-
-  const totem = new THREE.Group();
-  totem.position.set(-14.6, 0, 18.5);
-  partBox(totem, 1.4, 0.4, 1.4, darkMat, 0, 0.2, 0);
-  partBox(totem, 0.34, 4.8, 0.34, steelMat, 0, 2.6, 0);
-  partBox(totem, 2.5, 2.9, 0.34, greenMat, 0, 5.1, 0);
-  const totemTex = createSignTexture('MERSİN PETROL', '95  •  97  •  MOTORİN', '#1f6b3a', '#ffffff', '#f2c14e');
-  const totemFaceMat = new THREE.MeshStandardMaterial({ map: totemTex, roughness: 0.45 });
-  for (const side of [-1, 1]) {
-    const face = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.65), totemFaceMat);
-    face.position.set(0, 5.1, side * 0.18);
-    face.rotation.y = side > 0 ? 0 : Math.PI;
-    totem.add(face);
-  }
-  group.add(totem);
-  colliders.push({
-    minX: cx - 15.6,
-    maxX: cx - 13.6,
-    minZ: cz + 17.5,
-    maxZ: cz + 19.5,
-    label: 'gas station price totem',
-  });
-
-  partBox(group, 1.1, 1.65, 0.8, whiteMat, 15, 0.98, 13.5);
-  partBox(group, 0.72, 0.62, 0.05, blueMatOrGreen(), 15, 1.45, 13.92, false);
-  partBox(group, 0.8, 0.82, 0.8, greenMat, 15, 0.42, 15.2);
-  colliders.push({
-    minX: cx + 14.1,
-    maxX: cx + 15.9,
-    minZ: cz + 12.9,
-    maxZ: cz + 15.8,
-    label: 'gas station service unit',
-  });
-
-  collapseByMaterial(group, false);
-  scene.add(group);
-  return group;
-}
-
-function blueMatOrGreen(): THREE.MeshStandardMaterial {
-  return new THREE.MeshStandardMaterial({ color: 0x2e6da8, roughness: 0.55 });
 }

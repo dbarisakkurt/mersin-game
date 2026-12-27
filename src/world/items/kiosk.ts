@@ -28,7 +28,6 @@ export function buildKiosk(
   const yellow = new THREE.MeshStandardMaterial({ color: 0xe9bf36, roughness: 0.58 });
   const green = new THREE.MeshStandardMaterial({ color: 0x2e7a4c, roughness: 0.55 });
   const blue = new THREE.MeshStandardMaterial({ color: 0x2e6da8, roughness: 0.55 });
-  const orange = new THREE.MeshStandardMaterial({ color: 0xd9792d, roughness: 0.6 });
   const light = new THREE.MeshStandardMaterial({ color: 0xfff2c9, emissive: 0xffdb8a, emissiveIntensity: 1.0, roughness: 0.4 });
   const fridge = new THREE.MeshStandardMaterial({ color: 0x3b6e8e, roughness: 0.16, metalness: 0.28 });
 

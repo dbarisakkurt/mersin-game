@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { CityContext } from '../build/place';
-import { ball, block, loft } from '../loft';
+import { ball, loft } from '../loft';
 import { buildTree } from '../trees';
 import { addBoxCollider, partBox, partPanel, createTextTexture } from './common';
 

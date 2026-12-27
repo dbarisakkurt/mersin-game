@@ -85,7 +85,7 @@ export const MAIN_ROADS = [
  */
 export const EXTRA_ROADS = [
   {
-    id: 'havalimani', startsAt: 'inonu', label: 'Çukurova Havalimanı Yolu', main: true, width: 27, medianWidth: 3, lanes: 3,
+    id: 'havalimani', startsAt: 'inonu', label: 'Çukurova Havalimanı Yolu', setting: 'open', main: true, width: 27, medianWidth: 3, lanes: 3,
     points: [
       [1680, -1093], [1740, -1135], [1810, -1163], [1890, -1182], [1980, -1193], [2100, -1200], [2300, -1205], [2500, -1208], [2700, -1210],
     ],
@@ -109,7 +109,10 @@ export const LONGER_STREETS = [
 
 /**
  * Streets added after the import, joined to another street at the start and,
- * with `endOn`, at the end.
+ * with `endOn`, at the end. `replaceHouses` keeps every house that is not in the
+ * way of the new street where it was; without it, all houses further along the
+ * streets it joins are laid out anew. `replaces` names an imported piece of the
+ * same street, whose place in the list the whole one takes.
  * Points are game coordinates.
  */
 export const ADDED_STREETS = [
@@ -145,6 +148,116 @@ export const ADDED_STREETS = [
       [2022, -1815], [2005, -1775], [1965, -1732], [1890, -1662], [1800, -1580], [1762, -1545], [1752, -1510], [1752.4, -1462.4],
     ],
   },
+  // Kızkalesi: the D400 (really 60 km long) and the streets between it and the beach, in the shape they have in OSM.
+  // `setting` is 'open' for a road through the country and 'village' where the houses come from villages.json.
+  {
+    id: 'silifke-yolu', label: 'Mersin-Silifke Yolu', setting: 'open', main: true, width: 20, medianWidth: 2, lanes: 2,
+    startOn: 'Gazi Mustafa Kemal Bulvarı',
+    points: [
+      [-2326.1, 1515.5], [-2440, 1612], [-2560, 1690], [-2700, 1750], [-2850, 1800], [-3000, 1862], [-3150, 1940],
+    ],
+  },
+  {
+    id: 'kizkalesi-bulvari', label: 'Silifke Mersin Bulvarı', setting: 'village', main: true, width: 20, medianWidth: 2, lanes: 2,
+    startOn: 'Mersin-Silifke Yolu',
+    points: [[-3150, 1940], [-3230, 1980], [-3330, 2010], [-3450, 2030], [-3600, 2058], [-3780, 2096]],
+  },
+  {
+    id: 'kizkalesi-sahil', label: 'Plaj Yolu', setting: 'village', main: false, width: 8.5, medianWidth: 0, lanes: 1,
+    startOn: 'Silifke Mersin Bulvarı',
+    points: [
+      [-3215, 1973], [-3212, 2005], [-3226, 2038], [-3288, 2078], [-3358, 2132], [-3424, 2194], [-3478, 2262], [-3520, 2330], [-3560, 2344], [-3606, 2318],
+    ],
+  },
+  {
+    id: 'akif-tig', label: 'Akif Tığ Cd.', setting: 'village', main: false, width: 11, medianWidth: 0, lanes: 1,
+    startOn: 'Silifke Mersin Bulvarı', endOn: 'Plaj Yolu',
+    points: [[-3660, 2071], [-3656, 2110], [-3646, 2170], [-3628, 2250], [-3606, 2318]],
+  },
+  {
+    id: 'kirazli', label: 'Kirazlı Cd.', setting: 'village', main: false, width: 8.5, medianWidth: 0, lanes: 1,
+    startOn: 'Silifke Mersin Bulvarı', endOn: 'Plaj Yolu',
+    points: [[-3400, 2022], [-3398, 2060], [-3404, 2120], [-3424, 2194]],
+  },
+  {
+    id: 'celik', label: 'Çelik Sk.', setting: 'village', main: false, width: 8.5, medianWidth: 0, lanes: 1,
+    startOn: 'Akif Tığ Cd.', endOn: 'Kirazlı Cd.',
+    points: [[-3650, 2140], [-3580, 2128], [-3500, 2112], [-3402, 2098]],
+  },
+  {
+    id: 'gunes', label: 'Güneş Sk.', setting: 'village', main: false, width: 8.5, medianWidth: 0, lanes: 1,
+    startOn: 'Akif Tığ Cd.', endOn: 'Plaj Yolu',
+    points: [[-3634, 2224], [-3580, 2226], [-3530, 2236], [-3472, 2254]],
+  },
+  // Çamlıyayla: really 80 km away by Tarsus and 1200 m up. Akbelen Bulvarı leads there, as its road sign has always said.
+  {
+    id: 'camliyayla-yolu', label: 'Çamlıyayla Yolu', setting: 'open', main: true, width: 12, medianWidth: 0, lanes: 1,
+    startOn: 'Akbelen Bulvarı',
+    points: [
+      [-374, -1920], [-372, -1990], [-350, -2070], [-306, -2150], [-290, -2235], [-330, -2320], [-392, -2395], [-400, -2480], [-350, -2560], [-280, -2632], [-242, -2720],
+    ],
+  },
+  {
+    id: 'tarsus-caddesi', label: 'Tarsus Cd.', setting: 'village', main: true, width: 11, medianWidth: 0, lanes: 1,
+    startOn: 'Çamlıyayla Yolu',
+    points: [[-242, -2720], [-236, -2800], [-262, -2880], [-322, -2948], [-402, -2998], [-490, -3020], [-590, -3012]],
+  },
+  {
+    id: 'kozagaci', label: 'Kozağacı Sk.', setting: 'village', main: false, width: 8.5, medianWidth: 0, lanes: 1,
+    startOn: 'Tarsus Caddesi', endOn: 'Tarsus Caddesi',
+    points: [[-237, -2790], [-170, -2812], [-118, -2880], [-128, -2968], [-200, -3034], [-300, -3058], [-380, -3040], [-404, -2999]],
+  },
+  {
+    id: 'koyici', label: 'Köyiçi Sk.', setting: 'village', main: false, width: 8.5, medianWidth: 0, lanes: 1,
+    startOn: 'Tarsus Caddesi', endOn: 'Tarsus Caddesi',
+    points: [[-258, -2872], [-330, -2850], [-420, -2856], [-500, -2900], [-528, -2960], [-532, -3017]],
+  },
+  {
+    // OSM ways 1595252607 and 113686824, moved some 20 m north to pass behind Türk Telekom, which has its real size here.
+    // Really it ends just short of İsmet İnönü Bulvarı, at 1634. Sokak
+    id: '1641-sokak', label: '1641. Sk.', main: false, width: 8.5, medianWidth: 0, lanes: 1,
+    startOn: '16. Cadde', endOn: 'İsmet İnönü Bulvarı',
+    points: [[-46.3, -42.9], [-21.6, -52], [40, -75], [90, -93.7], [131, -109]],
+  },
+  {
+    // Mezitli, west of Limon Caddesi and parallel to it: between the two carriageways of OSM ways 211568113 and 211568115.
+    // The import leaves it out because it is so close to Limon Caddesi
+    id: 'bakanlik', label: 'Bakanlık Cd.', replaceHouses: true, main: false, width: 11, medianWidth: 0, lanes: 1,
+    startOn: 'Gazi Mustafa Kemal Bulvarı', endOn: 'Barbaros Hayrettin Paşa Caddesi',
+    points: [
+      [-2253, 1448.9], [-2243.4, 1472.8], [-2233.2, 1492.4], [-2224.8, 1512.6], [-2217.8, 1529.2], [-2208.2, 1547.5], [-2196.7, 1567.8],
+      [-2174.1, 1606.8], [-2145.9, 1654.5], [-2135.6, 1674], [-2127.7, 1687.4],
+    ],
+  },
+  {
+    // Its real namesake is 100 m long and lies between 16. Cadde and 1650. Sokak, in the middle of the block behind
+    // Türk Telekom. Here it runs on to İsmet İnönü Bulvarı, parallel to 1641. Sokak and behind Müfide İlhan Parkı
+    id: '1647-sokak', label: '1647. Sk.', replaceHouses: true, main: false, width: 8.5, medianWidth: 0, lanes: 1,
+    startOn: '16. Cadde', endOn: 'İsmet İnönü Bulvarı',
+    points: [[-70.1, -87.8], [8, -117.7], [86.9, -147.8]],
+  },
+  {
+    // The middle between the carriageways in OSM, called 13. Cadde in the east and 13. Cd. in the west. The import only
+    // finds the western end, because Hüseyin Okan Merzeci Bulvarı and others are too close to the rest
+    id: 'cadde-13', label: '13. Cadde', replaces: '13. Cd.', replaceHouses: true, main: true, width: 20, medianWidth: 2, lanes: 2,
+    startOn: '34. Cadde', endOn: 'İsmet İnönü Bulvarı',
+    points: [
+      [-1661.6, 76.1], [-1632.4, 60.2], [-1577.7, 35.2], [-1467.1, -12], [-1444.5, -20.5], [-1387, -37.8], [-1353.3, -50.9], [-1310, -73],
+      [-1269.4, -99.8], [-1211.3, -133.5], [-1151.6, -164.1], [-1093.7, -191], [-1039.9, -216.1], [-987.6, -242.2], [-931.6, -266.7], [-903.2, -278.2],
+      [-872.5, -302.9], [-814, -353.3], [-758.5, -403.8], [-701.9, -453.1], [-678.8, -474.4], [-632.4, -517.2], [-586.1, -560.2], [-559.9, -585],
+      [-537.3, -612.5], [-516.1, -641.3], [-495.2, -670.3],
+    ],
+  },
+  {
+    // The middle between the carriageways in OSM; north of İsmet İnönü Bulvarı the imported 17. Cadde goes on
+    id: 'cadde-17', label: '17. Cadde', replaceHouses: true, main: true, width: 20, medianWidth: 2, lanes: 2,
+    startOn: 'İsmet İnönü Bulvarı', endOn: '34. Cadde',
+    points: [
+      [-900.5, -960.9], [-931.7, -940.5], [-957.7, -917.2], [-984.2, -894.5], [-1041.6, -845.5], [-1071.3, -822.3], [-1125.2, -777.4],
+      [-1177.9, -730.9], [-1234.3, -684.8], [-1290.3, -638.2], [-1345, -590], [-1395.9, -546.6], [-1445, -501.3], [-1500.2, -454.6], [-1560.3, -405.2],
+      [-1627.7, -348.7], [-1660.5, -320.1], [-1702, -292.6],
+    ],
+  },
 ];
 
 /** Side streets that lead somewhere important, kept even beside another street. */
@@ -160,6 +273,18 @@ export const COAST_GUIDE = [
   [3038, -1487], [3223, -1579], [3459, -1577], [3833, -2138], [4398, -2342], [4583, -2516], [5016, -2336], [5842, -2354],
   [6500, -2542], [7206, -2580], [8100, -2498], [9900, -2400], [11400, -2350],
 ];
+/**
+ * The shore on to Kızkalesi, west to east in game coordinates, up to where the
+ * imported one begins: a headland, the beach in its bay, and the rocks below
+ * the castle of Korykos. The first point is moved so that the whole stretch is
+ * `COAST_WEST_LENGTH` metres long: what is planted at regular distances along
+ * the rest of the shore then stays where it is.
+ */
+export const COAST_WEST = [
+  [-3990, 2590], [-3850, 2520], [-3730, 2484], [-3640, 2482], [-3570, 2466], [-3518, 2424], [-3478, 2350], [-3422, 2280], [-3358, 2218], [-3286, 2160],
+  [-3224, 2122], [-3180, 2106], [-3142, 2114], [-3092, 2108], [-3056, 2070], [-3022, 2032], [-2970, 2016], [-2900, 2026], [-2810, 2004], [-2690, 2008],
+];
+export const COAST_WEST_LENGTH = 1800;
 export const COAST_ROADS = ['menderes', 'inonu'];
 
 /** Müftü (Efrenk) Deresi, north to south. */

@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import type { ShopBuildingSpec } from '../../data/city/types';
 import { buildings as buildingData } from '../../data/city';
-import { BLOCK_VARIANTS, cafeTableDistance, CITY_SHOPS, cornerFront, cornerSide } from '../cityBlocks';
+import { BLOCK_VARIANTS, cafeTableDistance, CITY_SHOPS, cornerFront, cornerSide, houseOf } from '../cityBlocks';
 import { addBoxCollider, collapseVertexColored, partBox, partCylinder, setViewDistance } from '../items/common';
 import { addBurgerGoods } from '../items/burgerDisplay';
 import { addCezeryeTrays, addTantuniPan } from '../items/foodStands';
 import { addBakeryGoods, addClothesRails, addSweets } from '../items/shopDisplays';
+import { CRAFT_GOODS, isCraft } from '../items/craftDisplays';
+import { HOME_DISPLAYS, isHome } from '../items/homeDisplays';
 import { buildCafeSet } from '../props';
 import { addGymGear, addListings } from '../items/serviceDisplays';
 import { createAwningTexture, createRetailBrandSignTexture, createSignTexture } from '../textures';
@@ -17,8 +19,11 @@ import { interiorOf, shopWindowWidth, WINDOW } from '../shopInteriors';
 import { buildHouse } from './blocks';
 import { addCoffeeFront } from './coffeeFront';
 import { addDonerFront } from './donerFront';
+import { addPubFront } from './pubFront';
+import { addLogoFront } from './logoSigns';
 import { slab, type GroundPainter } from './ground';
 import type { CityMaterials } from './materials';
+import { buildStreetHouse } from './streetHouse';
 import { buildTerrace } from './terrace';
 import { placeTurned, type CityContext } from './place';
 import { toWorld } from '../plots';
@@ -46,10 +51,15 @@ function buildDisplay(kind: NonNullable<ShopBuildingSpec['display']>, width: num
     ({ clothes: addClothesRails, gym: addGymGear, realEstate: addListings })[kind](display, z, length);
     return finishDisplay(display);
   }
-  const counter = new THREE.MeshStandardMaterial({ color: ['cezerye', 'bread', 'candy'].includes(kind) ? 0x6d4527 : 0xb9c0c4 });
+  if (isHome(kind)) {
+    HOME_DISPLAYS[kind](display, z, length);
+    return finishDisplay(display);
+  }
+  const counter = new THREE.MeshStandardMaterial({ color: ['cezerye', 'bread', 'candy', 'nuts', 'cakes', 'flowers', 'stationery'].includes(kind) ? 0x6d4527 : 0xb9c0c4 });
   partBox(display, length, 0.84, 0.72, counter, 0, 0.42, z);
   partBox(display, length + 0.1, 0.05, 0.8, new THREE.MeshStandardMaterial({ color: 0xf1e8d2 }), 0, 0.865, z);
-  if (kind === 'cezerye') {
+  if (isCraft(kind)) CRAFT_GOODS[kind](display, 0.89, z, length);
+  else if (kind === 'cezerye') {
     addCezeryeTrays(display, 0, 0.89, z, Math.floor(length / 0.56));
     // Boxes with ribbons, stacked at both ends
     for (const side of [-1, 1]) {
@@ -156,7 +166,9 @@ function buildStorefront({ scene, colliders }: Pick<CityContext, 'scene' | 'coll
     faceGroup.add(shopFront, shopGlow);
   }
 
-  if (spec.burgerQueen) addBurgerQueenFront(faceGroup, spec, faceDist, colliders);
+  if (spec.pub) addPubFront(faceGroup, spec, faceDist, colliders, materials);
+  else if (spec.burgerQueen) addBurgerQueenFront(faceGroup, spec, faceDist, colliders);
+  else if (spec.logo) addLogoFront(faceGroup, spec.logo, faceDist, shopW, spec.awningA);
   else if (!isDoner) addSignAndAwning(faceGroup, spec, faceDist);
 
   if (spec.display) {
@@ -181,12 +193,19 @@ function buildStorefront({ scene, colliders }: Pick<CityContext, 'scene' | 'coll
 }
 
 /** Detailed shop with flats above, around (0, 0) and facing south. */
-function buildShop(city: CityContext, spec: ShopBuildingSpec, materials: CityMaterials, side: 1 | -1 | null): void {
+function buildShop(city: CityContext, spec: ShopBuildingSpec, materials: CityMaterials, side: 1 | -1 | null, houseWidth: number | null): void {
   const { scene, colliders, buildings } = city;
   const faceW = spec.width;
   const faceDist = spec.depth / 2;
   const shopW = shopWindowWidth(spec);
-  scene.add(buildHouse(pickHouse(spec), spec, interiorOf(spec) !== null));
+  if (houseWidth !== null) {
+    const house = spec.house
+      ? buildStreetHouse({ ...spec, width: houseWidth }, spec.house)
+      : buildHouse(pickHouse(spec), { ...spec, width: houseWidth }, interiorOf(spec) !== null);
+    // A second shop under the same roof is on the right
+    house.position.x = (houseWidth - faceW) / 2;
+    scene.add(house);
+  }
   const faceGroup = buildStorefront(city, spec, materials, { side, main: true });
 
   // Iconic red Turkish Pharmacy "E" sign
@@ -221,9 +240,11 @@ function buildShop(city: CityContext, spec: ShopBuildingSpec, materials: CityMat
   }
 
   // Door to the flats beside the shop window
-  const door = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.5, 0.12), materials.darkMetal);
-  door.position.set(-faceW / 2 + 0.7, 1.25, faceDist + 0.06);
-  faceGroup.add(door);
+  if (houseWidth !== null) {
+    const door = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.5, 0.12), materials.darkMetal);
+    door.position.set(-faceW / 2 + 0.7, 1.25, faceDist + 0.06);
+    faceGroup.add(door);
+  }
 
   if (spec.bank) addBankFront(city, spec, faceDist);
 
@@ -249,7 +270,12 @@ export function buildShops(city: CityContext, ground: GroundPainter, materials: 
   for (const shop of CITY_SHOPS) {
     const { spec, width, depth, ...at } = shop;
     const side = cornerSide(shop);
-    placeTurned(city, at, (local) => buildShop(local, { ...spec, width, depth }, materials, side));
+    placeTurned(city, at, (local) => buildShop(local, { ...spec, width, depth }, materials, side, houseOf(shop)?.width ?? null));
+    if (spec.pub) {
+      // The barrels stand right up to the wall, so there is no strip of grass
+      const strip = toWorld(at, 0, depth / 2 + 0.5);
+      ground.add('verge', materials.sidewalk, slab(strip.x, strip.z, width, 1.2, at.rotY));
+    }
     const other = cornerFront(shop);
     if (!other || !side) continue;
     placeTurned(city, other, (local) => {

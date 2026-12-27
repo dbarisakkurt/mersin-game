@@ -8,7 +8,7 @@ import type { VehicleData } from '../../src/entities/vehicleSpecs';
 import { ColliderGrid } from '../../src/systems/collision';
 import type { BoxCollider } from '../../src/types';
 import { onRoad } from '../../src/world/roadNetwork';
-import { stubCanvas } from './support';
+import { seedRandom, stubCanvas } from './support';
 
 const DT = 1 / 60;
 const bounds = { minX: -5000, maxX: 5000, minZ: -5000, maxZ: 5000 };
@@ -40,6 +40,7 @@ let colliders: BoxCollider[];
 let grid: ColliderGrid;
 
 beforeEach(() => {
+  seedRandom(15485863);
   scene = new THREE.Scene();
   colliders = [];
   modules.buildParkedCars(scene, colliders);
@@ -224,7 +225,7 @@ describe('cars left on the road', () => {
   it('make the traffic stop or go round them, but not for ever', () => {
     const far = { x: 0, z: 150 };
     for (let i = 0; i < 60; i++) traffic.update(DT, i * DT, far, far);
-    const index = traffic.positions.findIndex(({ speed, turning, hazard }) => speed > 6 && !turning && !hazard);
+    const index = traffic.positions.findIndex(({ x, z, yaw, speed, turning, hazard }) => speed > 6 && !turning && !hazard && onRoad(x + Math.sin(yaw) * 32, z + Math.cos(yaw) * 32));
     const start = traffic.positions[index];
     const obstacle = { x: start.x + Math.sin(start.yaw) * 32, y: 0, z: start.z + Math.cos(start.yaw) * 32 };
     expect(onRoad(obstacle.x, obstacle.z)).toBe(true);

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { shinesAtNight, type PaintedWindow } from './night';
 
 function makeCanvas(width: number, height: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const canvas = document.createElement('canvas');
@@ -532,7 +533,7 @@ export function createSignTexture(
     ctx.fillText(subtitle, 256, 94, 476);
   }
 
-  return finalizeTexture(c, 1, 1, false);
+  return shinesAtNight(finalizeTexture(c, 1, 1, false));
 }
 
 export type RetailBrand = 'soke' | 'emek' | 'baki' | 'ayca' | 'yurt';
@@ -649,7 +650,7 @@ export function createRetailBrandSignTexture(
     ctx.fillText(subtitle, textX, 98, maxTitleWidth);
   }
 
-  return finalizeTexture(canvas, 1, 1, false);
+  return shinesAtNight(finalizeTexture(canvas, 1, 1, false));
 }
 
 /** Authentic Turkish license plate texture */
@@ -1000,322 +1001,6 @@ export function createContactShadowTexture(): THREE.CanvasTexture {
 }
 
 /**
- * Painted Mersin apartment-block facade: stucco with floor bands, framed
- * windows with curtains/shutters, balconies (some glass-enclosed cam balkon,
- * some with laundry), wall-mounted AC units and drainpipes. Used on the
- * sides/back of detailed shop buildings and on whole procedural blocks
- * along the extended boulevards, where 3D detail on every unit would be
- * far too many meshes.
- */
-export function createApartmentFacadeTexture(opts: {
-  base: string;
-  trim: string;
-  floors: number;
-  cols: number;
-  seed: number;
-  groundFloor?: 'shops' | 'entrance' | 'plain';
-  shopName?: string;
-  signBg?: string;
-}): THREE.CanvasTexture {
-  const W = 512;
-  const H = 768;
-  const [c, ctx] = makeCanvas(W, H);
-  const rand = seededRand(opts.seed * 7919 + 17);
-
-  ctx.fillStyle = opts.base;
-  ctx.fillRect(0, 0, W, H);
-  // Stucco weathering: soft vertical streaks + speckle
-  for (let i = 0; i < 46; i++) {
-    const x = rand() * W;
-    ctx.fillStyle = `rgba(90,70,50,${0.03 + rand() * 0.05})`;
-    ctx.fillRect(x, 0, 3 + rand() * 14, H);
-  }
-  for (let i = 0; i < 2600; i++) {
-    const v = 120 + Math.floor(rand() * 110);
-    ctx.fillStyle = `rgba(${v},${v - 12},${v - 34},0.16)`;
-    ctx.fillRect(rand() * W, rand() * H, 2, 2);
-  }
-  // Slightly darker, dirtier ground storey
-  ctx.fillStyle = 'rgba(70,55,40,0.14)';
-  ctx.fillRect(0, H - H / opts.floors, W, H / opts.floors);
-
-  const floorH = H / opts.floors;
-  const colW = W / opts.cols;
-  // Vertical bay shading so the facade reads as modelled, not flat
-  for (let col = 0; col < opts.cols; col++) {
-    const grad = ctx.createLinearGradient(col * colW, 0, (col + 1) * colW, 0);
-    grad.addColorStop(0, 'rgba(70,55,40,0.13)');
-    grad.addColorStop(0.18, 'rgba(255,255,255,0.05)');
-    grad.addColorStop(0.85, 'rgba(255,255,255,0)');
-    grad.addColorStop(1, 'rgba(70,55,40,0.16)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(col * colW, 0, colW, H);
-  }
-  // Stone cladding joints on the ground storey
-  ctx.strokeStyle = 'rgba(80,66,50,0.35)';
-  ctx.lineWidth = 1.4;
-  for (let y = H - floorH; y < H; y += floorH / 4) {
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-  }
-  for (let x = 0; x < W; x += colW / 2) {
-    ctx.beginPath(); ctx.moveTo(x, H - floorH); ctx.lineTo(x, H); ctx.stroke();
-  }
-  // Parapet cap shadow at the very top
-  ctx.fillStyle = 'rgba(60,45,30,0.35)';
-  ctx.fillRect(0, 0, W, 5);
-  const laundryColors = ['#d9534f', '#f2e6c9', '#5b8db8', '#e8a2c0', '#7fb069', '#f4f1e8'];
-
-  for (let f = 0; f < opts.floors; f++) {
-    const top = f * floorH;
-    const isGround = f === opts.floors - 1;
-    // Floor band / slab edge
-    ctx.fillStyle = opts.trim;
-    ctx.fillRect(0, top, W, Math.max(3, floorH * 0.055));
-    ctx.fillStyle = 'rgba(60,45,30,0.25)';
-    ctx.fillRect(0, top + Math.max(3, floorH * 0.055), W, 2);
-
-    for (let col = 0; col < opts.cols; col++) {
-      const cx = col * colW + colW / 2;
-      const r = rand();
-      if (isGround && opts.groundFloor === 'shops') {
-        // Shopfront glazing with mullions and a warm interior hint
-        const sw = colW * 0.82;
-        const sh = floorH * 0.58;
-        const sx = cx - sw / 2;
-        const sy = top + floorH * 0.34;
-        ctx.fillStyle = '#2c3e4a';
-        ctx.fillRect(sx, sy, sw, sh);
-        ctx.fillStyle = 'rgba(255,196,110,0.5)';
-        ctx.fillRect(sx + 3, sy + 3, sw - 6, sh * 0.4);
-        ctx.fillStyle = 'rgba(180,220,240,0.35)';
-        ctx.beginPath();
-        ctx.moveTo(sx + sw * 0.12, sy + sh);
-        ctx.lineTo(sx + sw * 0.42, sy);
-        ctx.lineTo(sx + sw * 0.6, sy);
-        ctx.lineTo(sx + sw * 0.3, sy + sh);
-        ctx.fill();
-        ctx.fillStyle = '#1d262c';
-        for (let m = 1; m < 4; m++) ctx.fillRect(sx + (sw / 4) * m - 1.5, sy, 3, sh);
-        continue;
-      }
-      if (isGround && opts.groundFloor === 'entrance' && col === Math.floor(opts.cols / 2)) {
-        // Apartment entrance (apartman girişi) with canopy
-        const dw = colW * 0.42;
-        ctx.fillStyle = '#3a332b';
-        ctx.fillRect(cx - dw / 2, top + floorH * 0.3, dw, floorH * 0.7);
-        ctx.fillStyle = 'rgba(170,210,230,0.55)';
-        ctx.fillRect(cx - dw / 2 + 4, top + floorH * 0.36, dw - 8, floorH * 0.3);
-        ctx.fillStyle = opts.trim;
-        ctx.fillRect(cx - dw * 0.85, top + floorH * 0.22, dw * 1.7, floorH * 0.07);
-        continue;
-      }
-
-      const hasBalcony = !isGround && r < 0.62;
-      const winW = colW * (hasBalcony ? 0.54 : 0.4);
-      const winH = floorH * (hasBalcony ? 0.62 : 0.52);
-      const winX = cx - winW / 2;
-      const winY = top + floorH * 0.2;
-
-      if (hasBalcony) {
-        const balW = colW * 0.86;
-        const balX = cx - balW / 2;
-        const balTop = top + floorH * 0.14;
-        const balBot = top + floorH * 0.94;
-        if (r < 0.3) {
-          // Glass-enclosed balcony (cam balkon) — everywhere in Mersin
-          ctx.fillStyle = 'rgba(150,195,220,0.55)';
-          ctx.fillRect(balX, balTop, balW, balBot - balTop);
-          ctx.strokeStyle = 'rgba(240,244,246,0.9)';
-          ctx.lineWidth = 3;
-          ctx.strokeRect(balX, balTop, balW, balBot - balTop);
-          ctx.lineWidth = 2;
-          for (let m = 1; m < 4; m++) {
-            ctx.beginPath();
-            ctx.moveTo(balX + (balW / 4) * m, balTop);
-            ctx.lineTo(balX + (balW / 4) * m, balBot);
-            ctx.stroke();
-          }
-          ctx.fillStyle = 'rgba(255,255,255,0.28)';
-          ctx.beginPath();
-          ctx.moveTo(balX + balW * 0.1, balBot);
-          ctx.lineTo(balX + balW * 0.45, balTop);
-          ctx.lineTo(balX + balW * 0.62, balTop);
-          ctx.lineTo(balX + balW * 0.27, balBot);
-          ctx.fill();
-        } else {
-          // Open balcony: recessed shading, slab, railing, sometimes laundry
-          const recess = ctx.createLinearGradient(balX, balTop, balX, balBot);
-          recess.addColorStop(0, 'rgba(50,40,28,0.34)');
-          recess.addColorStop(0.55, 'rgba(50,40,28,0.16)');
-          recess.addColorStop(1, 'rgba(50,40,28,0.26)');
-          ctx.fillStyle = recess;
-          ctx.fillRect(balX, balTop, balW, balBot - balTop);
-          ctx.fillStyle = 'rgba(50,40,28,0.28)';
-          ctx.fillRect(balX, balTop, 5, balBot - balTop);
-          ctx.fillRect(balX + balW - 5, balTop, 5, balBot - balTop);
-          ctx.strokeStyle = 'rgba(52,56,60,0.95)';
-          ctx.lineWidth = 2.4;
-          const railY = top + floorH * 0.58;
-          ctx.beginPath();
-          ctx.moveTo(balX, railY);
-          ctx.lineTo(balX + balW, railY);
-          ctx.stroke();
-          ctx.lineWidth = 1.6;
-          for (let px = balX + 4; px < balX + balW - 2; px += 7) {
-            ctx.beginPath();
-            ctx.moveTo(px, railY);
-            ctx.lineTo(px, balBot - 4);
-            ctx.stroke();
-          }
-          if (rand() < 0.45) {
-            for (let li = 0; li < 3; li++) {
-              ctx.fillStyle = laundryColors[Math.floor(rand() * laundryColors.length)];
-              const lw = balW * (0.16 + rand() * 0.1);
-              const lx = balX + 6 + li * balW * 0.3;
-              ctx.fillRect(lx, railY - floorH * 0.16, lw, floorH * 0.2);
-            }
-          }
-          if (rand() < 0.4) {
-            // Potted plants on the balcony
-            ctx.fillStyle = '#3f6b35';
-            ctx.beginPath();
-            ctx.arc(balX + balW * 0.85, railY - 4, 8 + rand() * 5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#a8542f';
-            ctx.fillRect(balX + balW * 0.85 - 6, railY - 2, 12, 9);
-          }
-        }
-        // Balcony slab
-        ctx.fillStyle = opts.trim;
-        ctx.fillRect(balX - 3, balBot - 4, balW + 6, 7);
-      }
-
-      // Window: white PVC frame, glass, curtain, occasional shutter
-      ctx.fillStyle = '#f4f1ea';
-      ctx.fillRect(winX - 3, winY - 3, winW + 6, winH + 6);
-      const glassGrad = ctx.createLinearGradient(winX, winY, winX + winW, winY + winH);
-      glassGrad.addColorStop(0, '#7fb2c9');
-      glassGrad.addColorStop(0.5, '#33566b');
-      glassGrad.addColorStop(1, '#5d8aa5');
-      ctx.fillStyle = glassGrad;
-      ctx.fillRect(winX, winY, winW, winH);
-      if (rand() < 0.22) {
-        // Warm interior glow behind the glass
-        ctx.fillStyle = 'rgba(255,190,105,0.4)';
-        ctx.fillRect(winX, winY, winW, winH);
-      }
-      if (rand() < 0.55) {
-        ctx.fillStyle = 'rgba(246,240,228,0.88)';
-        const cw = winW * (0.3 + rand() * 0.35);
-        const curtainX = rand() < 0.5 ? winX : winX + winW - cw;
-        ctx.fillRect(curtainX, winY, cw, winH);
-        ctx.fillStyle = 'rgba(150,140,120,0.35)';
-        for (let fx = curtainX + 4; fx < curtainX + cw - 2; fx += 7) {
-          ctx.fillRect(fx, winY, 2, winH);
-        }
-      }
-      // Diagonal sky reflection
-      ctx.fillStyle = 'rgba(220,240,250,0.22)';
-      ctx.beginPath();
-      ctx.moveTo(winX + winW * 0.08, winY + winH);
-      ctx.lineTo(winX + winW * 0.45, winY);
-      ctx.lineTo(winX + winW * 0.66, winY);
-      ctx.lineTo(winX + winW * 0.3, winY + winH);
-      ctx.fill();
-      ctx.fillStyle = '#e9e5dc';
-      ctx.fillRect(cx - 1.5, winY, 3, winH);
-      ctx.fillRect(winX, winY + winH * 0.42, winW, 3);
-      if (rand() < 0.3) {
-        // Roller shutter (panjur), half down
-        ctx.fillStyle = 'rgba(214,208,196,0.95)';
-        const shH = winH * (0.25 + rand() * 0.4);
-        ctx.fillRect(winX - 2, winY - 2, winW + 4, shH);
-        ctx.fillStyle = 'rgba(120,112,98,0.6)';
-        for (let sy = winY + 4; sy < winY + shH; sy += 6) ctx.fillRect(winX - 2, sy, winW + 4, 1.6);
-      }
-      // Sill shadow
-      ctx.fillStyle = 'rgba(60,45,30,0.3)';
-      ctx.fillRect(winX - 4, winY + winH + 3, winW + 8, 3);
-
-      // Wall-mounted split AC outdoor unit beside the window
-      if (!isGround && rand() < 0.55) {
-        const acW = colW * 0.19;
-        const acH = floorH * 0.13;
-        const acX = cx + winW / 2 + 5;
-        const acY = winY + winH * 0.45;
-        ctx.fillStyle = '#ddd9d0';
-        ctx.fillRect(acX, acY, acW, acH);
-        ctx.strokeStyle = 'rgba(110,106,98,0.8)';
-        ctx.lineWidth = 1.4;
-        ctx.strokeRect(acX, acY, acW, acH);
-        ctx.beginPath();
-        ctx.arc(acX + acW / 2, acY + acH / 2, Math.min(acW, acH) * 0.34, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(acX + acW / 2, acY + acH / 2, Math.min(acW, acH) * 0.2, 0, Math.PI * 2);
-        ctx.stroke();
-        // Condensate stain running down the wall
-        ctx.fillStyle = 'rgba(90,75,55,0.18)';
-        ctx.fillRect(acX + acW * 0.3, acY + acH, acW * 0.4, floorH * 0.3);
-      }
-    }
-  }
-
-  // Shop sign band across the ground floor
-  if (opts.groundFloor === 'shops' && opts.shopName) {
-    const bandH = floorH * 0.3;
-    const bandY = H - floorH + floorH * 0.02;
-    ctx.fillStyle = opts.signBg ?? '#274b63';
-    ctx.fillRect(0, bandY, W, bandH);
-    ctx.fillStyle = '#fff6e6';
-    ctx.font = `bold ${Math.floor(bandH * 0.58)}px Arial, sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(opts.shopName, W / 2, bandY + bandH / 2 + 1);
-  }
-
-  // Satellite dishes + pergola hints on some balconies/roof edge
-  for (let i = 0; i < opts.cols; i++) {
-    if (rand() < 0.5) {
-      const dx = (i + 0.82) * colW;
-      const dy = floorH * (0.5 + Math.floor(rand() * (opts.floors - 1)));
-      ctx.fillStyle = 'rgba(232,228,220,0.95)';
-      ctx.beginPath();
-      ctx.ellipse(dx, dy, colW * 0.11, floorH * 0.11, -0.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(120,115,105,0.8)';
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(dx, dy);
-      ctx.lineTo(dx + colW * 0.1, dy - floorH * 0.08);
-      ctx.stroke();
-    }
-  }
-  // Ground-floor garage doors (garaj) on plain/entrance buildings
-  if (opts.groundFloor !== 'shops') {
-    for (let i = 0; i < opts.cols; i++) {
-      if (rand() < 0.45) continue;
-      const gx = i * colW + colW * 0.16;
-      const gy = H - floorH * 0.62;
-      ctx.fillStyle = '#7d7a72';
-      ctx.fillRect(gx, gy, colW * 0.68, floorH * 0.62);
-      ctx.strokeStyle = 'rgba(60,58,52,0.7)';
-      ctx.lineWidth = 1.6;
-      for (let ly = gy + 8; ly < H - 4; ly += 9) {
-        ctx.beginPath(); ctx.moveTo(gx, ly); ctx.lineTo(gx + colW * 0.68, ly); ctx.stroke();
-      }
-    }
-  }
-  // Drainpipes
-  ctx.fillStyle = 'rgba(96,90,82,0.85)';
-  ctx.fillRect(6, 0, 5, H);
-  ctx.fillRect(W - 11, 0, 5, H);
-
-  return finalizeTexture(c, 1, 1, false);
-}
-
-/**
  * Metropol Mersin facade: white concrete with rows of small upright windows, a
  * band of brown louvres at mid height and wide windows under a blank parapet.
  */
@@ -1323,6 +1008,7 @@ export function createMetropolFacadeTexture(cols: number, floors: number): THREE
   const W = cols * 44;
   const H = 2048;
   const [c, ctx] = makeCanvas(W, H);
+  const windows: PaintedWindow[] = [];
   const rand = seededRand(33033 + cols);
   ctx.fillStyle = '#f1f1ec';
   ctx.fillRect(0, 0, W, H);
@@ -1365,9 +1051,12 @@ export function createMetropolFacadeTexture(cols: number, floors: number): THREE
       const light = 24 + rand() * 20;
       ctx.fillStyle = rand() < 0.05 ? '#c9a86a' : `hsl(200, 18%, ${light}%)`;
       ctx.fillRect(x, y + floorH * 0.24, colW * 0.38, floorH * 0.54);
+      windows.push([x, y + floorH * 0.24, colW * 0.38, floorH * 0.54]);
     }
   }
-  return finalizeTexture(c, 1, 1, false);
+  const texture = finalizeTexture(c, 1, 1, false);
+  texture.userData.windows = windows;
+  return texture;
 }
 
 /** Turkish flag (for flagpoles at Kültür Merkezi / Atatürk Monument). */

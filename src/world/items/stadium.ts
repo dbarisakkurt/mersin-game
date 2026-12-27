@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import type { BuildingFootprint, BoxCollider } from '../../types';
 import { createSignTexture } from '../textures';
-import { addBoxCollider, collapseByMaterial, partBox, partCylinder, partSphere, twoSidedSign } from './common';
+import { addBoxCollider, collapseByMaterial, partBox, partCylinder, twoSidedSign } from './common';
+import { litWindows } from '../night';
 
 export function buildStadium(
   scene: THREE.Scene,
@@ -17,13 +18,12 @@ export function buildStadium(
   const concrete = new THREE.MeshStandardMaterial({ color: 0xcfc8b6, roughness: 0.88 });
   const concreteDark = new THREE.MeshStandardMaterial({ color: 0x999487, roughness: 0.92 });
   const red = new THREE.MeshStandardMaterial({ color: 0xc5322b, roughness: 0.58 });
-  const darkRed = new THREE.MeshStandardMaterial({ color: 0x94221e, roughness: 0.62 });
   const white = new THREE.MeshStandardMaterial({ color: 0xf3f0e7, roughness: 0.7 });
   const green = new THREE.MeshStandardMaterial({ color: 0x3d8c40, roughness: 0.94 });
   const greenAlt = new THREE.MeshStandardMaterial({ color: 0x4a9a4c, roughness: 0.94 });
   const track = new THREE.MeshStandardMaterial({ color: 0xb8573c, roughness: 0.9 });
   const steel = new THREE.MeshStandardMaterial({ color: 0x5c686e, roughness: 0.42, metalness: 0.65 });
-  const glass = new THREE.MeshStandardMaterial({ color: 0x24414e, roughness: 0.12, metalness: 0.5 });
+  const glass = litWindows(new THREE.MeshStandardMaterial({ color: 0x24414e, roughness: 0.12, metalness: 0.5 }));
   const seatBlue = new THREE.MeshStandardMaterial({ color: 0x1f5f93, roughness: 0.7 });
   const seatWhite = new THREE.MeshStandardMaterial({ color: 0xe8e5dc, roughness: 0.72 });
   const lamp = new THREE.MeshStandardMaterial({ color: 0xeef7ff, emissive: 0xd6eaff, emissiveIntensity: 1.1, roughness: 0.32 });

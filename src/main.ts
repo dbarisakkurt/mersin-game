@@ -1,31 +1,52 @@
 import * as THREE from 'three';
+import { districtAt } from './world/zones';
 import './styles.css';
-import type { BoxCollider, GameMode, LandmarkInfo } from './types';
+import './ui/mainMenu.css';
+import type { BoxCollider, GameMode, Heading, LandmarkInfo } from './types';
 import { missions as missionData, models, views } from './data/city';
 import type { ShotView } from './data/city/types';
 import { createBackdrop } from './world/backdrop';
 import { buildMersinStreet } from './world/mersinStreet';
-import { landmarkPosition, resolvePlacement } from './world/layout';
+import { resolvePlacement } from './world/layout';
 import { COAST } from './world/roadNetwork';
 import { keepCameraClear } from './systems/underpassCamera';
 import { buildParkedCars } from './world/parkedCars';
 import { PlayerController } from './entities/player';
+import { CarEntry } from './entities/carEntry';
 import { CarEntity } from './entities/car';
+import { buildDrivenVehicle } from './entities/drivenVehicle';
 import { StreetCars, type CarChoice } from './entities/streetCars';
+import { DEFAULT_CHARACTER } from './systems/character';
 import { InputManager } from './systems/input';
+import { setLanguage, text, type Language } from './systems/language';
 import { GameAudio } from './systems/audio';
 import { Navigator, streetDestination, type Destination } from './systems/navigation';
 import { Missions, type MissionEvent } from './systems/missions';
+import { buyFood, foodOffer } from './systems/foodSale';
+import { isRepairPlace, repairPrice } from './systems/garage';
+import { SaveStore } from './systems/saveGame';
+import { SettingsStore } from './systems/settings';
+import { PictureFinisher } from './systems/picture';
+import { Reflections } from './systems/reflections';
+import { TitleCamera } from './systems/titleCamera';
+import { formatMoney, rewardFor, Wallet } from './systems/wallet';
 import { circlesTouch, isCircleClear } from './systems/collision';
 import { EARSHOT, SpeechBubbles } from './systems/speech';
 import { VENDORS } from './world/vendors';
+import { foodPlaceAt } from './world/foodPlaces';
 import { isOpenWater } from './world/openWater';
+import { takeBoat } from './world/castleBoat';
 import { isRoofLevel, takeElevator } from './world/rooftop';
 import { isPhoneOrTablet, readDeviceTraits } from './systems/device';
+import { Daylight } from './systems/daylight';
 import { DeathScreen } from './ui/deathScreen';
 import { GameHud } from './ui/hud';
+import { MainMenu } from './ui/mainMenu';
+import { DistrictTitle } from './ui/districtTitle';
 import { MissionPanel } from './ui/missionPanel';
+import { WalletPanel } from './ui/walletPanel';
 import { showMobileNotice } from './ui/mobileNotice';
+import type { TimeOfDay } from './world/night';
 import { MissionObjects } from './world/missionObjects';
 import { PedestrianSystem } from './entities/pedestrians';
 import { CyclistSystem } from './entities/cyclists';
@@ -34,7 +55,7 @@ import { TrafficSystem } from './entities/traffic';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { addInstancedModelPlacements, placementCollider, replaceTransmissiveGlass, type ModelPlacement } from './world/instancing';
 
-function getHeadingLabel(yaw: number): string {
+function getHeading(yaw: number): Heading {
   const fx = Math.sin(yaw);
   const fz = Math.cos(yaw);
   const angle = Math.atan2(fx, -fz);
@@ -51,14 +72,22 @@ function getHeadingLabel(yaw: number): string {
 
 /** Seconds between driving into the water and starting again. */
 const DEATH_SECONDS = 3;
+/** The game is also saved whenever something is earned or paid, and when the page is left. */
+const SAVE_SECONDS = 10;
+/** How long the camera takes to settle behind a car that was just entered. */
+const GLIDE_SECONDS = 1.3;
+/** From this damage on the engine smokes. */
+const SMOKING = 1;
+
+const removeLoadingScreen = (): void => document.getElementById('loading')?.remove();
 
 function bootstrap(): void {
   const container = document.getElementById('app')!;
 
   // Renderer
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  const renderer = new THREE.WebGLRenderer({ powerPreference: 'high-performance' });
+  // Asking the graphics card for errors after every shader makes the start wait for it
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   // Shadow map re-renders only when the sun focus moves or every few frames
@@ -66,38 +95,17 @@ function bootstrap(): void {
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
   container.appendChild(renderer.domElement);
 
   // Scene
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x9acde2);
-  scene.fog = new THREE.FogExp2(0xeadbc5, 0.00125);
-
-  // Lighting — Warm golden-hour Mediterranean sun with dynamic shadow tracking
-  const hemiLight = new THREE.HemisphereLight(0xbbe4ff, 0xc49f73, 0.94);
-  hemiLight.position.set(0, 120, 0);
-  scene.add(hemiLight);
-
-  const sunOffset = new THREE.Vector3(62, 84, 52);
-  const sunLight = new THREE.DirectionalLight(0xfff1d6, 2.2);
-  sunLight.position.copy(sunOffset);
-  sunLight.castShadow = true;
-  sunLight.shadow.mapSize.width = 2048;
-  sunLight.shadow.mapSize.height = 2048;
-  sunLight.shadow.camera.near = 10;
-  sunLight.shadow.camera.far = 300;
-  const d = 105;
-  sunLight.shadow.camera.left = -d;
-  sunLight.shadow.camera.right = d;
-  sunLight.shadow.camera.top = d;
-  sunLight.shadow.camera.bottom = -d;
-  sunLight.shadow.bias = -0.0005;
-  scene.add(sunLight);
-  scene.add(sunLight.target);
+  const daylight = new Daylight(scene, renderer);
 
   // Everything on the horizon travels with the camera
-  const backdrop = createBackdrop(renderer, sunOffset);
+  const backdrop = createBackdrop(renderer, daylight.offset);
+
+  const reflections = new Reflections(scene, renderer, backdrop);
+  reflections.show(daylight.time);
 
   const world = buildMersinStreet(scene);
   scene.add(backdrop.group);
@@ -142,6 +150,7 @@ function bootstrap(): void {
     let loaded = 0;
     const done = (file: string, error?: unknown): void => {
       if (error !== undefined) {
+        // eslint-disable-next-line @typescript-eslint/no-base-to-string -- better a vague message than none
         const detail = error instanceof Error ? error.message : String(error);
         modelRuntime.__modelLoadErrors.push(`${file}: ${detail}`);
         console.error(`Failed to load model ${file}: ${detail}`);
@@ -222,11 +231,15 @@ function bootstrap(): void {
   const isLevel = (y: number) => ({ minY = -Infinity, maxY = Infinity }: BoxCollider): boolean => y >= minY && y <= maxY;
   const streetCars = new StreetCars(scene, car, traffic, (x, z) => world.colliderGrid.near(x, z), world.bounds);
   /** What someone at a point could bump into right now. */
+  /** Everything solid around a vehicle. */
   const collidersNear = ({ x, y, z }: { x: number; y: number; z: number }): BoxCollider[] =>
     [...streetCars.getColliders(world.colliderGrid.near(x, z)), ...traffic.getColliders()].filter(isLevel(y));
+  /** The same for someone on foot, who fits through gates that are closed to cars. */
+  const collidersOnFoot = (at: { x: number; y: number; z: number }): BoxCollider[] => collidersNear(at).filter(({ vehiclesOnly }) => !vehiclesOnly);
 
   // Camera
   const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.25, 1500);
+  const picture = new PictureFinisher(renderer, scene, camera);
   let cameraYaw = 0; // 0 looks North (-Z)
   let cameraPitch = 0.26;
   let cameraDist = 7.4;
@@ -246,7 +259,7 @@ function bootstrap(): void {
   const input = new InputManager(renderer.domElement);
   const audio = new GameAudio();
 
-  const titleFocus = landmarkPosition('museum');
+  const titleCamera = new TitleCamera(views.title, window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   let mode: GameMode = 'title';
   let mapOpen = false;
   /** A landmark card or the end of the missions covers the screen, and the game waits. */
@@ -261,29 +274,54 @@ function bootstrap(): void {
   let lastTime = performance.now();
   let lastDragTime = -10;
 
+  const setTimeOfDay = (time: TimeOfDay): void => {
+    daylight.set(time, world.lamps, backdrop);
+    reflections.show(time);
+  };
+
   const navigator = new Navigator();
   const routeGuide = new RouteGuide(scene);
+
+  const saves = new SaveStore();
+  const saved = saves.load();
+  /** What the player looks like; the character screen begins with the one of the last game. */
+  let character = saved?.character ?? DEFAULT_CHARACTER;
+  /** Chosen on the title screen; otherwise a saved game goes on at its own time of day. */
+  let chosenTime: TimeOfDay | null = null;
+
+  /** When the game left the main menu. */
+  let begunAt = 0;
+
+  /** From the title screen into the city. */
+  const beginAt = (yaw: number): void => {
+    audio.unlock();
+    mode = 'foot';
+    begunAt = elapsed;
+    mapOpen = false;
+    camera.fov = 58;
+    cameraYaw = yaw;
+    cameraPitch = 0.24;
+    cameraDist = 7.2;
+    smoothLookAt.set(player.position.x, player.position.y + 1.5, player.position.z);
+    // The camera glides down from the title screen, but does not fly across the whole city
+    if (camera.position.distanceTo(smoothLookAt) > 150) snapCamera();
+  };
+
+  const settings = new SettingsStore();
+  // Before everyone else who listens, so that they find the new language
+  settings.listen(({ language }) => setLanguage(language));
+  const toggleSound = (): void => {
+    audio.unlock();
+    settings.change({ sound: !settings.current.sound });
+  };
 
   const hud = new GameHud(
     container,
     world.mapData,
+    toggleSound,
     () => {
-      audio.unlock();
-      mode = 'foot';
-      mapOpen = false;
-      cameraYaw = THREE.MathUtils.degToRad(start.cameraDeg);
-      cameraPitch = 0.24;
-      cameraDist = 7.2;
-      smoothLookAt.set(player.position.x, player.position.y + 1.5, player.position.z);
-      // The camera glides down from the title screen, but does not fly across the whole city
-      if (camera.position.distanceTo(smoothLookAt) > 150) snapCamera();
-    },
-    () => {
-      audio.unlock();
-      audio.toggleMute();
-    },
-    () => {
-      if (mode !== 'title' && !cardOpen) mapOpen = !mapOpen;
+      // The start button lies over the minimap, which a double click would open
+      if (mode !== 'title' && !cardOpen && elapsed - begunAt > 0.4) mapOpen = !mapOpen;
     },
     () => {
       cardOpen = false;
@@ -291,13 +329,42 @@ function bootstrap(): void {
     {
       setDestination: (destination: Destination | null) => navigator.setDestination(destination),
       goToStreet: (x: number, z: number) => navigator.setDestination(streetDestination(x, z)),
-    },
-    views.startPoints.map(({ name }) => name),
-    (index) => {
-      start = views.startPoints[index];
-      placeAtStart();
     }
   );
+
+  const menu = new MainMenu(container, settings, views.startPoints, {
+    newGame: () => {
+      player.dress(character);
+      beginAt(THREE.MathUtils.degToRad(start.cameraDeg));
+      saveGame();
+    },
+    continueGame: saved && (() => {
+      const { player: at, car: { data, damage, ...spot } } = saved;
+      wallet.restore(saved.money);
+      walletPanel.sync();
+      missions.restore(saved.missions);
+      streetCars.clearSpot(spot.x, spot.z, 3);
+      car.swap(buildDrivenVehicle(data), spot.x, spot.y, spot.z, spot.yaw, damage);
+      car.setDriverVisible(false);
+      player.dress(saved.character);
+      character = saved.character;
+      player.placeAt(at.x, at.y, at.z, at.yaw);
+      setTimeOfDay(chosenTime ?? saved.time);
+      beginAt(at.yaw + Math.PI);
+    }),
+    character,
+    chooseCharacter: (chosen) => {
+      character = chosen;
+    },
+    chooseStart: (index) => {
+      start = views.startPoints[index];
+      placeAtStart();
+    },
+    chooseTime: (time) => {
+      chosenTime = time;
+      setTimeOfDay(time);
+    },
+  });
 
   /** Where the player is, on foot or in the car. */
   const activeSpot = (): [x: number, z: number] => {
@@ -315,6 +382,21 @@ function bootstrap(): void {
       cardOpen = false;
     }
   );
+  const districtTitle = new DistrictTitle(hud.hudLayer);
+  const wallet = new Wallet(missionData.startMoney);
+  const walletPanel = new WalletPanel(hud.hudLayer, wallet);
+  let shownLanguage: Language | null = null;
+  settings.listen(({ units, sound, language, graphics }) => {
+    picture.setQuality(graphics);
+    hud.setUnits(units);
+    if (language !== shownLanguage) {
+      shownLanguage = language;
+      hud.translate();
+      missionPanel.translate();
+      walletPanel.sync();
+    }
+    if (audio.muted === sound) audio.toggleMute();
+  });
   /** Playing time in seconds once all missions are done, until the last screen is shown. */
   let finaleSeconds: number | null = null;
   const handleMissionEvents = (events: readonly MissionEvent[]): void => {
@@ -324,9 +406,11 @@ function bootstrap(): void {
       if (event.type === 'raceStarted') navigator.setDestination(event.race.to);
       if (event.type === 'raceWon' || event.type === 'raceFailed') navigator.setDestination(null);
       if (event.type === 'gameDone') finaleSeconds = event.seconds;
+      wallet.earn(rewardFor(event, missionData.rewards));
     }
+    saveGame();
     const has = (type: MissionEvent['type']): boolean => events.some((event) => event.type === type);
-    audio.playJingle(has('raceFailed') ? 'lost' : has('missionDone') ? 'won' : 'found');
+    audio.playJingle(has('raceFailed') ? 'lost' : has('missionDone') || has('raceWon') ? 'won' : 'found');
   };
 
   const deathScreen = new DeathScreen(container);
@@ -336,42 +420,93 @@ function bootstrap(): void {
   /** What E does here, if there is a car next to the player. */
   let carChoice: CarChoice | null = null;
 
+  const carEntry = new CarEntry(car, player, { door: () => audio.playDoor(), engine: () => audio.playStarter() });
+  /** Seconds in which the camera still moves gently to its place behind the car. */
+  let glide = 0;
+
   const enterCar = (choice: CarChoice): void => {
     const { driver, alarm } = choice.take();
     if (driver) speech.say({ topic: 'driver', x: driver.x, y: driver.y + 1.9, z: driver.z });
     if (alarm) audio.playAlarm();
-    mode = 'driving';
-    player.setVisible(false);
-    car.setDriverVisible(true);
-    cameraYaw = car.yaw + Math.PI;
-    cameraPitch = 0.24;
-    cameraDist = 6.2 + car.halfLength * 1.14;
-    audio.playDoor();
+    carEntry.begin(() => {
+      mode = 'driving';
+      player.setVisible(false);
+      car.setDriverVisible(true);
+      // Look around with the mouse and the camera stays there
+      lastDragTime = -10;
+      glide = GLIDE_SECONDS;
+    });
+  };
+
+  /** Where the driver stands after getting out. */
+  const spotBesideCar = (): THREE.Vector3 => {
+    const candidates = car.exits();
+    const spot = candidates.find((c) => isCircleClear(c.x, c.z, player.radius, collidersOnFoot(c), world.bounds)) ?? candidates[0];
+    return spot.setY(world.groundHeightAt(spot.x, spot.z, spot.y));
   };
 
   const exitCar = (): void => {
-    const candidates = car.exits();
-
-    let spawn = candidates[0];
-    for (const c of candidates) {
-      if (isCircleClear(c.x, c.z, player.radius, collidersNear(c), world.bounds)) {
-        spawn = c;
-        break;
-      }
-    }
-
-    player.position.set(spawn.x, world.groundHeightAt(spawn.x, spawn.z, spawn.y), spawn.z);
+    player.position.copy(spotBesideCar());
     player.yaw = car.yaw;
     player.group.position.copy(player.position);
     player.setVisible(true);
     car.setDriverVisible(false);
     mode = 'foot';
     cameraDist = 7.2;
+    carEntry.leave();
     audio.playDoor();
+  };
+
+  let saveIn = SAVE_SECONDS;
+  const saveGame = (): void => {
+    // Not from the title screen, and not while the car sinks
+    if (mode === 'title' || shotActive || restartIn !== null) return;
+    saveIn = SAVE_SECONDS;
+    const { x, y, z } = mode === 'driving' ? spotBesideCar() : player.position;
+    saves.write({
+      money: wallet.balance,
+      time: daylight.time,
+      character,
+      missions: missions.progress,
+      player: { x, y: world.groundHeightAt(x, z, y), z, yaw: mode === 'driving' ? car.yaw : player.yaw },
+      car: { x: car.position.x, y: car.position.y, z: car.position.z, yaw: car.yaw, damage: car.damage, data: car.model.data },
+    });
+  };
+  window.addEventListener('pagehide', saveGame);
+
+  /** Repairs the car if the player asks for it here; returns what to tell about it. */
+  const offerRepair = (): string | null => {
+    const price = repairPrice(car.damage);
+    if (price === 0 || !isRepairPlace(car.position.x, car.position.z)) return null;
+    if (Math.abs(car.speed) > 1.5) return text('stopToRepair');
+    if (wallet.balance < price) return text('repairTooExpensive', { price: formatMoney(price), money: formatMoney(wallet.balance) });
+    if (!input.repairPressed) return text('repairOffer', { price: formatMoney(price) });
+    wallet.spend(price);
+    car.repair();
+    audio.playJingle('found');
+    missionPanel.say(text('repaired', { price: formatMoney(price) }), 'good');
+    saveGame();
+    return null;
+  };
+
+  /** Sells food to the player on foot if they ask for it here; returns what there is. */
+  const offerFood = (): string | null => {
+    const place = isRoofLevel(player.position.y) ? null : foodPlaceAt(player.position.x, player.position.z);
+    if (!place) return null;
+    const number = input.numberPressed(place.sells.length);
+    if (number === null) return foodOffer(place);
+    const { bought, message } = buyFood(place, number - 1, wallet);
+    missionPanel.say(message, bought ? 'good' : 'bad');
+    if (!bought) return null;
+    audio.playJingle('found');
+    speech.say({ topic: 'sold', ...place.seller, y: player.position.y + 2 });
+    saveGame();
+    return null;
   };
 
   const resetAll = (): void => {
     restartIn = null;
+    carEntry.cancel();
     handleMissionEvents(missions.stopRace());
     missionPanel.closeFinale();
     deathScreen.hide();
@@ -394,20 +529,20 @@ function bootstrap(): void {
     car.speed = 0;
     car.lateralSpeed = 0;
     audio.playSplash();
-    deathScreen.show('You drove into the water.');
+    deathScreen.show(text('drowned'));
   };
 
   window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    picture.resize();
   });
 
   const draw = (): void => {
     // Three.js uploads moving instances once per frame number, and a shadow pass uses up the number of
     // the next frame too. Without this, bodies lag behind their heads whenever the shadows are not redrawn.
     renderer.info.render.frame++;
-    renderer.render(scene, camera);
+    picture.render(daylight.time);
   };
 
   let shotActive = false;
@@ -425,6 +560,7 @@ function bootstrap(): void {
     const trafficObstacle = mode === 'driving' ? car.position : player.position;
     world.update(elapsed, dt, camera.position, trafficObstacle);
     backdrop.update(elapsed);
+    if (daylight.time === 'night') daylight.update(camera.position, mode === 'driving' ? { x: car.position.x, y: car.position.y, z: car.position.z, yaw: car.yaw } : null, traffic.positions);
     const playing = mode !== 'title';
     pedestrians.update(
       dt,
@@ -440,21 +576,24 @@ function bootstrap(): void {
       [...traffic.workers(elapsed), ...streetCars.people(elapsed)],
       (speaker) => speech.say(speaker)
     );
-    cyclists.update(dt, playing ? trafficObstacle : null);
-    traffic.update(dt, elapsed, trafficObstacle, camera.position, {
-      people: pedestrians.positions,
-      obstacles: mode === 'driving' ? streetCars.standing : [...streetCars.standing, car.position],
-      onHorn: playing
-        ? (x, z, intensity) => {
-            const d = Math.hypot(x - trafficObstacle.x, z - trafficObstacle.z);
-            if (d > 90) return;
-            const pan = Math.max(-1, Math.min(1, (x - trafficObstacle.x) / 35));
-            audio.playTrafficHorn(intensity * Math.max(0.08, 1 - d / 90), pan);
-            if (d < EARSHOT) speech.say({ topic: 'driver', x, y: 1.9, z });
-          }
-        : undefined,
-    });
-    if (!cardOpen) streetCars.update(dt, world.groundHeightAt);
+    // The traffic waits while the player looks at the map
+    if (!mapOpen) {
+      cyclists.update(dt, playing ? trafficObstacle : null);
+      traffic.update(dt, elapsed, trafficObstacle, camera.position, {
+        people: pedestrians.positions,
+        obstacles: mode === 'driving' ? streetCars.standing : [...streetCars.standing, car.position],
+        onHorn: playing
+          ? (x, z, intensity) => {
+              const d = Math.hypot(x - trafficObstacle.x, z - trafficObstacle.z);
+              if (d > 90) return;
+              const pan = Math.max(-1, Math.min(1, (x - trafficObstacle.x) / 35));
+              audio.playTrafficHorn(intensity * Math.max(0.08, 1 - d / 90), pan);
+              if (d < EARSHOT) speech.say({ topic: 'driver', x, y: 1.9, z });
+            }
+          : undefined,
+      });
+    }
+    if (!cardOpen && !mapOpen) streetCars.update(dt, world.groundHeightAt);
     if (playing && !shotActive) {
       // From inside a car one only hears those who had to jump aside
       speech.update(dt, camera.position, () =>
@@ -470,10 +609,7 @@ function bootstrap(): void {
       speech.clear();
     }
 
-    if (input.mutePressed) {
-      audio.unlock();
-      audio.toggleMute();
-    }
+    if (input.mutePressed) toggleSound();
     if (mode !== 'title' && input.escapePressed) {
       mapOpen = false;
       if (cardOpen) {
@@ -485,6 +621,7 @@ function bootstrap(): void {
     if (mode !== 'title' && input.mapPressed && !cardOpen && restartIn === null) {
       mapOpen = !mapOpen;
     }
+    if (mode !== 'title' && input.missionsPressed && !mapOpen && !cardOpen) missionPanel.toggleList();
     if (!mapOpen && input.stopNavigationPressed) navigator.setDestination(null);
     if (mode !== 'title' && input.resetPressed) {
       resetAll();
@@ -514,19 +651,12 @@ function bootstrap(): void {
     carChoice = null;
 
     if (mode === 'title') {
-      // Slow golden-hour orbit in front of the museum and Muğdat Camii
-      const orbitAngle = elapsed * 0.14;
-
-      camera.position.set(
-        titleFocus.x + Math.sin(orbitAngle) * 52,
-        24 + Math.sin(elapsed * 0.3) * 3,
-        titleFocus.z + 50 + Math.cos(orbitAngle) * 20
-      );
-      camera.lookAt(titleFocus.x, 9, titleFocus.z - 42);
+      const { name, fade } = titleCamera.update(elapsed, camera);
+      menu.showBackdrop(name, fade, elapsed);
     } else if (mode === 'foot') {
       const carCollider = car.getCollider();
 
-      if (!cardOpen) {
+      if (!cardOpen && !mapOpen) {
         car.update({
           dt,
           throttle: 0,
@@ -539,7 +669,8 @@ function bootstrap(): void {
         });
       }
 
-      if (!mapOpen && !cardOpen) {
+      carEntry.update(mapOpen || cardOpen ? 0 : dt);
+      if (!mapOpen && !cardOpen && !carEntry.isActive) {
         player.update({
           dt,
           forwardInput: input.forward,
@@ -547,24 +678,24 @@ function bootstrap(): void {
           sprint: input.sprint,
           jumpPressed: input.spacePressed,
           cameraYaw,
-          colliders: collidersNear(player.position),
+          colliders: collidersOnFoot(player.position),
           bounds: world.bounds,
           carCollider,
           groundHeightAt: world.groundHeightAt,
         });
-        const arrival = takeElevator(player.position);
+        const arrival = takeElevator(player.position) ?? takeBoat(player.position);
         if (arrival) {
           player.placeAt(arrival.x, arrival.y, arrival.z, arrival.yaw);
           cameraYaw = arrival.yaw + Math.PI;
           cameraPitch = 0.42;
           smoothLookAt.set(arrival.x, arrival.y + 1.55, arrival.z);
-          // The camera comes along at once instead of flying up the tower
+          // The camera comes along at once instead of flying up the tower or across the water
           snapCamera();
           audio.playDoor();
         }
       }
 
-      carChoice = streetCars.choose(player.position);
+      carChoice = carEntry.isActive ? null : streetCars.choose(player.position);
       if (carChoice && !mapOpen && !cardOpen && input.interactPressed) enterCar(carChoice);
 
       const lookTarget = new THREE.Vector3(
@@ -589,6 +720,7 @@ function bootstrap(): void {
       camera.lookAt(smoothLookAt);
     } else if (mode === 'driving') {
       if (!mapOpen && !cardOpen && restartIn === null) {
+        const damageBefore = car.damage;
         car.update({
           dt,
           throttle: input.forward,
@@ -603,6 +735,9 @@ function bootstrap(): void {
             shake = Math.max(shake, strength);
           },
         });
+        if (damageBefore < SMOKING && car.damage >= SMOKING) {
+          missionPanel.say(text('smoking'), 'bad');
+        }
         if (isOpenWater(car.position.x, car.position.z)) drown();
       }
 
@@ -613,7 +748,13 @@ function bootstrap(): void {
         exitCar();
       }
 
-      if (elapsed - lastDragTime > 1.35 && Math.abs(car.speed) > 0.6) {
+      glide = Math.max(0, glide - dt);
+      if (glide > 0) {
+        const ease = Math.min(1, dt * 4.5);
+        cameraPitch += (0.24 - cameraPitch) * ease;
+        cameraDist += (6.2 + car.halfLength * 1.14 - cameraDist) * ease;
+      }
+      if (elapsed - lastDragTime > 1.35 && (glide > 0 || Math.abs(car.speed) > 0.6)) {
         // Looks where the car is going, so that one sees the slide
         const behindYaw = car.yaw + (car.course - car.yaw) * 0.55 + Math.PI;
         let diff = behindYaw - cameraYaw;
@@ -636,7 +777,7 @@ function bootstrap(): void {
         smoothLookAt.z + Math.cos(cameraYaw) * horizDist
       );
       keepCameraClear(desiredCamPos, car.position, 1.2);
-      camera.position.lerp(desiredCamPos, Math.min(1, dt * 9));
+      camera.position.lerp(desiredCamPos, Math.min(1, dt * (9 - (glide / GLIDE_SECONDS) * 5.5)));
       keepCameraClear(camera.position, car.position, 1);
 
       const targetFov = 58 + speedNorm * 14;
@@ -702,16 +843,24 @@ function bootstrap(): void {
         mapOpen = false;
       }
       const atStart = missions.startAt(x, z);
-      missionPanel.update(waiting ? 0 : dt, missions, atStart && (driving ? 'Stop in the ring to start the race' : 'Come here by car to start the race'));
+      const raceHint = atStart && text(atStart.cargo ? (driving ? 'stopForDelivery' : 'comeByCarForDelivery') : driving ? 'stopForRace' : 'comeByCar');
+      const offer = waiting ? null : driving ? (raceHint ? null : offerRepair()) : offerFood();
+      missionPanel.update(waiting ? 0 : dt, offer ?? raceHint);
+      walletPanel.update(waiting ? 0 : dt, offer !== null);
+      districtTitle.update(waiting ? 0 : dt, elapsed, districtAt(x, z));
+      saveIn -= dt;
+      if (saveIn <= 0) saveGame();
       missionObjects.update(elapsed, missions, camera.position);
     }
 
     // Keep directional sunlight shadow frustum centered around active player/car!
-    const focusX = mode === 'title' ? titleFocus.x : mode === 'driving' ? car.position.x : player.position.x;
-    const focusZ = mode === 'title' ? titleFocus.z - 30 : mode === 'driving' ? car.position.z : player.position.z;
-    const focusY = isRoofLevel(player.position.y) ? player.position.y : 0;
-    sunLight.target.position.set(focusX, focusY, focusZ);
-    sunLight.position.set(focusX + sunOffset.x, focusY + sunOffset.y, focusZ + sunOffset.z);
+    const focusX = mode === 'title' ? titleCamera.focus.x : mode === 'driving' ? car.position.x : player.position.x;
+    const focusZ = mode === 'title' ? titleCamera.focus.z : mode === 'driving' ? car.position.z : player.position.z;
+    const height = mode === 'driving' ? car.position.y : mode === 'title' ? 0 : player.position.y;
+    // Up on a roof or in the hills the shadows have to come along
+    const focusY = height > 2 ? height : 0;
+    daylight.key.target.position.set(focusX, focusY, focusZ);
+    daylight.key.position.copy(daylight.key.target.position).add(daylight.offset);
     frameCount++;
     if (
       Math.hypot(focusX - lastShadowX, focusZ - lastShadowZ) > 3 ||
@@ -729,25 +878,27 @@ function bootstrap(): void {
     const waitingForPlayer = mapOpen || cardOpen || restartIn !== null;
     audio.update({
       dt,
-      inCar: mode === 'driving',
+      // The engine is silent too while the map is open
+      inCar: mode === 'driving' && !mapOpen,
       speedKmh: car.speed * 3.6,
       throttle: mapOpen || cardOpen ? 0 : input.forward,
       skid: waitingForPlayer ? 0 : car.skid,
       scraping: waitingForPlayer ? 0 : car.scraping,
       pitch: car.model.mass > 2.5 ? 0.62 : 1,
       horn: !mapOpen && !cardOpen && input.hornDown,
-      walking: !mapOpen && !cardOpen && player.isMoving,
+      steps: player.steps,
       sprinting: !mapOpen && !cardOpen && player.isSprinting,
       seaProximity,
     });
 
-    audio.updateCity({ dt, time: elapsed, listener: { x: activeX, z: activeZ }, cameraYaw, inCar: mode === 'driving', cars: traffic.positions });
+    audio.updateCity({ dt, time: elapsed, listener: { x: activeX, z: activeZ }, cameraYaw, inCar: mode === 'driving', cars: mapOpen ? [] : traffic.positions });
 
     // HUD
     const activeYaw = mode === 'driving' ? car.yaw : player.yaw;
     const guidance = mode === 'title' ? null : navigator.update(dt, activeX, activeZ, activeYaw);
     routeGuide.update(guidance);
     hud.update({
+      time: elapsed,
       mode,
       speedKmh: car.getSpeedKmh(),
       gear: car.getGear(),
@@ -761,7 +912,7 @@ function bootstrap(): void {
       carZ: car.position.z,
       carYaw: car.yaw,
       cameraYaw,
-      headingLabel: getHeadingLabel(activeYaw),
+      heading: getHeading(activeYaw),
       zoneLabel: world.getZoneLabel(activeX, activeZ),
       guidance,
       missionPins: missions.pins,
@@ -782,22 +933,26 @@ function bootstrap(): void {
     mode = 'foot';
     shotActive = true;
     missionObjects.hide();
+    menu.close();
     document.body.classList.add('screenshot-mode');
   }
   (window as unknown as { __mersin: unknown }).__mersin = {
     scene,
     camera,
     renderer,
+    picture,
     world,
     pedestrians,
     traffic,
     speech,
     missions,
+    wallet,
     player,
     car,
     streetCars,
     /** What E does at this moment. */
     carAction: () => carChoice?.action ?? null,
+    setTimeOfDay,
     setShot: (name: string): boolean => {
       const view = shotViews[name];
       if (!view) return false;
@@ -805,6 +960,7 @@ function bootstrap(): void {
       mode = 'foot';
       shotActive = true;
       missionObjects.hide();
+      menu.close();
       document.body.classList.add('screenshot-mode');
       return true;
     },
@@ -826,9 +982,15 @@ function bootstrap(): void {
     }
   };
   animateWithShotRef.current = animateWithShot;
-  requestAnimationFrame(animateWithShot);
+  requestAnimationFrame((now) => {
+    animateWithShot(now);
+    removeLoadingScreen();
+  });
 }
 
 // The city is not even built on phones and tablets: it could exhaust their memory
-if (isPhoneOrTablet(readDeviceTraits())) showMobileNotice(document.getElementById('app')!);
+if (isPhoneOrTablet(readDeviceTraits())) {
+  removeLoadingScreen();
+  showMobileNotice(document.getElementById('app')!);
+}
 else bootstrap();

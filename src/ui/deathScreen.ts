@@ -1,3 +1,5 @@
+import { getLanguage, text } from '../systems/language';
+
 /** Full-screen notice when the player dies, before the game starts again. */
 export class DeathScreen {
   private readonly root: HTMLElement;
@@ -12,11 +14,12 @@ export class DeathScreen {
 
   public show(reason: string): void {
     const title = document.createElement('strong');
-    title.textContent = 'YOU ARE DEAD';
+    title.textContent = text('dead');
     const detail = document.createElement('span');
     detail.textContent = reason;
     const next = document.createElement('small');
-    next.textContent = 'Restarting…';
+    next.textContent = text('restarting');
+    this.root.lang = getLanguage();
     this.root.replaceChildren(title, detail, next);
     this.root.classList.remove('hidden');
   }

@@ -42,7 +42,7 @@ export const MEDIANS: readonly Median[] = MAIN_ROADS.filter((road) => road.media
 );
 
 /** The median in the pieces that the crossings leave of it. */
-const medianPieces = ({ road, from, to }: Median): Median[] => {
+export const medianPieces = ({ road, from, to }: Median): Median[] => {
   const half = CROSSWALK_DEPTH / 2 + 0.5;
   const cuts = CROSSWALKS.filter((crosswalk) => crosswalk.road === road && crosswalk.s > from - half && crosswalk.s < to + half).map(({ s }) => s).sort((a, b) => a - b);
   return [from, ...cuts.map((s) => s + half)].map((start, i) => ({ road, from: start, to: i < cuts.length ? cuts[i] - half : to })).filter((piece) => piece.to - piece.from > 2);
@@ -64,7 +64,7 @@ function paintRoad(ground: GroundPainter, materials: CityMaterials, road: Road):
     }
     if (!road.main) continue;
     for (const [from, to] of stretches(road, side * (half - 0.55), (x, z) => isOpen(x, z) && !hasBikeLane(road, path.project(x, z).s, side))) {
-      ground.addRibbon('marking', materials.white, path, from, to, side * (half - 0.55), 0.18);
+      ground.addRibbon('marking', materials.roadWhite, path, from, to, side * (half - 0.55), 0.18);
     }
   }
 
@@ -81,10 +81,10 @@ function paintRoad(ground: GroundPainter, materials: CityMaterials, road: Road):
   };
   if (road.medianWidth > 0) {
     for (const side of [-1, 1]) {
-      for (let lane = 1; lane < offsets.length; lane++) dashed((side * (offsets[lane - 1] + offsets[lane])) / 2, materials.white);
+      for (let lane = 1; lane < offsets.length; lane++) dashed((side * (offsets[lane - 1] + offsets[lane])) / 2, materials.roadWhite);
     }
   } else if (width >= 9) {
-    dashed(0, materials.yellow);
+    dashed(0, materials.roadYellow);
   }
 }
 
@@ -92,7 +92,7 @@ function paintRoad(ground: GroundPainter, materials: CityMaterials, road: Road):
 export function paintCrosswalk(ground: GroundPainter, materials: CityMaterials, road: Road, s: number): void {
   for (let across = -road.width / 2 + 1; across <= road.width / 2 - 1; across += 1.15) {
     const { x, z, dx, dz } = road.path.beside(s, across);
-    ground.add('crosswalk', materials.white, slab(x, z, CROSSWALK_DEPTH, 0.56, Math.atan2(-dz, dx)));
+    ground.add('crosswalk', materials.roadWhite, slab(x, z, CROSSWALK_DEPTH, 0.56, Math.atan2(-dz, dx)));
   }
 }
 

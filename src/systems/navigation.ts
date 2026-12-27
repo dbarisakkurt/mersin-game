@@ -1,14 +1,14 @@
 /** Finds the way through the streets and says where to turn. No Three.js here. */
+import type { Named } from './language';
 import type { Point } from '../world/geo';
 import { laneOffsets } from '../world/layout';
 import { crossings, Path } from '../world/path';
 import { nearestRoad, ROADS, ROUNDABOUTS, type Road } from '../world/roadNetwork';
 import { arc, sweepBetween, type Roundabout } from '../world/roundabout';
-import { englishStreetName } from '../world/streetNames';
-import { floorHeight, underpassFrame, underpassOn, type Underpass } from '../world/underpass';
+import { streetName } from '../world/streetNames';
+import { floorHeight, isGradeSeparated, underpassFrame, underpassOn, type Underpass } from '../world/underpass';
 
-export interface Destination {
-  name: string;
+export interface Destination extends Named {
   x: number;
   z: number;
 }
@@ -76,6 +76,8 @@ interface Stop {
   /** Metres along the road. */
   s: number;
   node: number;
+  /** Beside the trench of an underpass: only those who drive this way along the road can turn off or come out here. */
+  only?: 1 | -1;
 }
 interface Edge {
   to: number;
@@ -91,6 +93,13 @@ interface StreetGraph {
   size: number;
 }
 
+/** The direction of travel on the side of an underpass where another street ends, if there is a trench at `s`. */
+function sideOfTrench(road: Road, s: number, other: Road, sOther: number): 1 | -1 | undefined {
+  if (!underpassOn(road, s)) return undefined;
+  const end = other.path.at(sOther < other.path.length / 2 ? other.path.length : 0);
+  return road.path.project(end.x, end.z).offset > 0 ? 1 : -1;
+}
+
 let streetGraph: StreetGraph | null = null;
 /** Junctions of all streets; made when the first route is asked for. */
 function graph(): StreetGraph {
@@ -99,9 +108,10 @@ function graph(): StreetGraph {
   let size = 0;
   ROADS.forEach((a, i) => {
     for (const b of ROADS.slice(i + 1)) {
-      for (const { sA, sB } of crossings(a.path, b.path)) {
-        stops.get(a)!.push({ s: sA, node: size });
-        stops.get(b)!.push({ s: sB, node: size });
+      for (const { x, z, sA, sB } of crossings(a.path, b.path)) {
+        const separated = isGradeSeparated(a, b, x, z);
+        stops.get(a)!.push({ s: sA, node: size, only: separated ? undefined : sideOfTrench(a, sA, b, sB) });
+        stops.get(b)!.push({ s: sB, node: size, only: separated ? undefined : sideOfTrench(b, sB, a, sA) });
         size++;
       }
     }
@@ -133,11 +143,11 @@ function describeSteps(path: Path, legs: readonly Leg[], rounds: readonly Round[
     if (rounds.some(({ start, end }) => before.end > start - 5 && before.end < end + 5)) continue;
     const turn = turnOf(angleBetween(path, before.end - 8, after.start + 8));
     if (turn === 'straight' && before.road.label === after.road.label) continue;
-    steps.push({ at: before.end, turn, street: englishStreetName(after.road.label) });
+    steps.push({ at: before.end, turn, street: streetName(after.road.label) });
   }
   for (const { start, end, exit } of rounds) {
     const after = legs.find((leg) => leg.end > end + 1) ?? legs[legs.length - 1];
-    steps.push({ at: start, turn: 'roundabout', street: englishStreetName(after.road.label), exit });
+    steps.push({ at: start, turn: 'roundabout', street: streetName(after.road.label), exit });
   }
   steps.sort((a, b) => a.at - b.at);
   return [...steps, { at: path.length, turn: 'arrive', street: '' }];
@@ -170,11 +180,22 @@ export function findRoute(from: { x: number; z: number }, to: { x: number; z: nu
     if (road === start.road) all.push({ s: start.s, node: startNode });
     if (road === goal.road) all.push({ s: goal.s, node: goalNode });
     all.sort((a, b) => a.s - b.s);
-    for (let i = 1; i < all.length; i++) {
-      const [a, b] = [all[i - 1], all[i]];
-      const cost = (b.s - a.s) * (road.main ? 1 : SIDE_STREET_COST);
+    const connect = (a: Stop, b: Stop): void => {
+      const cost = Math.abs(b.s - a.s) * (road.main ? 1 : SIDE_STREET_COST);
       edges[a.node].push({ to: b.node, cost, road, from: a.s, until: b.s });
-      edges[b.node].push({ to: a.node, cost, road, from: b.s, until: a.s });
+    };
+    const through = all.filter(({ only }) => !only);
+    for (let i = 1; i < through.length; i++) {
+      connect(through[i - 1], through[i]);
+      connect(through[i], through[i - 1]);
+    }
+    for (const stop of all) {
+      if (!stop.only) continue;
+      const before = through.filter(({ s }) => s <= stop.s).pop();
+      const after = through.find(({ s }) => s > stop.s);
+      const [from, to] = stop.only > 0 ? [before, after] : [after, before];
+      if (from) connect(from, stop);
+      if (to) connect(stop, to);
     }
   }
 
@@ -188,7 +209,10 @@ export function findRoute(from: { x: number; z: number }, to: { x: number; z: nu
     for (const candidate of open) if (node < 0 || costs[candidate] < costs[node]) node = candidate;
     if (node === goalNode) break;
     open.delete(node);
+    const arrival = cameBy[node]?.edge;
     for (const edge of edges[node]) {
+      // Nobody turns round in the middle of a street
+      if (arrival?.road === edge.road && (arrival.until - arrival.from) * (edge.until - edge.from) < 0) continue;
       const cost = costs[node] + edge.cost;
       if (cost >= costs[edge.to]) continue;
       costs[edge.to] = cost;
@@ -259,7 +283,7 @@ export function findRoute(from: { x: number; z: number }, to: { x: number; z: nu
 
 const legAt = ({ legs }: Route, s: number): Leg | undefined => legs.find(({ end }) => s <= end) ?? legs[legs.length - 1];
 
-/** The underpass a route goes through at `s`, and whether it stays up beside the trench to turn off at the bridge. */
+/** The underpass a route goes through at `s`, and whether it stays up beside the trench to turn off at the bridge or into a street before it. */
 function underpassAt(route: Route, s: number): { underpass: Underpass; stays: boolean } | null {
   const leg = legAt(route, s);
   if (!leg) return null;
@@ -268,7 +292,9 @@ function underpassAt(route: Route, s: number): { underpass: Underpass; stays: bo
   if (!underpass) return null;
   const stays = [leg.start, leg.end].some((at) => {
     const spot = route.path.at(at);
-    return Math.hypot(spot.x - underpass.x, spot.z - underpass.z) < 3;
+    if (Math.hypot(spot.x - underpass.x, spot.z - underpass.z) < 3) return true;
+    const isTurn = at > 0.5 && at < route.path.length - 0.5;
+    return isTurn && underpassOn(leg.road, leg.road.path.project(spot.x, spot.z).s) === underpass;
   });
   return { underpass, stays };
 }
@@ -294,7 +320,7 @@ export function streetDestination(x: number, z: number): Destination | null {
   const hit = nearestRoad(x, z, ROADS);
   if (!hit) return null;
   const spot = hit.road.path.at(hit.s);
-  return { name: englishStreetName(hit.road.label), x: spot.x, z: spot.z };
+  return { name: streetName(hit.road.label), x: spot.x, z: spot.z };
 }
 
 export class Navigator {

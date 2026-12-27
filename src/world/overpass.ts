@@ -23,6 +23,8 @@ const STEP_UP = 1.2;
 export interface Overpass {
   id: string;
   text: string;
+  /** Who said it, written below the text. */
+  by?: string;
   x: number;
   z: number;
   rotY: number;
@@ -31,11 +33,11 @@ export interface Overpass {
   outer: number;
 }
 
-export const OVERPASSES: readonly Overpass[] = junctions.overpasses.map(({ id, text, road: roadId, x: nearX, z: nearZ }) => {
+export const OVERPASSES: readonly Overpass[] = junctions.overpasses.map(({ id, text, by, road: roadId, x: nearX, z: nearZ }) => {
   const road = roadById(roadId);
   const { x, z, dx, dz } = road.path.beside(road.path.project(nearX, nearZ).s, 0);
   const inner = road.width / 2 + 0.7;
-  return { id, text, x, z, rotY: Math.atan2(-dz, dx), inner, outer: inner + STAIR_WIDTH };
+  return { id, text, by, x, z, rotY: Math.atan2(-dz, dx), inner, outer: inner + STAIR_WIDTH };
 });
 
 /** Whether something at street level is, or would be, in the way of a footbridge; `margin` is measured along the road. */

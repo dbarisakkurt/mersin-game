@@ -4,15 +4,18 @@ import type { BoxCollider } from '../../types';
 import { createTextTexture, partBox, partCylinder, partPanel } from '../items/common';
 import { DECK_HALF_WIDTH, DECK_HEIGHT, FLIGHT, OVERPASSES, STAIR_WIDTH, STEP_RUN, STEPS, UPPER_LEVEL, type Overpass } from '../overpass';
 import type { CityMaterials } from './materials';
+import { createSignedBannerTexture } from './signedBanner';
 import { placeTurned, type CityContext } from './place';
 
 const SLAB = 0.45;
 const RAIL = 1.1;
 const RAIL_THICK = 0.08;
 const BANNER = { height: 1.9, y: DECK_HEIGHT + 0.2 } as const;
+/** A banner with a signature is taller, and grows upwards to keep the clearance below it. */
+const SIGNED_BANNER = { height: 2.7, y: BANNER.y + 0.4 } as const;
 const RED = '#c8102e';
 
-function buildOverpass({ scene, colliders }: CityContext, materials: CityMaterials, { text, inner, outer }: Overpass): void {
+function buildOverpass({ scene, colliders }: CityContext, materials: CityMaterials, { text, by, inner, outer }: Overpass): void {
   const group = new THREE.Group();
   group.name = 'pedestrian-overpass';
   scene.add(group);
@@ -72,14 +75,17 @@ function buildOverpass({ scene, colliders }: CityContext, materials: CityMateria
   // Seen by the drivers of both directions
   const width = inner * 2 - 2;
   const pixels = 72;
+  const banner = by ? SIGNED_BANNER : BANNER;
+  const [pixelWidth, pixelHeight] = [Math.round(width * pixels), Math.round(banner.height * pixels)];
   const lettering = new THREE.MeshStandardMaterial({
-    map: createTextTexture([{ text, size: 128 }], RED, undefined, Math.round(width * pixels), BANNER.height * pixels), roughness: 0.5,
+    map: by ? createSignedBannerTexture(text, by, RED, pixelWidth, pixelHeight) : createTextTexture([{ text, size: 128 }], RED, undefined, pixelWidth, pixelHeight),
+    roughness: 0.5,
   });
   const backing = new THREE.MeshStandardMaterial({ color: RED, roughness: 0.5 });
   for (const side of [1, -1]) {
     const x = side * (DECK_HALF_WIDTH + 0.17);
-    partBox(group, 0.08, BANNER.height + 0.1, width + 0.1, backing, x, BANNER.y, 0);
-    partPanel(group, width, BANNER.height, lettering, x + side * 0.06, BANNER.y, 0, (side * Math.PI) / 2).name = 'overpass-text';
+    partBox(group, 0.08, banner.height + 0.1, width + 0.1, backing, x, banner.y, 0);
+    partPanel(group, width, banner.height, lettering, x + side * 0.06, banner.y, 0, (side * Math.PI) / 2).name = 'overpass-text';
   }
 }
 

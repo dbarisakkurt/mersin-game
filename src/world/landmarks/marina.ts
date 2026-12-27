@@ -7,6 +7,7 @@ import { buildTree } from '../trees';
 import { addMesh, addWall, wallFace } from './parts';
 import type { LandmarkBuildContext } from './shared';
 import { addBoxCollider } from './shared';
+import { litWindows } from '../night';
 
 type Point = readonly [x: number, z: number];
 
@@ -108,7 +109,7 @@ function yachtBuilder(): (sailing: boolean, size: number, seed: number) => THREE
   const [ivory, cream] = [plain(0xf4f2ec, 0.3), plain(0xe6dfcf, 0.35)];
   const hulls = [ivory, ivory, ivory, ivory, ivory, cream, cream, plain(0x1d3148, 0.3), plain(0x5d7f93, 0.35), plain(0x7c2128, 0.35)];
   const white = plain(0xf7f6f2, 0.35);
-  const glass = plain(0x22333f, 0.15, 0.4);
+  const glass = litWindows(plain(0x22333f, 0.15, 0.4));
   const teak = plain(0xb08a5c);
   const steel = plain(0xb9c0c6, 0.4, 0.7);
   const covers = [plain(0x27508c, 0.85), plain(0x8b2f33, 0.85), plain(0xd9cfb8, 0.85)];
@@ -304,7 +305,7 @@ function addHouses(group: THREE.Group, cx: number, cz: number, ctx: LandmarkBuil
   const white = plain(0xf7f5ef, 0.6);
   const roof = new THREE.MeshStandardMaterial({ color: 0xf7f5ef, roughness: 0.55, side: THREE.DoubleSide, emissive: 0x4a4a4c });
   const dark = plain(0x30363b, 0.55, 0.2);
-  const glass = plain(0x4f7487, 0.1, 0.45);
+  const glass = litWindows(plain(0x4f7487, 0.1, 0.45));
   const lit = new THREE.MeshStandardMaterial({ color: 0x8d7a58, roughness: 0.3, emissive: 0xffc277, emissiveIntensity: 0.32 });
   const timber = plain(0x8a5c3c);
   const rail = plain(0xa9bfc6, 0.2, 0.3);

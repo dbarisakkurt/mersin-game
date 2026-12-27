@@ -14,6 +14,8 @@ export interface BoxCollider {
   /** Only in the way of those whose feet or wheels are between these heights, where one road passes below another. */
   minY?: number;
   maxY?: number;
+  /** Keeps vehicles out, but lets people through, like the posts in a gate. */
+  vehiclesOnly?: boolean;
   /** For vehicles that are driving around and can be knocked away. */
   body?: MovingBody;
   /** A vehicle left here by its driver. */
@@ -57,8 +59,9 @@ export interface LandmarkMarker {
   id: string;
   /** Landmarks have an information point in the city; other important places only a pin. */
   kind: 'landmark' | 'place';
-  /** In English. */
+  /** In English and Turkish. */
   name: string;
+  nameTr: string;
   x: number;
   z: number;
 }
@@ -75,7 +78,9 @@ export interface LandmarkInfo {
   id: string;
   name: string;
   kicker: string;
+  kickerTr: string;
   paragraphs: string[];
+  paragraphsTr: string[];
   x: number;
   z: number;
   groundY: number;
@@ -95,18 +100,22 @@ export interface MapLayoutData {
 }
 
 export interface MapPath {
-  kind: 'main' | 'street' | 'rail' | 'runway';
+  kind: 'main' | 'street' | 'rail' | 'runway' | 'walk';
   width: number;
   points: readonly Point[];
-  /** In English. */
+  /** As in OpenStreetMap, in Turkish. */
   label?: string;
   /** Has a planted median. */
   divided?: boolean;
 }
 
+export type Heading = 'N' | 'NE' | 'E' | 'SE' | 'S' | 'SW' | 'W' | 'NW';
+
 export type GameMode = 'title' | 'foot' | 'driving';
 
 export interface HudSnapshot {
+  /** Seconds since the page was opened. */
+  time: number;
   mode: GameMode;
   speedKmh: number;
   gear: string;
@@ -121,7 +130,7 @@ export interface HudSnapshot {
   carZ: number;
   carYaw: number;
   cameraYaw: number;
-  headingLabel: string;
+  heading: Heading;
   zoneLabel: string;
   /** Directions to the chosen destination. */
   guidance: Guidance | null;

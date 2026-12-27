@@ -16,12 +16,15 @@ export const shopWindowWidth = ({ width }: Pick<ShopBuildingSpec, 'width'>): num
 const BY_DISPLAY: Record<NonNullable<ShopBuildingSpec['display']>, ShopInterior> = {
   cezerye: 'sweets', candy: 'sweets', bread: 'bakery', clothes: 'clothes', gym: 'gym', realEstate: 'office',
   tantuni: 'restaurant', doner: 'restaurant', hamburger: 'restaurant',
+  paint: 'grocery', stationery: 'grocery', flowers: 'grocery', nuts: 'sweets', cakes: 'sweets', iceCream: 'sweets', parcels: 'office', tickets: 'office',
+  wedding: 'wedding', furniture: 'furniture', lighting: 'lighting',
 };
 
 /** Null for banks and coffee houses, which have fronts of their own, and for the entrances of flats. */
-export function interiorOf({ interior, bank, coffeeHouse, isPharmacy, brand, display, hasCafeTables, terrace }: ShopBuildingSpec): ShopInterior | null {
+export function interiorOf({ interior, bank, coffeeHouse, isPharmacy, brand, display, hasCafeTables, terrace, pub }: ShopBuildingSpec): ShopInterior | null {
   if (bank || coffeeHouse) return null;
   if (interior) return interior;
+  if (pub) return 'pub';
   if (isPharmacy) return 'pharmacy';
   if (display) return BY_DISPLAY[display];
   if (brand) return brand === 'soke' ? 'grocery' : 'appliances';

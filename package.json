@@ -13,15 +13,19 @@
     "test:e2e:update": "vitest run --project e2e -u",
     "test:all": "vitest run",
     "import:osm": "node scripts/import-osm.mjs",
-    "screenshots": "node scripts/screenshots.mjs"
+    "screenshots": "node scripts/screenshots.mjs",
+    "lint": "eslint ."
   },
   "dependencies": {
     "three": "^0.180.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/three": "^0.180.0",
+    "eslint": "^10.17.0",
     "playwright-core": "^1.66.1",
     "typescript": "^5.9.0",
+    "typescript-eslint": "^8.77.0",
     "vite": "^7.1.0",
     "vitest": "^3.2.0"
   }

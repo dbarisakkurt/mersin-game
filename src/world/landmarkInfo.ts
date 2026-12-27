@@ -4,8 +4,8 @@ import type { LandmarkInfo, LandmarkMarker } from '../types';
 import { resolvePlacement } from './layout';
 import { toWorld } from './plots';
 
-const pin = (id: string, kind: LandmarkMarker['kind'], at: Placement, { name, dx = 0, dz = 0 }: MarkerData): LandmarkMarker =>
-  ({ id, kind, name, ...toWorld(resolvePlacement(at), dx, dz) });
+const pin = (id: string, kind: LandmarkMarker['kind'], at: Placement, { name, nameTr, dx = 0, dz = 0 }: MarkerData): LandmarkMarker =>
+  ({ id, kind, name, nameTr, ...toWorld(resolvePlacement(at), dx, dz) });
 
 /** Map pins of the landmarks and important places, in the order of landmarks.json and sites.json. */
 export const LANDMARK_MARKERS: LandmarkMarker[] = [

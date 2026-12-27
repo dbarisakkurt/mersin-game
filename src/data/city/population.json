@@ -145,6 +145,13 @@
     {"x": 837.3, "z": -584.4, "on": "istiklal", "offset": -7.9, "activity": "chat", "people": 2},
     {"x": 778.4, "z": -552.5, "on": "istiklal", "offset": 7.9, "activity": "chat", "people": 2},
     {"x": 861.6, "z": -576.6, "on": "istiklal", "offset": 7.9, "activity": "chat", "people": 4},
-    {"x": 892.1, "z": -590.8, "on": "istiklal", "offset": 7.9, "activity": "chat", "people": 3}
+    {"x": 892.1, "z": -590.8, "on": "istiklal", "offset": 7.9, "activity": "chat", "people": 3},
+    {"x": -3470, "z": 2322, "on": "coast", "offset": -12, "activity": "chat", "people": 3},
+    {"x": -3425, "z": 2266, "on": "coast", "offset": -4, "activity": "photo", "people": 2},
+    {"x": -3380, "z": 2226, "on": "coast", "offset": -18.7, "activity": "chat", "people": 2},
+    {"x": -3322, "z": 2176, "on": "coast", "offset": -3.5, "activity": "photo", "people": 2},
+    {"x": -3270, "z": 2138, "on": "coast", "offset": -12.5, "activity": "chat", "people": 4},
+    {"x": -262, "z": -2926, "rotDeg": 30, "activity": "chat", "people": 3},
+    {"x": -276, "z": -2940, "rotDeg": 120, "activity": "chat", "people": 2}
   ]
 }

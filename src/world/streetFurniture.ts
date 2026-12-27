@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { twoSidedSign } from './items/common';
 import type { BoxCollider } from '../types';
-import { createBusStopTexture } from './textures';
+import { LAMP_BULB } from './night';
 
 export function buildStreetLamp(x: number, y: number, z: number, side: -1 | 1, colliders?: BoxCollider[]): THREE.Group {
   const group = new THREE.Group();
@@ -30,12 +30,11 @@ export function buildStreetLamp(x: number, y: number, z: number, side: -1 | 1, c
   arm.position.set(0, 6.05, side * 0.55);
   group.add(arm);
   const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.1, 0.42), bulbMat);
+  bulb.name = LAMP_BULB;
   bulb.position.set(0, 5.95, side * 1.0);
   group.add(bulb);
   return group;
 }
-
-
 
 export function buildCafeSet(
   scene: THREE.Scene,
@@ -70,8 +69,6 @@ export function buildCafeSet(
   group.add(canopy);
   scene.add(group);
 }
-
-
 
 export function buildSimitCart(
   scene: THREE.Scene,
@@ -267,8 +264,6 @@ export function buildSimitCart(
   colliders.push({ minX: x - hw, maxX: x + hw, minZ: z - hw, maxZ: z + hw, label: 'simitCart' });
 }
 
-
-
 export function buildPamukSekeriCart(
   scene: THREE.Scene,
   x: number,
@@ -440,8 +435,6 @@ export function buildPamukSekeriCart(
   colliders.push({ minX: x - hw, maxX: x + hw, minZ: z - hw, maxZ: z + hw, label: 'pamukCart' });
 }
 
-
-
 export function buildGarbageBin(
   scene: THREE.Scene,
   x: number,
@@ -541,149 +534,6 @@ export function buildGarbageBin(
   colliders.push({ minX: x - 0.28, maxX: x + 0.28, minZ: z - 0.28, maxZ: z + 0.28, label: 'bin' });
 }
 
-
-
-/**
- * Turkish municipal bus stop (otobüs durağı): glass shelter with bench,
- * advertising/route panel and a blue-yellow DURAK pole sign.
- * `facing` is the direction the shelter opening faces (+1 south, -1 north).
- */
-function buildLegacyBusStop(
-  scene: THREE.Scene,
-  x: number,
-  z: number,
-  facing: 1 | -1,
-  stopName: string,
-  colliders: BoxCollider[]
-): void {
-  const g = new THREE.Group();
-  g.position.set(x, 0, z);
-  g.rotation.y = facing === 1 ? 0 : Math.PI;
-
-  const steelMat = new THREE.MeshStandardMaterial({ color: 0x2f6d8f, roughness: 0.42, metalness: 0.55 });
-  const glassMat = new THREE.MeshStandardMaterial({
-    color: 0xa8cdd8,
-    roughness: 0.12,
-    metalness: 0.3,
-    transparent: true,
-    opacity: 0.38,
-    side: THREE.DoubleSide,
-  });
-
-  // Back + side glass panels (opening faces the road)
-  const back = new THREE.Mesh(new THREE.BoxGeometry(6.4, 2.25, 0.07), glassMat);
-  back.position.set(0, 1.35, -0.95);
-  g.add(back);
-  for (const side of [-1, 1]) {
-    const sidePanel = new THREE.Mesh(new THREE.BoxGeometry(0.07, 2.25, 1.9), glassMat);
-    sidePanel.position.set(side * 3.2, 1.35, 0);
-    g.add(sidePanel);
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.7, 8), steelMat);
-    post.position.set(side * 3.2, 1.35, 0.92);
-    post.castShadow = true;
-    g.add(post);
-    const backPost = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.7, 8), steelMat);
-    backPost.position.set(side * 3.2, 1.35, -0.95);
-    g.add(backPost);
-  }
-  // Slightly curved-look roof: two sloped slabs
-  for (const side of [-1, 1]) {
-    const roofSlab = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.09, 1.35), steelMat);
-    roofSlab.position.set(0, 2.78, side * 0.58);
-    roofSlab.rotation.x = side * -0.14;
-    roofSlab.castShadow = true;
-    g.add(roofSlab);
-  }
-  const roofSign = new THREE.Mesh(
-    new THREE.BoxGeometry(7.0, 0.42, 0.08),
-    new THREE.MeshStandardMaterial({ color: 0x19355c, roughness: 0.5 })
-  );
-  roofSign.position.set(0, 2.52, 1.06);
-  g.add(roofSign);
-
-  // Bench
-  const benchMat = new THREE.MeshStandardMaterial({ color: 0x8a5f36, roughness: 0.85 });
-  const bench = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.09, 0.5), benchMat);
-  bench.position.set(-0.4, 0.58, -0.55);
-  bench.castShadow = true;
-  g.add(bench);
-  for (const lx of [-2.6, 0, 1.8]) {
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.58, 0.44), steelMat);
-    leg.position.set(lx, 0.29, -0.55);
-    g.add(leg);
-  }
-
-  // Route / advertising panel at one end
-  const panelTex = createBusStopTexture(stopName);
-  const panel = new THREE.Mesh(
-    new THREE.BoxGeometry(1.15, 1.95, 0.1),
-    new THREE.MeshStandardMaterial({ color: 0x22282e, roughness: 0.5 })
-  );
-  panel.position.set(2.55, 1.28, -0.72);
-  g.add(panel);
-  const panelFace = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.05, 1.85),
-    new THREE.MeshStandardMaterial({ map: panelTex, roughness: 0.35 })
-  );
-  panelFace.position.set(2.55, 1.28, -0.66);
-  g.add(panelFace);
-
-  // DURAK pole sign beside the shelter
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 3.1, 8), steelMat);
-  pole.position.set(4.15, 1.55, 0.7);
-  pole.castShadow = true;
-  g.add(pole);
-  const signCanvas = document.createElement('canvas');
-  signCanvas.width = 192;
-  signCanvas.height = 192;
-  const sCtx = signCanvas.getContext('2d')!;
-  sCtx.fillStyle = '#1c4f91';
-  sCtx.fillRect(0, 0, 192, 192);
-  sCtx.fillStyle = '#f5c542';
-  sCtx.fillRect(0, 0, 192, 58);
-  sCtx.fillStyle = '#14243b';
-  sCtx.font = 'bold 40px Arial, sans-serif';
-  sCtx.textAlign = 'center';
-  sCtx.fillText('DURAK', 96, 44);
-  sCtx.fillStyle = '#ffffff';
-  // Simple bus glyph
-  sCtx.fillRect(36, 78, 120, 62);
-  sCtx.fillStyle = '#1c4f91';
-  sCtx.fillRect(46, 88, 26, 24);
-  sCtx.fillRect(82, 88, 26, 24);
-  sCtx.fillRect(118, 88, 26, 24);
-  sCtx.beginPath();
-  sCtx.arc(64, 148, 13, 0, Math.PI * 2);
-  sCtx.arc(128, 148, 13, 0, Math.PI * 2);
-  sCtx.fill();
-  const signTex = new THREE.CanvasTexture(signCanvas);
-  signTex.colorSpace = THREE.SRGBColorSpace;
-  const signMat = twoSidedSign(signTex, 0.4);
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.78), signMat);
-  sign.position.set(4.15, 2.72, 0.7);
-  g.add(sign);
-
-  // Yellow tactile paving strip at the kerb edge of the shelter
-  const tactile = new THREE.Mesh(
-    new THREE.BoxGeometry(6.6, 0.05, 0.42),
-    new THREE.MeshStandardMaterial({ color: 0xe3b93c, roughness: 0.9 })
-  );
-  tactile.position.set(0, 0.03, 1.45);
-  g.add(tactile);
-
-  scene.add(g);
-
-  colliders.push({
-    minX: x - 3.3,
-    maxX: x + 3.3,
-    minZ: z - 1.1,
-    maxZ: z + 1.1,
-    label: 'busStop',
-  });
-}
-
-
-
 /**
  * Large galvanised wheeled waste container (çöp konteyneri) as used on
  * Turkish streets: ribbed metal body, hinged lid, castor wheels, ÇÖP label.
@@ -770,8 +620,6 @@ export function buildWheeledContainer(
   scene.add(g);
   colliders.push({ minX: x - 0.85, maxX: x + 0.85, minZ: z - 0.6, maxZ: z + 0.6, label: 'container' });
 }
-
-
 
 /** Simple standing street vendor beside a cart. */
 export function buildVendor(

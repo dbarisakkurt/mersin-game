@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { carParts } from '../world/items/carParts';
 import type { StreetCarBody } from '../world/items/carShapes';
+import { mirrorFinish } from '../world/items/mirrorFinish';
 import { matteFinish, shinyFinish } from '../world/items/streetCar';
 import { createContactShadowTexture, createPlateTexture, createSignTexture } from '../world/textures';
 
@@ -73,7 +74,7 @@ export function buildCarMesh({ body, paintColor, plateText, metallic = 0.55, rou
   shadow.position.y = 0.028;
   root.add(shadow);
 
-  const paintMat = new THREE.MeshPhysicalMaterial({ color: paintColor, metalness: metallic, roughness, clearcoat: 1, clearcoatRoughness: 0.08 });
+  const paintMat = mirrorFinish(new THREE.MeshPhysicalMaterial({ color: paintColor, metalness: metallic, roughness, clearcoat: 1, clearcoatRoughness: 0.08 }));
   const headLightMat = new THREE.MeshStandardMaterial({ color: 0xf4f7fa, emissive: 0xfff0cf, emissiveIntensity: 1.2, roughness: 0.08 });
   const brakeMat = new THREE.MeshStandardMaterial({ color: 0x8a1414, emissive: 0xff1a1a, emissiveIntensity: 0.35, roughness: 0.15 });
   for (const [geometry, material] of [

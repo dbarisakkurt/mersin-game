@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { isAnimated } from '../items/common';
+import { hasNightLook } from '../night';
 
 /**
  * Optimisation pass: merge static world meshes into chunked batches.
@@ -25,6 +26,7 @@ export function mergeStaticWorld(scene: THREE.Scene, excluded: Set<THREE.Object3
   const materialKey = (mat: THREE.MeshStandardMaterial): string =>
     [
       isAnimated(mat) ? mat.uuid : '',
+      hasNightLook(mat) ? 'night' : '',
       mat.type,
       mat.map?.uuid ?? '',
       mat.bumpMap?.uuid ?? '',

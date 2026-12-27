@@ -3,6 +3,7 @@ import type { BoxCollider, BuildingFootprint } from '../../types';
 import { seeded } from '../cityBlocks';
 import { buildTree } from '../trees';
 import { addBoxCollider, addFlagpole, collapseByMaterial, partBox, partCylinder, partPanel } from './common';
+import { litWindows } from '../night';
 
 const LABEL = 'Noax Hotel';
 /** The glass body stands on a recessed black ground floor. */
@@ -110,7 +111,7 @@ export function buildNoaxHotel(scene: THREE.Scene, colliders: BoxCollider[], bui
   // Glows a little, because a mirror shows the bright sky on its shaded side too
   const glass = new THREE.MeshStandardMaterial({ map: panes, roughness: 0.16, metalness: 0.1, emissive: 0xffffff, emissiveMap: panes, emissiveIntensity: 0.3 });
   const black = new THREE.MeshStandardMaterial({ color: 0x1a1d20, roughness: 0.5, metalness: 0.3 });
-  const window = new THREE.MeshStandardMaterial({ color: 0x2f3c44, roughness: 0.12, metalness: 0.5 });
+  const window = litWindows(new THREE.MeshStandardMaterial({ color: 0x2f3c44, roughness: 0.12, metalness: 0.5 }), 0.5);
   const roof = new THREE.MeshStandardMaterial({ color: 0x5b6063, roughness: 0.9, side: THREE.DoubleSide });
   const paving = new THREE.MeshStandardMaterial({ color: 0x9d9a94, roughness: 0.92 });
   const lawn = new THREE.MeshStandardMaterial({ color: 0x4f8a42, roughness: 0.95 });

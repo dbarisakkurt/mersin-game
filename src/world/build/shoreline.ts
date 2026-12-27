@@ -5,6 +5,7 @@ import { COAST } from '../roadNetwork';
 import { SEA_LEVEL } from './coast';
 import { layerOrder, ribbon } from './ground';
 import { PROMENADE_STATIONS } from './promenade';
+import { nightLevel } from '../night';
 import { WAVE_PERIOD, waterTime } from './water';
 
 const NOISE = /* glsl */ `
@@ -36,6 +37,7 @@ function buildSurf(scene: THREE.Object3D): void {
       }`,
     fragmentShader: `
       uniform float uTime;
+      uniform float uNight;
       uniform float uPeriod;
       varying vec2 vShore;
       #include <common>
@@ -58,12 +60,14 @@ function buildSurf(scene: THREE.Object3D): void {
         foam = clamp(foam + wash * 0.85, 0.0, 1.0);
         float shallow = (1.0 - smoothstep(0.0, ${SURF_WIDTH}.0, out_)) * 0.42;
         gl_FragColor = vec4(mix(vec3(0.10, 0.55, 0.60), vec3(0.93, 0.97, 0.97), foam), max(shallow, foam * 0.9));
+        gl_FragColor.rgb *= mix(1.0, 0.09, uNight);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         #include <fog_fragment>
       }`,
   });
   material.uniforms.uTime = waterTime;
+  material.uniforms.uNight = nightLevel;
   for (const [from, to] of [[0, CORNICHE.marina[0]], [CORNICHE.marina[1], CORNICHE.end + 60]]) {
     for (let s = from; s < to; s += 160) {
       const stop = Math.min(to, s + 160);
@@ -104,15 +108,17 @@ function buildSpray(scene: THREE.Object3D): void {
         gl_Position = projectionMatrix * mvPosition;
       }`,
     fragmentShader: `
+      uniform float uNight;
       varying float vAlpha;
       void main() {
         float d = length(gl_PointCoord - 0.5);
         float alpha = vAlpha * (1.0 - smoothstep(0.15, 0.5, d)) * 0.75;
         if (alpha < 0.01) discard;
-        gl_FragColor = vec4(vec3(0.95, 0.98, 1.0), alpha);
+        gl_FragColor = vec4(vec3(1.05, 1.1, 1.12) * mix(1.0, 0.08, uNight), alpha);
       }`,
   });
   material.uniforms.uTime = waterTime;
+  material.uniforms.uNight = nightLevel;
   const random = (n: number): number => {
     const v = Math.sin(n * 91.7 + 13.1) * 43758.5453;
     return v - Math.floor(v);

@@ -7,6 +7,8 @@ export type ServiceVehicle = NonNullable<TrafficCarData['vehicle']> | 'policeCar
 /** What a vehicle looks like: enough to build it again somewhere else. */
 export interface VehicleData extends Pick<TrafficCarData, 'plate' | 'paint' | 'body' | 'route' | 'destination'> {
   vehicle?: ServiceVehicle;
+  /** A bus that was parked, and so has no passengers. */
+  isEmpty?: boolean;
 }
 
 /** The car the player begins with: the most common family saloon of the country. */
@@ -32,6 +34,15 @@ const KINDS: Record<Kind, readonly [power: number, grip: number, topSpeed: numbe
 };
 
 export const kindOf = ({ vehicle, body }: VehicleData): Kind => vehicle ?? body ?? 'sedan';
+
+/** Whether something read from a saved game is a vehicle that can be built. */
+export function isKnownVehicle(data: unknown): data is VehicleData {
+  if (typeof data !== 'object' || data === null) return false;
+  const { plate, paint, body, vehicle, route, destination } = data as Record<string, unknown>;
+  const isText = (value: unknown): boolean => value === undefined || typeof value === 'string';
+  const isKind = (value: unknown): boolean => value === undefined || (typeof value === 'string' && Object.hasOwn(KINDS, value));
+  return typeof plate === 'string' && [paint, route, destination].every(isText) && [body, vehicle].every(isKind);
+}
 
 /** Vehicles are the heavier the longer they are; 1 is an ordinary car. */
 export const massOf = (halfLength: number): number => (halfLength / 2.25) ** 2;

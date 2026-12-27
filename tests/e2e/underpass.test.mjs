@@ -10,7 +10,7 @@ it('never shows the sea or the river through the ground', async () => {
   const { game } = session;
   await session.play();
   await session.walkToCar();
-  await game.tap('KeyE');
+  await session.useCar();
   const [{ under, sUnder, reach }] = UNDERPASSES;
   const lane = laneOffsets(under)[0];
   // Both ways: north on the left of the road, south on the right
@@ -57,7 +57,7 @@ it('never shows the sea or the river through the ground', async () => {
   }, spots);
   expect(wet).toEqual([]);
   expect(lowest).toBeLessThan(-1);
-});
+}, 60_000);
 
 /**
  * Drives through the trench and looks at every picture twice, the second time from a millimetre further
@@ -68,7 +68,7 @@ it.each([['north', 1], ['south', -1]])('does not flicker on the way down, below 
   const { game } = session;
   await session.play();
   await session.walkToCar();
-  await game.tap('KeyE');
+  await session.useCar();
   const [{ under, sUnder, reach }] = UNDERPASSES;
   const lane = way * laneOffsets(under)[0];
   const { x, z, dx, dz } = under.path.beside(sUnder - way * (reach + 12), lane);

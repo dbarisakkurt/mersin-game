@@ -7,6 +7,7 @@ import { buildParkingGate } from '../items/parkingGate';
 import { toWorld } from '../plots';
 import { buildParkedCar, buildTaxi, buildTree, buildStreetLamp, buildBus } from '../props';
 import { addBoxCollider } from './shared';
+import { litWindows } from '../night';
 
 /**
  * Çukurova Uluslararası Havalimanı, laid out from the road (+Z) to the runway
@@ -336,7 +337,7 @@ function buildRoadsideSign({ scene, colliders }: AirportSite): void {
 /** Glass hall under one long curved roof that reaches out over the drop-off. */
 function buildTerminal({ scene, colliders, buildings }: AirportSite): void {
   const { width, depth, height, z } = TERMINAL;
-  const glass = new THREE.MeshStandardMaterial({ color: 0x55819b, roughness: 0.1, metalness: 0.55 });
+  const glass = litWindows(new THREE.MeshStandardMaterial({ color: 0x55819b, roughness: 0.1, metalness: 0.55 }));
   const frame = new THREE.MeshStandardMaterial({ color: 0xe9edf0, roughness: 0.5 });
   const roof = new THREE.MeshStandardMaterial({ color: 0xdfe5e9, roughness: 0.38, metalness: 0.35, side: THREE.DoubleSide });
   const stone = new THREE.MeshStandardMaterial({ color: 0xc9c0ae, roughness: 0.85 });
@@ -404,7 +405,7 @@ function buildControlTower({ scene, colliders, buildings }: AirportSite, x: numb
   tower.name = 'airport-tower';
   tower.position.set(x, 0, z);
   const white = new THREE.MeshStandardMaterial({ color: 0xeceff0, roughness: 0.6 });
-  const glass = new THREE.MeshStandardMaterial({ color: 0x23475c, roughness: 0.1, metalness: 0.5 });
+  const glass = litWindows(new THREE.MeshStandardMaterial({ color: 0x23475c, roughness: 0.1, metalness: 0.5 }));
   const red = new THREE.MeshStandardMaterial({ color: 0xc1272d, roughness: 0.5 });
   partBox(tower, 18, 6, 14, white, 0, 3, 0);
   partBox(tower, 18.2, 1.6, 14.2, glass, 0, 3.6, 0, false);
@@ -419,7 +420,7 @@ function buildControlTower({ scene, colliders, buildings }: AirportSite, x: numb
 }
 
 /** Everything that stands up at the airport; `paintAirport` draws the ground. */
-export function buildCukurovaAirport(site: AirportSite, materials: CityMaterials): void {
+export function buildCukurovaAirport(site: AirportSite): void {
   const { scene, colliders, buildings } = site;
   buildTerminal(site);
   buildControlTower(site, 128, -22);

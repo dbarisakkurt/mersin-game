@@ -4,7 +4,9 @@
  * All colours in here are screen colours; tone mapping does not touch them.
  */
 import * as THREE from 'three';
+import { exposure, SCREEN_TO_SCENE } from '../systems/toneCurve';
 import { terrain } from '../data/city';
+import { nightLevel } from './night';
 
 const CLOUD_MAP = { width: 4096, height: 1024 };
 /** The mountains are painted for this part of the horizon: degrees to either side of north, and up. */
@@ -165,7 +167,21 @@ const SKY = /* glsl */ `
   uniform vec3 range;
   uniform vec3 sun;
   uniform float drift;
+  uniform float night;
   varying vec3 vDirection;
+  ${NOISE}
+  ${SCREEN_TO_SCENE}
+  /** One star in some of the cells of a grid around the sky, each with a brightness and twinkle of its own. */
+  float stars(vec3 d) {
+    vec3 a = abs(d);
+    vec2 face = a.y > a.x && a.y > a.z ? d.xz / a.y : a.x > a.z ? d.zy / a.x + 5.0 : d.xy / a.z + 11.0;
+    vec2 p = face * 95.0;
+    vec2 cell = floor(p);
+    float pick = hash(cell + 3.7);
+    vec2 at = 0.25 + 0.5 * vec2(hash(cell + 17.1), hash(cell + 41.3));
+    float glow = 1.0 - smoothstep(0.0, 0.05 + 0.13 * fract(pick * 97.0), length(fract(p) - at));
+    return step(0.86, pick) * glow * (0.35 + 0.65 * fract(pick * 31.0));
+  }
   void main() {
     vec3 d = normalize(vDirection);
     float h = max(d.y, 0.0);
@@ -174,16 +190,27 @@ const SKY = /* glsl */ `
     color = mix(color, vec3(0.12, 0.37, 0.64), smoothstep(0.35, 1.0, h));
     float toSun = max(dot(d, sun), 0.0);
     color += vec3(1.0, 0.72, 0.38) * (pow(toSun, 9.0) * 0.16 + pow(toSun, 180.0) * 0.35);
+    if (night > 0.5) {
+      color = mix(vec3(0.125, 0.137, 0.2), vec3(0.040, 0.062, 0.125), smoothstep(0.0, 0.2, h));
+      color = mix(color, vec3(0.012, 0.022, 0.058), smoothstep(0.12, 0.75, h));
+      // The lamps of the city light up the haze above the horizon
+      color += vec3(0.035, 0.026, 0.016) * exp(-h * 11.0);
+      color += vec3(0.85, 0.9, 1.0) * stars(d) * smoothstep(0.03, 0.22, h);
+      color += vec3(0.42, 0.5, 0.66) * (pow(toSun, 900.0) * 0.5 + pow(toSun, 60.0) * 0.16);
+    }
     float azimuth = atan(d.x, -d.z);
     float elevation = asin(d.y);
     vec4 cloud = texture2D(clouds, vec2(azimuth / 6.2831853 + 0.5 + drift, clamp(elevation / 1.5707963, 0.001, 0.999)));
-    color = mix(color, cloud.rgb, cloud.a);
+    color = mix(color, cloud.rgb * mix(vec3(1.0), vec3(0.085, 0.105, 0.165) + 0.1 * pow(toSun, 12.0), night), cloud.a * mix(1.0, 0.75, night));
     vec2 at = vec2(azimuth / range.x * 0.5 + 0.5, (elevation - range.y) / (range.z - range.y));
     if (at.x > 0.0 && at.x < 1.0 && at.y > 0.0 && at.y < 1.0) {
       vec4 mountain = texture2D(mountains, at);
-      color = mix(color, mountain.rgb, mountain.a * smoothstep(0.0, 0.06, at.x) * smoothstep(1.0, 0.94, at.x));
+      color = mix(color, mountain.rgb * mix(vec3(1.0), vec3(0.085, 0.11, 0.18), night), mountain.a * smoothstep(0.0, 0.06, at.x) * smoothstep(1.0, 0.94, at.x));
     }
-    gl_FragColor = vec4(min(color, 1.0), 1.0);
+    // Painted in the colours of the screen
+    color = clamp(color, 0.0, 1.0);
+    color = mix(pow((color + 0.055) / 1.055, vec3(2.4)), color / 12.92, vec3(lessThanEqual(color, vec3(0.04045))));
+    gl_FragColor = vec4(screenToScene(color), 1.0);
   }
 `;
 
@@ -204,6 +231,8 @@ export interface Backdrop {
   /** Keep this around the camera. */
   group: THREE.Group;
   update: (time: number) => void;
+  /** Moon instead of the sun. */
+  setNight: (night: boolean) => void;
 }
 
 /** Everything on the horizon. `light` points towards the sun that lights the city. */
@@ -233,7 +262,7 @@ export function createBackdrop(renderer: THREE.WebGLRenderer, light: THREE.Vecto
     new THREE.SphereGeometry(1150, 32, 20),
     new THREE.ShaderMaterial({
       side: THREE.BackSide, depthTest: false, depthWrite: false, vertexShader: SKY_VERTEX, fragmentShader: SKY,
-      uniforms: { clouds: { value: clouds.texture }, mountains: { value: mountains.texture }, range: { value: range }, sun: { value: sun }, drift },
+      uniforms: { clouds: { value: clouds.texture }, mountains: { value: mountains.texture }, range: { value: range }, sun: { value: sun }, drift, night: nightLevel, sceneExposure: exposure },
     })
   );
   sky.name = 'sky';
@@ -247,6 +276,10 @@ export function createBackdrop(renderer: THREE.WebGLRenderer, light: THREE.Vecto
     group,
     update: (time) => {
       drift.value = (time * DRIFT) % 1;
+    },
+    setNight: (night) => {
+      disc.material.color.setHex(night ? 0xe9eefb : 0xffe6a8);
+      disc.scale.setScalar(night ? 1.15 : 1);
     },
   };
 }

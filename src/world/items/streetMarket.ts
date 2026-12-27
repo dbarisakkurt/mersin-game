@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { BoxCollider, BuildingFootprint } from '../../types';
 import { buildVendor } from '../streetFurniture';
+import { marketStalls } from '../marketStalls';
 import { createSignTexture } from '../textures';
 import { addBoxCollider, collapseByMaterial, collapseVertexColored, partBox, partCylinder, partPanel, setViewDistance } from './common';
 
@@ -59,35 +60,30 @@ export function buildStreetMarket(
   const awningWhite = new THREE.MeshStandardMaterial({ color: 0xf4efe2, roughness: 0.8 });
   const produce = PRODUCE.map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.65 }));
   const fruitGeo = new THREE.IcosahedronGeometry(0.15, 0);
-  const perRow = Math.floor((width - 6) / 8);
-  for (const row of [-1, 1]) {
-    const z = row * (depth / 4 - 0.4);
-    for (let i = 0; i < perRow; i++) {
-      const x = (i - (perRow - 1) / 2) * 8;
-      const awning = awnings[(i + (row > 0 ? 2 : 0)) % awnings.length];
-      partBox(stalls, 5.2, 0.12, 2.2, wood, x, 0.95, z);
-      partBox(stalls, 5.1, 0.75, 0.06, awning, x, 0.55, z + 1.05, false);
-      for (const dx of [-2.5, 2.5]) {
-        for (const dz of [-1.2, 1.2]) partBox(stalls, 0.08, 2.9, 0.08, post, x + dx, 1.5, z + dz, false);
-      }
-      for (let s = 0; s < 6; s++) {
-        const strip = partBox(stalls, 0.95, 0.05, 3.5, s % 2 === 0 ? awning : awningWhite, x - 2.375 + s * 0.95, 3.0, z);
-        strip.rotation.x = 0.14;
-      }
-      for (let c = 0; c < 4; c++) {
-        const crateX = x - 1.9 + c * 1.27;
-        partBox(stalls, 1.12, 0.22, 1.6, wood, crateX, 1.12, z, false);
-        const fruit = produce[(i * 2 + c + (row > 0 ? 3 : 0)) % produce.length];
-        for (let f = 0; f < 15; f++) {
-          const mesh = new THREE.Mesh(fruitGeo, fruit);
-          mesh.position.set(crateX - 0.36 + (f % 3) * 0.36, 1.28 + ((f * 7) % 3) * 0.03, z - 0.6 + Math.floor(f / 3) * 0.3);
-          mesh.rotation.set(f, f * 1.7, 0);
-          stalls.add(mesh);
-        }
-      }
-      addBoxCollider(colliders, cx + x, cz + z, 5.3, 2.5, 'pazar stall');
-      if (i % 2 === 0) buildVendor(scene, cx + x + 0.6, cz + z - 1.9, 0, AWNINGS[(i + 1) % AWNINGS.length]);
+  for (const { row, i, x, z, hasVendor } of marketStalls(width, depth)) {
+    const awning = awnings[(i + (row > 0 ? 2 : 0)) % awnings.length];
+    partBox(stalls, 5.2, 0.12, 2.2, wood, x, 0.95, z);
+    partBox(stalls, 5.1, 0.75, 0.06, awning, x, 0.55, z + 1.05, false);
+    for (const dx of [-2.5, 2.5]) {
+      for (const dz of [-1.2, 1.2]) partBox(stalls, 0.08, 2.9, 0.08, post, x + dx, 1.5, z + dz, false);
     }
+    for (let s = 0; s < 6; s++) {
+      const strip = partBox(stalls, 0.95, 0.05, 3.5, s % 2 === 0 ? awning : awningWhite, x - 2.375 + s * 0.95, 3.0, z);
+      strip.rotation.x = 0.14;
+    }
+    for (let c = 0; c < 4; c++) {
+      const crateX = x - 1.9 + c * 1.27;
+      partBox(stalls, 1.12, 0.22, 1.6, wood, crateX, 1.12, z, false);
+      const fruit = produce[(i * 2 + c + (row > 0 ? 3 : 0)) % produce.length];
+      for (let f = 0; f < 15; f++) {
+        const mesh = new THREE.Mesh(fruitGeo, fruit);
+        mesh.position.set(crateX - 0.36 + (f % 3) * 0.36, 1.28 + ((f * 7) % 3) * 0.03, z - 0.6 + Math.floor(f / 3) * 0.3);
+        mesh.rotation.set(f, f * 1.7, 0);
+        stalls.add(mesh);
+      }
+    }
+    addBoxCollider(colliders, cx + x, cz + z, 5.3, 2.5, 'pazar stall');
+    if (hasVendor) buildVendor(scene, cx + x + 0.6, cz + z - 1.9, 0, AWNINGS[(i + 1) % AWNINGS.length]);
   }
   collapseVertexColored(stalls, 0.78, 0.02);
   setViewDistance(stalls, STALL_VIEW_DISTANCE);

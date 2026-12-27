@@ -126,7 +126,8 @@ function onWall(batch: QuadBatch, block: CityBlock, wall: number, along: number,
 
 function buildWallPaper(city: CityContext): void {
   const batch = new QuadBatch();
-  CITY_BLOCKS.forEach((block, i) => {
+  CITY_BLOCKS.forEach((block) => {
+    const i = block.seed;
     const { width, depth, shop } = BLOCK_VARIANTS[block.variant];
     for (const side of [-1, 1]) {
       const seed = i * 2 + (side + 1) / 2;
@@ -152,7 +153,8 @@ const LAUNDRY_COLORS = [0xd9534f, 0xf2e6c9, 0x5b8db8, 0xe8a2c0, 0x7fb069, 0xf4f1
 /** Clothes over the balcony rails, moving in the breeze. */
 function buildLaundry(city: CityContext): void {
   const batch = new QuadBatch();
-  CITY_BLOCKS.forEach((block, i) => {
+  CITY_BLOCKS.forEach((block) => {
+    const i = block.seed;
     const variant = BLOCK_VARIANTS[block.variant];
     const balconies = balconiesOf(variant);
     for (let floor = 1; floor < Math.min(variant.floors, 6); floor++) {

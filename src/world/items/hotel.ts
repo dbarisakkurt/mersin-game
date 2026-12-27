@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { BuildingFootprint, BoxCollider } from '../../types';
 import { createSignTexture } from '../textures';
 import { addBoxCollider, collapseByMaterial, partBox, partCylinder, partSphere, twoSidedSign } from './common';
+import { litWindows } from '../night';
 
 export function buildHotel(
   scene: THREE.Scene,
@@ -19,7 +20,7 @@ export function buildHotel(
   const facade = new THREE.MeshStandardMaterial({ color: 0xf2eee4, roughness: 0.74 });
   const accent = new THREE.MeshStandardMaterial({ color: 0x1d6b7d, roughness: 0.48, metalness: 0.2 });
   const gold = new THREE.MeshStandardMaterial({ color: 0xc8a24b, roughness: 0.34, metalness: 0.7 });
-  const glass = new THREE.MeshStandardMaterial({ color: 0x1e4354, roughness: 0.1, metalness: 0.58 });
+  const glass = litWindows(new THREE.MeshStandardMaterial({ color: 0x1e4354, roughness: 0.1, metalness: 0.58 }));
   const glassLight = new THREE.MeshStandardMaterial({ color: 0x69a8bd, roughness: 0.08, metalness: 0.35, transparent: true, opacity: 0.44, depthWrite: false });
   const balconyGlass = new THREE.MeshStandardMaterial({ color: 0x7fb4c1, roughness: 0.08, metalness: 0.25, transparent: true, opacity: 0.36, depthWrite: false });
   const frame = new THREE.MeshStandardMaterial({ color: 0x3a464c, roughness: 0.44, metalness: 0.48 });

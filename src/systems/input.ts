@@ -121,6 +121,16 @@ export class InputManager {
     return this.consumePressed('KeyE') || this.consumePressed('KeyF');
   }
 
+  public get repairPressed(): boolean {
+    return this.consumePressed('KeyG');
+  }
+
+  /** The number key pressed now, from 1 to `count`, or null. */
+  public numberPressed(count: number): number | null {
+    for (let n = 1; n <= count; n++) if (this.consumePressed(`Digit${n}`) || this.consumePressed(`Numpad${n}`)) return n;
+    return null;
+  }
+
   public get resetPressed(): boolean {
     return this.consumePressed('KeyR');
   }
@@ -135,6 +145,10 @@ export class InputManager {
 
   public get mapPressed(): boolean {
     return this.consumePressed('Tab');
+  }
+
+  public get missionsPressed(): boolean {
+    return this.consumePressed('KeyJ');
   }
 
   public get stopNavigationPressed(): boolean {

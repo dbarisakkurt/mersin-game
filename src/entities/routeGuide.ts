@@ -1,6 +1,7 @@
 /** Arrows on the road along the route, and a beam of light over its end. */
 import * as THREE from 'three';
 import { heightAt, laneAt, type Guidance, type Route } from '../systems/navigation';
+import { inScreenColors } from '../systems/toneCurve';
 
 const SPACING = 7;
 const ARROWS = 20;
@@ -27,13 +28,13 @@ export class RouteGuide {
   private first = -1;
 
   constructor(scene: THREE.Scene) {
-    const paint = { color: COLOR, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false };
-    this.arrows = new THREE.InstancedMesh(arrowGeometry(), new THREE.MeshBasicMaterial({ ...paint, opacity: 0.9 }), ARROWS);
+    const paint = { color: COLOR, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false };
+    this.arrows = new THREE.InstancedMesh(arrowGeometry(), inScreenColors(new THREE.MeshBasicMaterial({ ...paint, opacity: 0.9 })), ARROWS);
     this.arrows.name = 'route-arrows';
     this.arrows.frustumCulled = false;
     this.beam = new THREE.Mesh(
       new THREE.CylinderGeometry(2.2, 2.2, 70, 20, 1, true).translate(0, 35, 0),
-      new THREE.MeshBasicMaterial({ ...paint, opacity: 0.28 })
+      inScreenColors(new THREE.MeshBasicMaterial({ ...paint, opacity: 0.28 }))
     );
     this.beam.name = 'route-beam';
     this.arrows.visible = false;

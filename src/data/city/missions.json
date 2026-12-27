@@ -1,4 +1,6 @@
 {
+  "startMoney": 500,
+  "rewards": {"box": 500, "landmark": 250},
   "boxes": [
     {"x": -1882.3, "z": 1489.1},
     {"x": -1900.4, "z": 13.3},
@@ -10,14 +12,49 @@
     {
       "id": "forumToSchool",
       "seconds": 165,
-      "from": {"name": "Forum Mersin", "x": -374.9, "z": 127.7},
-      "to": {"name": "İçel Anatolian High School", "x": -2055.1, "z": 1669.6}
+      "reward": 2500,
+      "from": {"name": "Forum Mersin", "nameTr": "Forum Mersin", "x": -374.9, "z": 127.7},
+      "to": {"name": "İçel Anatolian High School", "nameTr": "İçel Anadolu Lisesi", "x": -2055.1, "z": 1669.6}
     },
     {
       "id": "garToMarina",
       "seconds": 145,
-      "from": {"name": "Mersin Railway Station", "x": 1013.4, "z": -595.7},
-      "to": {"name": "Mersin Marina", "x": -879.8, "z": 426.3}
+      "reward": 2000,
+      "from": {"name": "Mersin Railway Station", "nameTr": "Mersin Garı", "x": 1013.4, "z": -595.7},
+      "to": {"name": "Mersin Marina", "nameTr": "Mersin Marina", "x": -879.8, "z": 426.3}
+    },
+    {
+      "id": "otogarToTownHall",
+      "seconds": 150,
+      "reward": 2000,
+      "from": {"name": "Mersin Bus Terminal", "nameTr": "Mersin Otogarı", "x": -321, "z": -1720.9},
+      "to": {"name": "Mersin Town Hall", "nameTr": "Eski Mersin Belediyesi", "x": 850, "z": -387.7}
+    }
+  ],
+  "deliveries": [
+    {
+      "id": "tantuniToHall",
+      "seconds": 110,
+      "reward": 1200,
+      "cargo": "tantuni",
+      "from": {"name": "Marina Tantuni", "nameTr": "Marina Tantuni", "x": -977.9, "z": 460.2},
+      "to": {"name": "Gymnastics Hall", "nameTr": "Cimnastik Salonu", "x": -1500, "z": 9.1}
+    },
+    {
+      "id": "tantuniToCadde17",
+      "seconds": 130,
+      "reward": 1500,
+      "cargo": "tantuni",
+      "from": {"name": "Mersin Tantuni", "nameTr": "Mersin Tantuni", "x": -479.1, "z": 191.4},
+      "to": {"name": "17th Avenue", "nameTr": "17. Cadde", "x": -1326.4, "z": -597.9}
+    },
+    {
+      "id": "tantuniToMetropol",
+      "seconds": 75,
+      "reward": 1000,
+      "cargo": "tantuni",
+      "from": {"name": "Tantunici Usta", "nameTr": "Tantunici Usta", "x": 264.5, "z": -144.8},
+      "to": {"name": "Metropol", "nameTr": "Metropol", "x": 686.5, "z": -694.2}
     }
   ]
 }

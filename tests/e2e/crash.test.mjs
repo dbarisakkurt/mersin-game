@@ -10,7 +10,7 @@ const begin = async (speed) => {
   const { game } = session;
   await session.play();
   await session.walkToCar();
-  await game.tap('KeyE');
+  await session.useCar();
   const road = roadById('gmk');
   const spot = road.path.beside(600, laneOffsets(road)[1]);
   await game.page.evaluate(({ x, z, dx, dz, pace }) => {

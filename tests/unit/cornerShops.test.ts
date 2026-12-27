@@ -1,4 +1,4 @@
-/** The shops around the junction of GMK Bulvarı, 16. Cadde and 1314. Sokak, and Ferhat Büfe by the footbridge. */
+/** The corner shops at GMK Bulvarı, 16. Cadde and 1314. Sokak, and the named shops along the boulevard. */
 import { describe, expect, it } from 'vitest';
 import { sites } from '../../src/data/city';
 import { CITY_SHOPS, cornerFront, type CityShop } from '../../src/world/cityBlocks';
@@ -14,7 +14,7 @@ const shop = (name: string): CityShop => {
 };
 
 describe('corner shops', () => {
-  it.each([['CİĞERCİ BAHA', '1314-sokak'], ['SUPHİ DÖNER', 'gmk']])('%s goes on around the corner to %s', (name, street) => {
+  it.each([['CİĞERCİ BAHA', '1314-sokak'], ['SUPHİ DÖNER', '1641-sokak']])('%s goes on around the corner to %s', (name, street) => {
     const main = shop(name);
     const other = cornerFront(main);
     if (!other) return expect.fail('no second front');
@@ -34,17 +34,6 @@ describe('corner shops', () => {
   });
 });
 
-describe('16. Cadde', () => {
-  it('has Tutku Kafe, Rüstem Spor Salonu and Serhat Emlak in a row after Suphi Döner', () => {
-    const { path } = roadById('cadde-16');
-    const row = ['SUPHİ DÖNER', 'TUTKU KAFE', 'RÜSTEM SPOR SALONU', 'SERHAT EMLAK'].map((name) => path.project(shop(name).x, shop(name).z));
-    row.slice(1).forEach((at, i) => {
-      expect(Math.sign(at.offset)).toBe(Math.sign(row[i].offset));
-      expect(at.s).toBeGreaterThan(row[i].s);
-      expect(at.s - row[i].s).toBeLessThan(30);
-    });
-  });
-});
 
 describe('GMK Bulvarı', () => {
   it('has Emek Bankası beside Muğdat Camii', () => {

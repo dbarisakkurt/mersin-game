@@ -56,7 +56,7 @@ describe('city data values', () => {
         'policeStation', 'fireStation', 'busTerminal', 'soccerField', 'park', 'tennisCourt', 'basketballCourt',
         'serviceLot', 'kiosk', 'stoneTower', 'hiltonHotel', 'cemetery', 'factory',
         'icelLisesi', 'noaxHotel', 'lighthouse', 'riverPark', 'turkTelekom', 'kurtulusMonument', 'fairCentre', 'tuvalHomes', 'gymnasticsHall',
-        'courthouse', 'wholesaleMarket', 'industrialEstate', 'childrensPark', 'salgamKiosk', 'cardKiosk', 'bubbleTeaKiosk', 'fanShopKiosk',
+        'courthouse', 'wholesaleMarket', 'industrialEstate', 'childrensPark', 'salgamKiosk', 'cardKiosk', 'bubbleTeaKiosk', 'fanShopKiosk', 'smallFactory', 'villageSquare', 'villageTownHall', 'carDealer', 'universityCampus', 'courtPark', 'housingEstate', 'pedestrianStreet', 'apartmentHouse', 'publicLibrary', 'yurtkur',
       ]).toContain(site.type);
       expect(site.plot, site.id).toHaveLength(4);
       expect(site.plot[0], site.id).toBeLessThan(site.plot[2]);
@@ -121,8 +121,8 @@ describe('city data placement', () => {
       'Mersin Naval Museum', 'Mersin Town Hall', 'Metropol', 'Muğdat Mosque', 'Soli-Pompeiopolis', 'Yumuktepe Mound',
     ]);
     expect(names('place')).toEqual([
-      'Mersin Bus Terminal', 'Mersin City Cemetery', 'Mersin Fruit Market', 'Mersin Gymnastics Hall', 'Mersin Harbour', 'Mersin Justice Palace', 'Mersin Railway Station', 'Mersin University', 'Müftü River',
-      'Tevfik Sırrı Gür High School', 'Tevfik Sırrı Gür Stadium', 'Tuval Homes', 'Tırmıl Industrial Estate', 'Yenişehir Fair Centre', 'Çukurova Airport', 'İçel Anatolian High School',
+      'Kızkalesi', 'Mersin Bus Terminal', 'Mersin City Cemetery', 'Mersin Fruit Market', 'Mersin Gymnastics Hall', 'Mersin Harbour', 'Mersin Justice Palace', 'Mersin Railway Station', 'Mersin University', 'Müftü River',
+      'Tevfik Sırrı Gür High School', 'Tevfik Sırrı Gür Stadium', 'Tuval Homes', 'Tırmıl Industrial Estate', 'Yenişehir Fair Centre', 'Çamlıyayla', 'Çukurova Airport', 'İçel Anatolian High School',
     ]);
   });
 
@@ -150,9 +150,9 @@ describe('city data placement', () => {
     }
   });
 
-  it('lets the game begin at five places, on foot beside the car', () => {
-    expect(views.startPoints.map(({ name }) => name)).toEqual(['Archaeology Museum', 'Cultural Center', 'Airport', 'Forum Mersin', 'Yenişehir Fair Center']);
-    const places = [landmarkPosition('museum'), landmarkPosition('kultur'), landmarkPosition('airport'), landmarkPosition('forum'), sites.find(({ id }) => id === 'fairCentre')!];
+  it('lets the game begin at seven places, on foot beside the car', () => {
+    expect(views.startPoints.map(({ name }) => name)).toEqual(['Archaeology Museum', 'Cultural Center', 'Airport', 'Forum Mersin', 'Yenişehir Fair Center', 'Kızkalesi', 'Çamlıyayla']);
+    const places = [landmarkPosition('museum'), landmarkPosition('kultur'), landmarkPosition('airport'), landmarkPosition('forum'), sites.find(({ id }) => id === 'fairCentre')!, { x: -3372, z: 2162 }, sites.find(({ id }) => id === 'camliyaylaSquare')!];
     views.startPoints.forEach(({ name, player, car, cameraDeg }, i) => {
       for (const spot of [player, car]) {
         expectInsideWorld(name, spot);

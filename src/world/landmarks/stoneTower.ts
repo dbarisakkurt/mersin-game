@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { collapseByMaterial, createTextTexture, partBox, partCylinder, partPanel } from '../items/common';
 import { createGlazingTexture, createStoneCladdingTexture } from './stoneTowerTextures';
 import { addBoxCollider, type LandmarkBuildContext } from './shared';
+import { litWindows } from '../night';
 
 export interface StoneTowerSpec {
   width: number;
@@ -77,8 +78,8 @@ export function buildStoneTower(scene: THREE.Scene, { width, depth, floors, colo
   const height = LOBBY + floors * FLOOR;
   const paint = (tone: number, roughness: number, metalness = 0): THREE.MeshStandardMaterial => new THREE.MeshStandardMaterial({ color: tone, roughness, metalness });
   const stone = new THREE.MeshStandardMaterial({ map: createStoneCladdingTexture(color), roughness: 0.85 });
-  const glazing = new THREE.MeshStandardMaterial({ map: createGlazingTexture(), roughness: 0.2, metalness: 0.15 });
-  const [reveal, pane, frame] = [paint(0x8b8272, 0.9), paint(0x26343c, 0.15, 0.4), paint(0x3a3f42, 0.5, 0.3)];
+  const glazing = litWindows(new THREE.MeshStandardMaterial({ map: createGlazingTexture(), roughness: 0.2, metalness: 0.15 }), 0.35);
+  const [reveal, pane, frame] = [paint(0x8b8272, 0.9), litWindows(paint(0x26343c, 0.15, 0.4), 0.35), paint(0x3a3f42, 0.5, 0.3)];
   const [soffit, roof, plant] = [paint(0xb5ab99, 0.95), paint(0x8e8b84, 0.95), paint(0xa8a59c, 0.85)];
 
   /** Recess behind an opening of a face; the glass at the back is `near` deep at x0 and `far` deep at x1. */

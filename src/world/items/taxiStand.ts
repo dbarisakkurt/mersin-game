@@ -46,7 +46,7 @@ export function buildTaxiStand(
   const standX = -7.8;
   partBox(group, 9.5, 0.28, 5.4, roof, standX, 3.22, 0.2);
   partBox(group, 9.9, 0.22, 0.25, blue, standX, 3.05, 2.88, false);
-  partBox(group, 9.5, 0.18, 5.3, trimWhite(white), standX, 3.42, 0.2, false);
+  partBox(group, 9.5, 0.18, 5.3, trimWhite(), standX, 3.42, 0.2, false);
   for (const px of [-4.2, 4.2]) {
     for (const pz of [-2.1, 2.1]) {
       partCylinder(group, 0.13, 0.16, 3.1, steel, standX + px, 1.7, 0.2 + pz, 10);
@@ -101,7 +101,7 @@ export function buildTaxiStand(
 }
 
 let taxiWhite: THREE.MeshStandardMaterial | undefined;
-function trimWhite(_base: THREE.Material): THREE.MeshStandardMaterial {
+function trimWhite(): THREE.MeshStandardMaterial {
   if (!taxiWhite) taxiWhite = new THREE.MeshStandardMaterial({ color: 0xf2efe5, roughness: 0.76 });
   return taxiWhite;
 }

@@ -3,8 +3,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildings } from '../../data/city';
 import { balconiesOf, BLOCK_VARIANTS, CITY_BLOCKS, isGlazed, seeded, type BlockVariant } from '../cityBlocks';
 import {
-  accentColor, ATLAS, CELL_H, extraColor, FLOOR, frontCell, GLASS_RAIL, GLAZING, GROUND_FLOOR, paintFacades, sideCell, trimColor, wallColor, type Region,
+  accentColor, ATLAS, CELL_H, extraColor, FLOOR, frontCell, GLASS_RAIL, GLAZING, GROUND_FLOOR, paintFacades, paintNightWindows, sideCell, trimColor, wallColor, type Region,
 } from './facades';
+import { setNightLook } from '../night';
 import type { CityContext } from './place';
 
 /** Balconies and roof details are only drawn up close; far away a painted box looks the same. */
@@ -111,7 +112,37 @@ function roofParts({ width, depth, palette }: BlockVariant, height: number, i: n
 let facadeMaterial: THREE.MeshStandardMaterial | undefined;
 /** The painted fronts, shared by the apartment houses and the flats above the shops. */
 const getFacadeMaterial = (): THREE.MeshStandardMaterial =>
-  (facadeMaterial ??= new THREE.MeshStandardMaterial({ map: paintFacades(), roughness: 0.86 }));
+  (facadeMaterial ??= createFacadeMaterial());
+
+function createFacadeMaterial(): THREE.MeshStandardMaterial {
+  const material = new THREE.MeshStandardMaterial({ map: paintFacades(), roughness: 0.86 });
+  // The picture of the lit windows is only painted when somebody plays at night
+  setNightLook(material, () => ({ emissiveMap: paintNightWindows(), emissive: 0xffffff, emissiveIntensity: 1 }));
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vHouse;')
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        #ifdef USE_BATCHING
+          vHouse = vec3(batchingMatrix[3].x, transformed.y, batchingMatrix[3].z);
+        #else
+          vHouse = vec3(0.0, transformed.y, 0.0);
+        #endif`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vHouse;')
+      .replace('#include <emissivemap_fragment>', `
+        #ifdef USE_EMISSIVEMAP
+          vec3 evenings = texture2D(emissiveMap, vEmissiveMapUv).rgb;
+          // Every floor of every house has one of the three evenings, and its own lamps
+          float storey = floor((vHouse.y - ${GROUND_FLOOR.toFixed(1)}) / ${FLOOR.toFixed(2)});
+          float home = fract(sin(dot(vec3(floor(vHouse.xz), storey), vec3(12.99, 78.23, 37.72))) * 43758.5);
+          float lamp = home < 0.333 ? evenings.r : home < 0.667 ? evenings.g : evenings.b;
+          vec3 tone = mix(vec3(1.0, 0.5, 0.17), vec3(1.0, 0.72, 0.4), fract(home * 7.0 + lamp * 3.0));
+          // Shelves and curtains stay visible in the light
+          totalEmissiveRadiance *= tone * lamp * (storey < 0.0 ? diffuseColor.rgb * 1.5 : mix(vec3(1.0), diffuseColor.rgb, 0.5));
+        #endif`);
+  };
+  return material;
+}
 
 /**
  * House of any size in the style of variant `i`, for a builder that adds its

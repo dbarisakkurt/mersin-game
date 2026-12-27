@@ -2,7 +2,7 @@ import { zones } from '../data/city';
 import { onCorniche } from './layout';
 import { COAST, MAIN_ROADS, nearestRoad, RIVER } from './roadNetwork';
 
-const districtAt = (x: number, z: number): string =>
+const districtLabelAt = (x: number, z: number): string =>
   zones.districts.reduce(
     (best, { label, ...at }) => {
       const distance = Math.hypot(x - at.x, z - at.z);
@@ -20,5 +20,11 @@ export function zoneLabelAt(x: number, z: number): string {
   if (RIVER.project(x, z).distance < 16) return 'Müftü Deresi';
   const shore = COAST.project(x, z);
   if (shore.distance < 37 && onCorniche(shore.s)) return 'Kültür Park • Akdeniz Sahili';
-  return districtAt(x, z);
+  return districtLabelAt(x, z);
+}
+
+/** The neighbourhood, and the larger district it belongs to if that has another name. */
+export function districtAt(x: number, z: number): { name: string; part: string } {
+  const [name, part = ''] = districtLabelAt(x, z).split(' • ');
+  return { name, part };
 }

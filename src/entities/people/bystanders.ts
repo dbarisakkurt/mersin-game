@@ -1,10 +1,15 @@
 /** People who stay where they are: on benches, in tea gardens, at the bus stop, with a fishing rod… */
-import { population, props } from '../../data/city';
+import { population, props, sites } from '../../data/city';
 import type { PhraseTopic } from '../../data/city/types';
 import { PROMENADE_BENCHES } from '../../world/build/promenade';
 import { cafeTableDistance, CITY_SHOPS, cornerFront, seeded } from '../../world/cityBlocks';
-import { resolvePlacement, type Position } from '../../world/layout';
+import { resolvePlacement, SITE_PLOTS, type Position } from '../../world/layout';
+import { MARKET_FLOOR, marketStalls } from '../../world/marketStalls';
+import { GRILL_BENCH, GRILL_OFFSET, GRILL_TABLES } from '../../world/grillGarden';
 import { toWorld } from '../../world/plots';
+import { STREET_BENCH } from '../../world/pedestrianStreet';
+import { PUB_BARRELS, PUB_DOOR, PUB_STOOL, pubBarrels } from '../../world/pubs';
+import { VILLAGE_HOUSES } from '../../world/villages';
 import type { Speaker } from '../pedestrians';
 import type { Figure, Prop } from './crowd';
 import { createLook, type Look, type PersonKind } from './look';
@@ -36,6 +41,8 @@ const CELL = 60;
 const REFRESH = 12;
 
 const spots: Spot[] = [];
+/** Pubs have guests of their own, at the end. */
+const SHOPS = CITY_SHOPS.filter(({ spec }) => !spec.pub);
 
 /** Someone at a point given relative to `at`; `turn` 0 faces the same way as `at`. */
 function add(at: Position, x: number, z: number, turn: number, kind: PersonKind, activity: Activity, more: Partial<Pick<Spot, 'y' | 'seat' | 'prop' | 'topic' | 'view'>> = {}): void {
@@ -72,7 +79,7 @@ props.teaGardens.forEach((garden, g) => {
 });
 
 /** Café tables in front of the branded shops, as built in `build/shops.ts`. */
-[...CITY_SHOPS, ...CITY_SHOPS.flatMap((shop) => cornerFront(shop) ?? [])].forEach((shop, i) => {
+[...SHOPS, ...SHOPS.flatMap((shop) => cornerFront(shop) ?? [])].forEach((shop, i) => {
   if (!shop.spec.hasCafeTables) return;
   for (const x of [-3.6, 3.6]) {
     for (const side of [-1, 1]) {
@@ -120,7 +127,7 @@ population.hangouts.forEach((hangout) => {
 });
 
 /** Somebody behind the counter of every shop one can look into, and now and then a customer. */
-CITY_SHOPS.forEach((shop, i) => {
+SHOPS.forEach((shop, i) => {
   if (!interiorOf(shop.spec)) return;
   const front = shop.depth / 2;
   add(shop, SHOPKEEPER.x, front - SHOPKEEPER.behind, 0, i % 3 === 1 ? 'woman' : 'man', 'stand', { y: SHOP_FLOOR, view: INDOOR_VIEW });
@@ -128,6 +135,64 @@ CITY_SHOPS.forEach((shop, i) => {
   // A dönerci sells over the counter to the street
   if (shop.spec.display === 'doner') add(shop, SHOPKEEPER.x + 2.3, front + 1.5, Math.PI, adult(i + 0.9), 'stand');
   else add(shop, SHOPKEEPER.x + 2.3, front - 0.95, Math.PI + 0.7, adult(i + 0.9), 'stand', { y: SHOP_FLOOR, view: INDOOR_VIEW });
+});
+
+/** Sellers and customers of every Pazar Yeri. Last in the list, as the looks of all others depend on their place in it. */
+sites.filter(({ type }) => type === 'streetMarket').forEach(({ id }, m) => {
+  const plot = SITE_PLOTS.find((candidate) => candidate.id === id);
+  if (!plot) return;
+  const y = MARKET_FLOOR;
+  // The hall is a metre smaller than its plot on every side
+  marketStalls(plot.width - 2, plot.depth - 2).forEach(({ x, z, hasVendor }, i) => {
+    const seed = m * 57 + i * 3;
+    if (!hasVendor) add(plot, x + 0.4, z - 1.9, 0, i % 4 === 1 ? 'woman' : 'man', 'chat', { y, topic: 'marketSeller' });
+    if (seeded(seed + 0.1) < 0.25) return;
+    const spot = x - 1.6 + seeded(seed + 0.2) * 1.4;
+    add(plot, spot, z + 1.8, Math.PI, adult(seed + 0.3), i % 2 ? 'stand' : 'chat', { y, topic: 'marketCustomer' });
+    // Some come in pairs, or bring a child
+    const company = seeded(seed + 0.4);
+    if (company < 0.5) add(plot, spot + 0.95, z + 1.95, Math.PI - 0.35, company < 0.2 ? 'child' : adult(seed + 0.5), 'stand', { y });
+  });
+  // Neighbours who met in the aisle
+  for (const side of [-1, 1]) add(plot, 4 + side * 0.55, 1, side * -Math.PI / 2, adult(m * 7 + side * 0.3), 'chat', { y, topic: side > 0 ? 'chat' : undefined });
+});
+
+/** Guests of the restaurant in Çamlıyayla: some sit at their table while one of them minds the grill. */
+VILLAGE_HOUSES.filter(({ named }) => named?.kind === 'restaurant').forEach((house, h) => {
+  GRILL_TABLES.forEach(({ x, z }, t) => {
+    const seed = h * 41 + t * 5;
+    add(house, x + GRILL_OFFSET, z - 0.95, 0, t % 2 ? 'woman' : 'man', 'chat', { y: house.y, topic: 'grill' });
+    for (const side of [-1, 1]) for (const dx of [-0.55, 0.55]) {
+      if (seeded(seed + side * 0.2 + dx * 0.3) < 0.35) continue;
+      add(house, x + dx, z + side * GRILL_BENCH.z, side > 0 ? Math.PI : 0, adult(seed + side + dx), 'sit', { y: house.y, seat: GRILL_BENCH.height, topic: dx > 0 ? 'chat' : undefined });
+    }
+  });
+});
+
+/** Guests on the stools in front of the pubs, glass in hand, and somebody who came out for a chat. */
+CITY_SHOPS.filter(({ spec }) => spec.pub).forEach((pub, p) => {
+  const front = pub.depth / 2;
+  add(pub, SHOPKEEPER.x, front - SHOPKEEPER.behind, 0, p % 2 ? 'woman' : 'man', 'stand', { y: SHOP_FLOOR, view: INDOOR_VIEW });
+  pubBarrels(pub.width).forEach((x, i) => {
+    const seed = p * 37 + i * 3;
+    for (const side of [-1, 1]) {
+      if (seeded(seed + side * 0.3) < 0.28) continue;
+      const kind = seeded(seed + side * 0.7) < 0.55 ? 'man' : 'woman';
+      add(pub, x + side * PUB_STOOL.beside, front + PUB_BARRELS.from, (-side * Math.PI) / 2, kind, 'tea', { seat: PUB_STOOL.height, prop: 'beer', topic: side > 0 ? 'chat' : undefined });
+    }
+  });
+  for (const side of [-1, 1]) add(pub, PUB_DOOR.x + 1.9 + side * 0.45, front + 1.15, (-side * Math.PI) / 2, side > 0 ? 'woman' : 'man', 'chat', { topic: 'chat' });
+});
+
+/** Neighbours in the streets without cars: some rest on a bench, others met on the way. */
+sites.filter(({ type }) => type === 'pedestrianStreet').forEach(({ x, z, rotDeg }, p) => {
+  const at: Position = { x, z, rotY: (rotDeg * Math.PI) / 180 };
+  STREET_BENCH.places.forEach((bench, i) => {
+    for (const side of i === 0 ? [-0.5, 0.5] : [0.4]) {
+      add(at, STREET_BENCH.x, bench + side, -Math.PI / 2, adult(p * 19 + i * 3 + side), 'sit', { seat: STREET_BENCH.height, topic: side > 0 ? 'chat' : undefined });
+    }
+  });
+  for (const side of [-1, 1]) add(at, -1.6 + side * 0.5, -1.5, (-side * Math.PI) / 2, side > 0 ? 'woman' : 'man', 'chat', { topic: side > 0 ? 'chat' : undefined });
 });
 
 const cells = new Map<string, Spot[]>();

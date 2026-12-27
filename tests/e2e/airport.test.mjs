@@ -13,7 +13,7 @@ const spot = (x, z) => {
 const startDriving = async () => {
   await session.play();
   await session.walkToCar();
-  await session.game.tap('KeyE');
+  await session.useCar();
 };
 
 it('stops a car at the bollards in front of the terminal', async () => {

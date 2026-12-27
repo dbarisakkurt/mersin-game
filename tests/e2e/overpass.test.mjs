@@ -59,7 +59,7 @@ describe('footbridge on GMK Bulvarı', () => {
   it('leaves the lanes below free', async () => {
     await session.play();
     await session.walkToCar();
-    await session.game.tap('KeyE');
+    await session.useCar();
     const road = roadById('gmk');
     const { s } = road.path.project(bridge.x, bridge.z);
     const points = [-40, -30, -20, -10, 0, 10, 20, 30].map((ahead) => {

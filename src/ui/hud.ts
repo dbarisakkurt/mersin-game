@@ -1,8 +1,11 @@
 import type { HudSnapshot, LandmarkInfo, LandmarkMarker, MapLayoutData } from '../types';
+import { getLanguage, nameOf, text, textTag, translate } from '../systems/language';
 import type { Destination } from '../systems/navigation';
-import { COPYRIGHT_NOTICE, CREDITS_URL } from './copyright';
+import { formatDistance, speedIn, SPEED_UNITS, type Units } from '../systems/units';
+import { streetName } from '../world/streetNames';
+import { KeyHints } from './keyHints';
 import { MapView } from './mapView';
-import { formatDistance, NavPanel } from './navPanel';
+import { NavPanel } from './navPanel';
 import { drawDestination, drawMissionPins, drawRoute, MISSION_COLORS } from './routeDrawing';
 
 /** Pixels between the middles of two pins on the full map. */
@@ -19,6 +22,8 @@ type ToScreen = (wx: number, wz: number) => [number, number];
 
 /** Pixels per metre of the ready-made picture that the minimap shows a part of. */
 const MINIMAP_SCALE = 0.72;
+/** Metres of the city that this picture covers. */
+const MINIMAP_TILE = 1200;
 /** From this many pixels per metre on, the full map is a street plan with the names of side streets. */
 const STREET_SCALE = 0.5;
 /** From here on the names of the main roads are shown, and further in those of side streets. */
@@ -26,6 +31,21 @@ const MAIN_NAME_SCALE = 0.3;
 const STREET_NAME_SCALE = 0.85;
 /** Land and sea drawn beyond the edge of the playable map. */
 const MAP_MARGIN = 160;
+
+/** A ready-made picture of the streets around (x, z). */
+interface MinimapTile {
+  canvas: HTMLCanvasElement;
+  x: number;
+  z: number;
+}
+
+/** How long the address stays after the player came somewhere else. */
+const ADDRESS_SECONDS = 6;
+
+/** A loudspeaker, with waves or crossed out. */
+const speaker = (extra: string): string => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5Z" fill="currentColor" />${extra}</svg>`;
+const SOUND_ON = speaker('<path d="M15 9a4.2 4.2 0 0 1 0 6M17.5 6.5a8 8 0 0 1 0 11" />');
+const SOUND_OFF = speaker('<path d="m15.5 9.5 5 5M20.5 9.5l-5 5" />');
 
 /** Choosing where to go on the full map. */
 export interface NavigationActions {
@@ -36,16 +56,19 @@ export interface NavigationActions {
 
 export class GameHud {
   private root: HTMLElement;
-  private titleOverlay: HTMLElement;
-  private playButton: HTMLButtonElement;
   /** Everything but the title screen; other panels are added here. */
   public readonly hudLayer: HTMLElement;
   private speedValue: HTMLElement;
+  private readonly speedUnit: HTMLElement;
+  private units: Units = 'metric';
   private gearBadge: HTMLElement;
   private speedPanel: HTMLElement;
   private promptPill: HTMLElement;
   private readonly promptText: HTMLElement;
-  private controlsList: HTMLElement;
+  private readonly keyHints: KeyHints;
+  private readonly address: HTMLElement;
+  private addressUntil = 0;
+  private isMuted: boolean | null = null;
   private zoneEl: HTMLElement;
   private headingEl: HTMLElement;
   private muteBtn: HTMLButtonElement;
@@ -62,7 +85,7 @@ export class GameHud {
 
   private mapData: MapLayoutData;
   /** The whole city as the minimap shows it, drawn once and without pins. */
-  private minimapPicture: HTMLCanvasElement | null = null;
+  private minimapTile: MinimapTile | null = null;
   private readonly mapView: MapView;
   /** The full map without the player, drawn again when another part comes into view; the route goes between the two. */
   private readonly mapPicture = document.createElement('canvas');
@@ -78,106 +101,60 @@ export class GameHud {
   constructor(
     container: HTMLElement,
     mapData: MapLayoutData,
-    onPlay: () => void,
     onToggleMute: () => void,
     onToggleMap: () => void,
     onCloseLandmarkInfo: () => void,
-    private readonly navigation: NavigationActions,
-    startNames: readonly string[],
-    onChooseStart: (index: number) => void
+    private readonly navigation: NavigationActions
   ) {
     this.mapData = mapData;
 
     this.root = document.createElement('div');
     this.root.className = 'game-ui';
 
-    const destinations = [...mapData.landmarks]
-      .sort((a, b) => a.name.localeCompare(b.name, 'en'))
-      .map(({ id, name }) => `<option value="${id}">${name}</option>`)
-      .join('');
-
     this.root.innerHTML = `
-      <div class="title-overlay" data-role="title">
-        <div class="title-card">
-          <div class="plate-chip">
-            <span class="plate-tr">TR</span>
-            <span class="plate-num">33 MRS 33</span>
-          </div>
-          <h1 class="game-title">MERSİN</h1>
-          <p class="game-subtitle">Yenişehir • Pozcu • Sahil Yolu • GMK Blv.</p>
-          <label class="start-choice">
-            <span>Starting point</span>
-            <select data-role="start-point">
-              ${startNames.map((name, i) => `<option value="${i}">${name}</option>`).join('')}
-            </select>
-          </label>
-          <button class="play-btn" data-role="play">
-            <span>PLAY</span>
-          </button>
-          <div class="title-hints">
-            <span><kbd>WASD</kbd> Move / Drive</span>
-            <span><kbd>E</kbd> Enter / Exit Car</span>
-            <span><kbd>Tab</kbd> City Map</span>
-            <span><kbd>Mouse Drag</kbd> Look</span>
-          </div>
-          <p class="title-disclaimer" data-role="disclaimer">Unofficial amateur game project, not affiliated with the places or businesses shown.</p>
-          <p class="title-disclaimer" data-role="map-credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></p>
-          <p class="title-disclaimer" data-role="copyright">${COPYRIGHT_NOTICE} <a href="${CREDITS_URL}" target="_blank" rel="noopener noreferrer">Credits</a></p>
-        </div>
-      </div>
-
       <div class="hud-layer hidden" data-role="hud">
-        <div class="location-badge">
-          <div class="location-top">
-            <span class="location-plate">33</span>
-            <span class="location-city">MERSİN</span>
-          </div>
-          <div class="location-sub">
-            <span data-role="zone">Sahil Yolu</span>
-            <span class="dot">•</span>
-            <span data-role="heading">N</span>
-          </div>
+        <div class="location-badge" data-role="address">
+          <span data-role="zone"></span>
+          <span class="location-heading" data-role="heading"></span>
         </div>
 
-        <button class="mute-btn" data-role="mute" title="Toggle Sound (M)">🔊</button>
+        <button class="mute-btn" data-role="mute" data-title="toggleSound" data-key="M"></button>
 
-        <div class="minimap-wrap" data-role="minimap-wrap" title="Open Full Map (Tab)">
+        <div class="minimap-wrap" data-role="minimap-wrap" data-title="openMap" data-key="Tab">
           <canvas width="184" height="184" data-role="minimap"></canvas>
-          <div class="minimap-north">N</div>
-          <div class="minimap-hint">TAB</div>
+          <div class="minimap-north" data-text="heading.N"></div>
         </div>
 
         <div class="map-modal hidden" data-role="map-modal">
           <div class="map-card">
             <div class="map-header">
               <div>
-                <div class="map-title">MERSIN — CITY MAP</div>
-                <div class="map-sub">Click the map or choose a place for directions • Scroll to zoom, drag to move • Map data © OpenStreetMap contributors</div>
+                <div class="map-title" data-text="mapTitle"></div>
+                <div class="map-sub" data-text="mapHelp"></div>
               </div>
               <div class="map-actions">
-                <select data-role="destination" aria-label="Destination">
-                  <option value="">Choose a destination…</option>
+                <select data-role="destination" data-label="destination">
+                  <option value="" data-text="chooseDestination"></option>
                   <option value="street" data-role="destination-street" hidden></option>
-                  ${destinations}
                 </select>
-                <button class="map-close" data-role="map-close" aria-label="Close map">✕</button>
+                <button class="map-close" data-role="map-close" data-label="closeMap">✕</button>
               </div>
             </div>
             <div class="map-view">
               <canvas width="1140" height="720" data-role="fullmap"></canvas>
               <div class="map-zoom">
-                <button data-role="map-zoom-in" title="Zoom in (+)" aria-label="Zoom in">+</button>
-                <button data-role="map-zoom-out" title="Zoom out (−)" aria-label="Zoom out">−</button>
-                <button data-role="map-locate" title="Show my position" aria-label="Show my position">◎</button>
-                <button data-role="map-reset" title="Whole city (0)" aria-label="Whole city">⤢</button>
+                <button data-role="map-zoom-in" data-title="zoomIn" data-key="+" data-label="zoomIn">+</button>
+                <button data-role="map-zoom-out" data-title="zoomOut" data-key="−" data-label="zoomOut">−</button>
+                <button data-role="map-locate" data-title="showPosition" data-label="showPosition">◎</button>
+                <button data-role="map-reset" data-title="wholeCity" data-key="0" data-label="wholeCity">⤢</button>
               </div>
             </div>
             <div class="map-legend">
-              <span><i style="background:${PIN_COLOR}"></i>Landmark</span>
-              <span><i style="background:${PLACE_COLOR}"></i>Important place</span>
-              <span><i class="race" style="background:${MISSION_COLORS.start}"></i>Race</span>
-              <span><i style="background:#4ce0f5"></i>You</span>
-              <span><i style="background:#ff4b45"></i>Your car</span>
+              <span><i style="background:${PIN_COLOR}"></i>${textTag('landmark')}</span>
+              <span><i style="background:${PLACE_COLOR}"></i>${textTag('importantPlace')}</span>
+              <span><i class="race" style="background:${MISSION_COLORS.start}"></i>${textTag('race')}</span>
+              <span><i class="race" style="background:${MISSION_COLORS.delivery}"></i>${textTag('delivery')}</span>
+              <span><i style="background:#4ce0f5"></i>${textTag('you')}</span>
               <span data-role="route-info"></span>
             </div>
           </div>
@@ -190,16 +167,16 @@ export class GameHud {
                 <div class="landmark-info-kicker" data-role="landmark-info-kicker"></div>
                 <h2 id="landmark-info-title" data-role="landmark-info-title"></h2>
               </div>
-              <button class="map-close" data-role="landmark-info-close" aria-label="Close landmark information">✕</button>
+              <button class="map-close" data-role="landmark-info-close" data-label="closeLandmark">✕</button>
             </div>
             <div data-role="landmark-info-body"></div>
-            <div class="landmark-info-hint">Press <kbd>Esc</kbd> or close to return to the city</div>
+            <div class="landmark-info-hint">${textTag('press')} <kbd>Esc</kbd> ${textTag('closeHint')}</div>
           </section>
         </div>
 
         <div class="prompt-pill hidden" data-role="prompt">
           <kbd>E</kbd>
-          <span data-role="prompt-text">Enter Car</span>
+          <span data-role="prompt-text"></span>
         </div>
 
         <div class="right-cluster">
@@ -207,7 +184,7 @@ export class GameHud {
             <div class="gear-badge" data-role="gear">N</div>
             <div class="speed-readout">
               <span class="speed-val" data-role="speed">0</span>
-              <span class="speed-unit">KM/H</span>
+              <span class="speed-unit" data-role="speed-unit">${SPEED_UNITS[this.units]}</span>
             </div>
           </div>
           <div class="controls-bar" data-role="controls"></div>
@@ -217,15 +194,15 @@ export class GameHud {
 
     container.appendChild(this.root);
 
-    this.titleOverlay = this.root.querySelector('[data-role="title"]')!;
-    this.playButton = this.root.querySelector('[data-role="play"]')!;
     this.hudLayer = this.root.querySelector('[data-role="hud"]')!;
     this.speedValue = this.root.querySelector('[data-role="speed"]')!;
+    this.speedUnit = this.root.querySelector('[data-role="speed-unit"]')!;
     this.gearBadge = this.root.querySelector('[data-role="gear"]')!;
     this.speedPanel = this.root.querySelector('[data-role="speed-panel"]')!;
     this.promptPill = this.root.querySelector('[data-role="prompt"]')!;
     this.promptText = this.root.querySelector('[data-role="prompt-text"]')!;
-    this.controlsList = this.root.querySelector('[data-role="controls"]')!;
+    this.keyHints = new KeyHints(this.root.querySelector('[data-role="controls"]')!);
+    this.address = this.root.querySelector('[data-role="address"]')!;
     this.zoneEl = this.root.querySelector('[data-role="zone"]')!;
     this.headingEl = this.root.querySelector('[data-role="heading"]')!;
     this.muteBtn = this.root.querySelector('[data-role="mute"]')!;
@@ -250,14 +227,6 @@ export class GameHud {
     this.navPanel = new NavPanel(this.hudLayer, () => navigation.setDestination(null));
     this.listenToMap();
 
-    const startSelect = this.root.querySelector<HTMLSelectElement>('[data-role="start-point"]')!;
-    startSelect.addEventListener('change', () => onChooseStart(Number(startSelect.value)));
-    this.playButton.addEventListener('click', () => {
-      // The title only fades out; without this the keys would go on working in it
-      startSelect.disabled = true;
-      this.playButton.blur();
-      onPlay();
-    });
     this.muteBtn.addEventListener('click', onToggleMute);
     this.minimapWrap.addEventListener('click', onToggleMap);
     this.root.querySelector('[data-role="map-close"]')!.addEventListener('click', onToggleMap);
@@ -267,10 +236,31 @@ export class GameHud {
     });
   }
 
+  public setUnits(units: Units): void {
+    this.units = units;
+    this.navPanel.units = units;
+    this.speedUnit.textContent = SPEED_UNITS[units];
+  }
+
+  /** Everything here in the language chosen now, with the names on the map. */
+  public translate(): void {
+    translate(this.root);
+    this.keyHints.translate();
+    this.destinationSelect.querySelectorAll('[data-place]').forEach((option) => option.remove());
+    const places = this.mapData.landmarks.map((pin) => ({ id: pin.id, name: nameOf(pin) }));
+    for (const { id, name } of places.sort((a, b) => a.name.localeCompare(b.name, getLanguage()))) {
+      const option = new Option(name, id);
+      option.dataset.place = '';
+      this.destinationSelect.add(option);
+    }
+    this.mapPictureKey = '';
+  }
+
   public setLandmarkInfo(info: LandmarkInfo): void {
-    this.landmarkInfoKicker.textContent = info.kicker;
+    const isTurkish = getLanguage() === 'tr';
+    this.landmarkInfoKicker.textContent = isTurkish ? info.kickerTr : info.kicker;
     this.landmarkInfoTitle.textContent = info.name;
-    this.landmarkInfoBody.innerHTML = info.paragraphs.map((p) => `<p>${p}</p>`).join('');
+    this.landmarkInfoBody.innerHTML = (isTurkish ? info.paragraphsTr : info.paragraphs).map((p) => `<p>${p}</p>`).join('');
   }
 
   public setLandmarkInfoOpen(open: boolean): void {
@@ -281,31 +271,36 @@ export class GameHud {
 
   public update(snap: HudSnapshot): void {
     const inTitle = snap.mode === 'title';
-    this.titleOverlay.classList.toggle('hidden', !inTitle);
     this.hudLayer.classList.toggle('hidden', inTitle);
 
     if (inTitle) return;
 
     const driving = snap.mode === 'driving';
     this.speedPanel.classList.toggle('hidden', !driving);
-    this.speedValue.textContent = String(snap.speedKmh);
+    this.speedValue.textContent = String(speedIn(snap.speedKmh, this.units));
     this.gearBadge.textContent = snap.gear;
 
     this.promptPill.classList.toggle('hidden', driving || !snap.carAction || snap.mapOpen);
-    if (snap.carAction) this.promptText.textContent = snap.carAction === 'steal' ? 'Steal Car' : 'Enter Car';
+    if (snap.carAction) this.promptText.textContent = text(snap.carAction === 'steal' ? 'stealCar' : 'enterCar');
     this.mapModal.classList.toggle('hidden', !snap.mapOpen);
     // Otherwise the walking keys would go on choosing destinations
     if (!snap.mapOpen && document.activeElement === this.destinationSelect) this.destinationSelect.blur();
     this.navPanel.update(snap.guidance);
     this.showDestination(snap);
 
-    this.zoneEl.textContent = snap.zoneLabel;
-    this.headingEl.textContent = snap.headingLabel;
-    this.muteBtn.textContent = snap.muted ? '🔇' : '🔊';
+    if (this.zoneEl.textContent !== snap.zoneLabel) {
+      this.zoneEl.textContent = snap.zoneLabel;
+      this.addressUntil = snap.time + ADDRESS_SECONDS;
+    }
+    this.address.classList.toggle('hidden', snap.time > this.addressUntil);
+    this.headingEl.textContent = text(`heading.${snap.heading}`);
+    if (snap.muted !== this.isMuted) {
+      this.isMuted = snap.muted;
+      this.muteBtn.innerHTML = snap.muted ? SOUND_OFF : SOUND_ON;
+      this.muteBtn.setAttribute('aria-pressed', String(snap.muted));
+    }
 
-    this.controlsList.innerHTML = driving
-      ? `<span><kbd>WASD</kbd> Drive</span><span><kbd>Space</kbd> Drift</span><span><kbd>H</kbd> Horn</span><span><kbd>E</kbd> Exit</span><span><kbd>Tab</kbd> Map</span><span><kbd>R</kbd> Reset</span>`
-      : `<span><kbd>WASD</kbd> Walk</span><span><kbd>Shift</kbd> Run</span><span><kbd>Space</kbd> Jump</span><span><kbd>E</kbd> Car</span><span><kbd>Tab</kbd> Map</span><span><kbd>R</kbd> Reset</span>`;
+    this.keyHints.update(driving ? 'driving' : 'walking', snap.time);
 
     this.lastSnap = snap;
     this.drawMinimap(snap);
@@ -397,9 +392,9 @@ export class GameHud {
     const landmark = destination && this.mapData.landmarks.find((candidate) => candidate === destination);
     const value = landmark ? landmark.id : destination ? 'street' : '';
     this.streetOption.hidden = value !== 'street';
-    if (value === 'street' && destination && this.streetOption.textContent !== destination.name) this.streetOption.textContent = destination.name;
+    if (value === 'street' && destination && this.streetOption.textContent !== nameOf(destination)) this.streetOption.textContent = nameOf(destination);
     if (this.destinationSelect.value !== value && document.activeElement !== this.destinationSelect) this.destinationSelect.value = value;
-    const info = guidance ? `Route: ${formatDistance(guidance.remaining)} to ${guidance.destination.name}` : '';
+    const info = guidance ? text('route', { distance: formatDistance(guidance.remaining, this.units), place: nameOf(guidance.destination) }) : '';
     if (this.routeInfo.textContent !== info) this.routeInfo.textContent = info;
   }
 
@@ -452,10 +447,11 @@ export class GameHud {
 
     const wide = scale > STREET_SCALE;
     const shown = paths.filter(({ points }) => visible(points));
-    for (const kind of ['runway', 'street', 'main', 'rail'] as const) {
+    for (const kind of ['runway', 'walk', 'street', 'main', 'rail'] as const) {
       for (const path of shown) {
         if (path.kind !== kind) continue;
         if (kind === 'rail') stroke(path.points, '#c9b79a', Math.max(1, path.width * scale));
+        else if (kind === 'walk') stroke(path.points, '#b9a27c', Math.max(1, path.width * scale));
         else if (kind === 'runway') stroke(path.points, '#8b969c', Math.max(3, path.width * scale));
         else if (kind === 'street') stroke(path.points, wide ? '#1b1f23' : '#46525a', Math.max(0.7, path.width * scale));
         else stroke(path.points, wide ? '#1b1f23' : '#d9a441', Math.max(path.divided ? 3 : 2, path.width * scale));
@@ -472,20 +468,26 @@ export class GameHud {
     for (const building of buildings) box(building, wide ? '#6c7980' : '#56636b');
   }
 
-  /** The whole city at the scale of the minimap, which shows a part of it. */
-  private minimapCity(): HTMLCanvasElement {
-    if (this.minimapPicture) return this.minimapPicture;
-    const { bounds } = this.mapData;
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.ceil((bounds.maxX - bounds.minX + MAP_MARGIN * 2) * MINIMAP_SCALE);
-    canvas.height = Math.ceil((bounds.maxZ - bounds.minZ + MAP_MARGIN * 2) * MINIMAP_SCALE);
+  /**
+   * The city around a point at the scale of the minimap, which shows a part of
+   * it. Painted again when the player comes close to its edge: one picture of
+   * the whole map would take up more than 80 MB.
+   */
+  private minimapCity(centerX: number, centerZ: number): MinimapTile {
+    const reach = MINIMAP_TILE / 2 - this.minimapCanvas.width / 2 / MINIMAP_SCALE;
+    const last = this.minimapTile;
+    if (last && Math.abs(centerX - last.x) < reach && Math.abs(centerZ - last.z) < reach) return last;
+    const canvas = last?.canvas ?? document.createElement('canvas');
+    if (!last) canvas.width = canvas.height = Math.ceil(MINIMAP_TILE * MINIMAP_SCALE);
+    // Whole pixels, so that the picture stays as sharp as it was
+    const [x, z] = [centerX, centerZ].map((value) => Math.round(value * MINIMAP_SCALE) / MINIMAP_SCALE);
+    this.minimapTile = { canvas, x, z };
     this.paintCity(
       canvas.getContext('2d')!,
-      (wx, wz) => [(wx - bounds.minX + MAP_MARGIN) * MINIMAP_SCALE, (wz - bounds.minZ + MAP_MARGIN) * MINIMAP_SCALE],
+      (wx, wz) => [(wx - x + MINIMAP_TILE / 2) * MINIMAP_SCALE, (wz - z + MINIMAP_TILE / 2) * MINIMAP_SCALE],
       MINIMAP_SCALE
     );
-    this.minimapPicture = canvas;
-    return canvas;
+    return this.minimapTile;
   }
 
   private drawPins(ctx: CanvasRenderingContext2D, toScreen: ToScreen, showLabels: boolean): void {
@@ -558,19 +560,19 @@ export class GameHud {
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const drawOutlined = (text: string, x: number, y: number, fill: string): void => {
+    const drawOutlined = (words: string, x: number, y: number, fill: string): void => {
       ctx.lineWidth = 3;
       ctx.strokeStyle = 'rgba(9, 15, 20, 0.82)';
-      ctx.strokeText(text, x, y);
+      ctx.strokeText(words, x, y);
       ctx.fillStyle = fill;
-      ctx.fillText(text, x, y);
+      ctx.fillText(words, x, y);
     };
     // Road names, turned to follow the middle of the road
     const { scale } = this.mapView;
     const sideStreets = scale > STREET_NAME_SCALE;
     ctx.font = `600 ${scale > STREET_SCALE ? 12 : 10}px "Chakra Petch", sans-serif`;
     const named = new Set<string>();
-    const roads = this.mapData.paths.filter(({ kind, label }) => label && ((kind === 'main' && scale > MAIN_NAME_SCALE) || (sideStreets && kind === 'street')));
+    const roads = this.mapData.paths.map((path) => ({ ...path, label: path.label && streetName(path.label) })).filter(({ kind, label }) => label && ((kind === 'main' && scale > MAIN_NAME_SCALE) || (sideStreets && kind === 'street')));
     for (const { kind, label, points } of roads.sort((a, b) => Number(b.kind === 'main') - Number(a.kind === 'main') || b.points.length - a.points.length)) {
       if (!label || named.has(label)) continue;
       const tw = ctx.measureText(label).width;
@@ -611,7 +613,7 @@ export class GameHud {
       }
     }
     ctx.font = 'bold 12px "Chakra Petch", sans-serif';
-    const seaText = 'M E D I T E R R A N E A N   S E A';
+    const seaText = text('sea');
     const seaW = ctx.measureText(seaText).width;
     const seaX = width * 0.62;
     const seaY = height - 17;
@@ -621,7 +623,7 @@ export class GameHud {
     }
 
     for (const lm of pins) {
-      const label = lm.name;
+      const label = nameOf(lm);
       ctx.font = 'bold 11px "Inter", sans-serif';
       const tw = ctx.measureText(label).width;
       const th = 13;
@@ -697,8 +699,8 @@ export class GameHud {
 
     ctx.fillStyle = '#2d373d';
     ctx.fillRect(0, 0, size, size);
-    const { bounds } = this.mapData;
-    ctx.drawImage(this.minimapCity(), ...toScreen(bounds.minX - MAP_MARGIN, bounds.minZ - MAP_MARGIN));
+    const tile = this.minimapCity(centerX, centerZ);
+    ctx.drawImage(tile.canvas, ...toScreen(tile.x - MINIMAP_TILE / 2, tile.z - MINIMAP_TILE / 2));
     if (snap.guidance) drawRoute(ctx, toScreen, snap.guidance, 5);
     this.drawPins(ctx, toScreen, false);
     drawMissionPins(ctx, toScreen, snap.missionPins, 9);
@@ -765,20 +767,6 @@ export class GameHud {
       const pin = this.mapData.landmarks.find((candidate) => candidate === destination);
       const [x, y] = (pin && this.spreadPins(toScreen).get(pin)) ?? toScreen(destination.x, destination.z);
       drawDestination(ctx, x, y, 8);
-    }
-
-    // Car icon if on foot
-    if (snap.mode === 'foot') {
-      const [cx, cz] = toScreen(snap.carX, snap.carZ);
-      ctx.save();
-      ctx.translate(cx, cz);
-      ctx.rotate(-snap.carYaw + Math.PI);
-      ctx.fillStyle = '#ff4b45';
-      ctx.fillRect(-4.5, -7.5, 9, 15);
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 1.2;
-      ctx.strokeRect(-4.5, -7.5, 9, 15);
-      ctx.restore();
     }
 
     // Player / Active Car Arrow

@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { createStamp, placeTurned, type CityContext } from '../build/place';
 import { createTurkishFlagTexture } from '../textures';
 import { buildTree } from '../trees';
-import { addBoxCollider, collapseByMaterial, createTextTexture, partBox, partCylinder, partPanel } from './common';
+import { addBoxCollider, collapseByMaterial, createTextTexture, partBox, partPanel } from './common';
 import { parkLorry } from './factory';
 import { buildParkingGate } from './parkingGate';
 import { buildUnitRow, drawLabel, drawShutter, paintFront, type Unit } from './unitRow';

@@ -110,7 +110,7 @@ export function createOverheadSignBuilder(signs: readonly OverheadSignData[]): (
 
   /** Makes a mesh show the part of the picture that starts at (x, y). */
   const show = (mesh: THREE.Mesh, x: number, y: number, w: number, h: number): THREE.Mesh => {
-    const uv = (mesh.geometry as THREE.BufferGeometry).getAttribute('uv');
+    const uv = mesh.geometry.getAttribute('uv');
     for (let i = 0; i < uv.count; i++) uv.setXY(i, (x + uv.getX(i) * w) / width, 1 - (y + (1 - uv.getY(i)) * h) / height);
     return mesh;
   };

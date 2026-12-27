@@ -11,6 +11,9 @@ export const layerOrder = (layer: Layer): number => LAYERS.indexOf(layer) - 100;
 /** Version of a material that is painted over what lies below it, whatever the depth buffer says. */
 export function flatMaterial<T extends THREE.Material>(material: T): T {
   const flat = material.clone();
+  // Changes to the shader are not part of a copy
+  flat.onBeforeCompile = (...args) => material.onBeforeCompile(...args);
+  flat.customProgramCacheKey = () => material.customProgramCacheKey();
   flat.depthTest = false;
   flat.depthWrite = false;
   return flat;

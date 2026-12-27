@@ -44,7 +44,7 @@ describe('driving', () => {
     await session.walkToCar();
     expect(await game.isShown('prompt')).toBe(true);
 
-    await game.tap('KeyE');
+    await session.useCar();
     expect(await game.isShown('speed-panel')).toBe(true);
     expect(await game.isShown('prompt')).toBe(false);
     expect(await game.role('controls').textContent()).toContain('Drive');
@@ -57,7 +57,7 @@ describe('driving', () => {
     await expectToMatchBaseline(game.page, 'ui-driving');
 
     await game.hold(['Space'], 4);
-    await game.tap('KeyE');
+    await session.useCar();
     await game.step(0.1);
     expect(await game.isShown('speed-panel')).toBe(false);
     const parked = await game.state();
@@ -68,7 +68,7 @@ describe('driving', () => {
     const { game } = session;
     await session.play();
     await session.walkToCar();
-    await game.tap('KeyE');
+    await session.useCar();
     // Middle lane of GMK before the merge, a few metres of İnönü, then the airport road
     const merge = roadById('inonu').path.project(...roadById('gmk').path.points.at(-1)).s;
     const starts = { gmk: Number(process.env.DRIVE_FROM ?? roadById('gmk').path.length - 350), inonu: merge + 20, havalimani: 0 };
@@ -90,7 +90,7 @@ describe('driving', () => {
   it('drives under GMK Bulvarı, over it, and round the Abide roundabout', async () => {
     await session.play();
     await session.walkToCar();
-    await session.game.tap('KeyE');
+    await session.useCar();
     const [tulumba] = UNDERPASSES;
     const along = (road, from, to, lane) => {
       const points = [];
@@ -121,7 +121,7 @@ describe('the sea', () => {
     const { game } = session;
     await session.play();
     await session.walkToCar();
-    await game.tap('KeyE');
+    await session.useCar();
     expect(await game.isShown('death')).toBe(false);
     const wet = COAST.beside(2500, 6);
     await game.page.evaluate(({ x, z }) => window.__mersin.car.position.set(x, 0, z), wet);

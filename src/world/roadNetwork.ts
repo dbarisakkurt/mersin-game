@@ -15,6 +15,13 @@ export interface Road {
   width: number;
   medianWidth: number;
   lanes: number;
+  /**
+   * `open` roads run through the country: no houses, crossings or walkers.
+   * Along `village` roads stand the houses of `villages.ts`. Otherwise it is the city.
+   */
+  setting?: 'open' | 'village';
+  /** Laid through the finished city: only the houses in its way make room, so that no other house or shop moves. */
+  replaceHouses?: boolean;
   /** Pavement on each side. */
   walk: number;
   path: Path;
@@ -22,7 +29,7 @@ export interface Road {
 
 const toPath = (points: number[][]): Path => new Path(points.map(([x, z]): Point => [x, z]));
 
-export const ROADS: readonly Road[] = network.roads.map(({ points, ...road }) => ({
+export const ROADS: readonly Road[] = (network.roads as Array<Omit<Road, 'path' | 'walk'> & { points: number[][] }>).map(({ points, ...road }) => ({
   ...road,
   walk: road.medianWidth > 0 ? 7 : road.main ? 4 : 2.8,
   path: toPath(points),
@@ -101,13 +108,15 @@ export function onRoad(x: number, z: number, margin = 0, except?: Road): boolean
 /** Whether a plot keeps off every road and its pavement, the river, and the shore. */
 export function plotIsFree(plot: Plot, { gap = 1, shore = 0, among = ROADS }: { gap?: number; shore?: number; among?: readonly Road[] } = {}): boolean {
   const reach = Math.hypot(plot.width, plot.depth) / 2;
-  if (COAST.project(plot.x, plot.z).offset > -reach - shore && COAST.project(plot.x, plot.z).offset > -shore) return false;
-  if (plotToPath(plot, COAST) < shore) return false;
-  if (plotToPath(plot, RIVER) < RIVER_WIDTH / 2 + 5) return false;
+  if (COAST.project(plot.x, plot.z).offset > -shore) return false;
+  if (plotToPath(plot, COAST, shore) < shore) return false;
+  const bank = RIVER_WIDTH / 2 + 5;
+  if (plotToPath(plot, RIVER, bank) < bank) return false;
   if (ROUNDABOUTS.some((ring) => plotDistance(plot, ring.x, ring.z) < ring.outer + ROUNDABOUT_WALK + gap)) return false;
   const nearby = reach < CELL / 2 ? new Set([...roadsNear(plot.x, plot.z)].filter((road) => among.includes(road))) : among;
   for (const road of nearby) {
-    if (plotToPath(plot, road.path) < road.width / 2 + road.walk + gap) return false;
+    const room = road.width / 2 + road.walk + gap;
+    if (plotToPath(plot, road.path, room) < room) return false;
   }
   return true;
 }
@@ -121,3 +130,9 @@ export interface Junction extends Crossing {
 export const MAIN_JUNCTIONS: readonly Junction[] = MAIN_ROADS.flatMap((a, i) =>
   MAIN_ROADS.slice(i + 1).flatMap((b) => crossings(a.path, b.path).map((crossing) => ({ ...crossing, a, b })))
 );
+
+/** Plot beside a road with its front to the street. `side` 1 is the right-hand side. */
+export function streetPlot(road: Road, s: number, side: 1 | -1, width: number, depth: number, setback = 0.8): Plot {
+  const spot = road.path.beside(s, side * (road.width / 2 + road.walk + setback + depth / 2));
+  return { x: spot.x, z: spot.z, width, depth, rotY: Math.atan2(side * spot.dz, -side * spot.dx) };
+}

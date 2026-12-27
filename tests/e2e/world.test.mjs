@@ -24,13 +24,13 @@ const REQUIRED_OBJECTS = [
   'kultur-merkezi', 'ataturk-monument', 'ataturk-statue', 'metropol-mersin', 'ulu-cami', 'eski-belediye', 'naval-museum', 'university-gate',
   'ataturk-evi', 'soli-pompeiopolis', 'yumuktepe', 'airport-terminal', 'airport-tower', 'airliner',
   'mersin-lighthouse', 'ismet-inonu-park', 'noax-hotel', 'icel-lisesi', 'cafe-terrace',
-  'courthouse', 'wholesale-market', 'industrial-estate', 'factory', 'greenhouse', 'tractor', 'field-wheat', 'field-corn', 'field-sunflower', 'field-cotton',
+  'courthouse', 'public-library', 'wholesale-market', 'industrial-estate', 'factory', 'small-factory', 'greenhouse', 'tractor', 'field-wheat', 'field-corn', 'field-sunflower', 'field-cotton',
   'turk-telekom', 'kurtulus-monument', 'ataturk-bust', 'roundabout-abide', 'underpass-tulumba',
   'underpass-name', 'pedestrian-overpass', 'bus-stop-sahil-yolu-marina', 'fair-centre', 'food-stand-corn', 'shop-display-bread', 'shop-display-candy', 'shop-display-clothes',
   'overhead-sign', 'solar-water-heaters', 'doner-spit', 'burger-queen-front', 'kiosk-bubbleTeaKiosk', 'kiosk-fanShopKiosk',
 ];
-/** The city is about 4 × 4 km, split into cells so that only what is near gets drawn. */
-const MAX_MESHES = 19_000;
+/** The city and the two villages cover about 7 × 6 km, split into cells so that only what is near gets drawn. */
+const MAX_MESHES = 25_700;
 
 let game;
 let scene;
@@ -101,6 +101,19 @@ describe('assets', () => {
     const placed = scene.instances.reduce((sum, points) => sum + points.length, 0);
     expect(placed).toBeGreaterThan(scene.instances.length);
   });
+});
+
+it('lets the sun follow the player, so that the shadows fall in the right direction', async () => {
+  const off = await game.page.evaluate(() => {
+    const { scene: root } = window.__mersin;
+    window.__step(2, 1000 / 60);
+    return root.children.filter((light) => light.isDirectionalLight).map(({ target }) => {
+      const [x, , z] = target.matrixWorld.elements.slice(12, 15);
+      return Math.hypot(x - target.position.x, z - target.position.z);
+    });
+  });
+  expect(off.length).toBeGreaterThan(0);
+  for (const distance of off) expect(distance).toBeLessThan(0.01);
 });
 
 describe('Müftü Deresi', () => {

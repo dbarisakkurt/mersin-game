@@ -2,10 +2,10 @@
 import { describe, expect, it } from 'vitest';
 import { props } from '../../src/data/city';
 import { SOLAR_HEATERS } from '../../src/world/build/solarHeaters';
-import { CITY_BLOCKS, CITY_SHOPS } from '../../src/world/cityBlocks';
+import { CITY_BLOCKS, CITY_SHOPS, houseOf } from '../../src/world/cityBlocks';
 import { resolvePlacement } from '../../src/world/layout';
 import { toLocal, toWorld } from '../../src/world/plots';
-import { MAIN_JUNCTIONS, onRoad, roadById } from '../../src/world/roadNetwork';
+import { MAIN_JUNCTIONS, onRoad, roundaboutAt, roadById } from '../../src/world/roadNetwork';
 
 describe('direction signs', () => {
   it('stand on the pavement, with the boards over their own side of the road', () => {
@@ -38,8 +38,11 @@ describe('direction signs', () => {
       expect(ahead, label).toBeDefined();
       // Drivers go towards the local -Z of the sign
       const { rotY } = resolvePlacement(sign);
+      const ring = roundaboutAt(ahead.x, ahead.z);
       const there = (x: number, z: number): boolean => {
         const point = toWorld({ x: ahead.x, z: ahead.z, rotY }, x, z);
+        // On a roundabout every direction is asphalt, so look for a way out on that side
+        if (ring) return ring.arms.some(({ angle }) => Math.cos(angle - Math.atan2(point.z - ahead.z, point.x - ahead.x)) > 0.6);
         return onRoad(point.x, point.z);
       };
       expect(there(-24, 0), `left, ${label}`).toBe(Boolean(sign.left));
@@ -51,7 +54,7 @@ describe('direction signs', () => {
 
 describe('solar water heaters', () => {
   it('stand on some of the roofs, inside the parapet and beside the stair tower', () => {
-    const houses = [...CITY_BLOCKS, ...CITY_SHOPS];
+    const houses = [...CITY_BLOCKS, ...CITY_SHOPS.flatMap((shop) => houseOf(shop) ?? [])];
     const cells = new Map<string, typeof houses>();
     for (const house of houses) {
       const key = `${Math.round(house.x / 40)}:${Math.round(house.z / 40)}`;

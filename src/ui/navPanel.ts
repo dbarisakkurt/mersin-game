@@ -1,5 +1,7 @@
 /** Turn-by-turn directions at the top of the screen. */
+import { getLanguage, nameOf, text } from '../systems/language';
 import type { Guidance, Turn } from '../systems/navigation';
+import { formatDistance, type Units } from '../systems/units';
 
 const ARROWS: Readonly<Record<Turn, string>> = {
   left: 'M17 21V11H6M10 6l-5 5 5 5',
@@ -12,26 +14,15 @@ const ARROWS: Readonly<Record<Turn, string>> = {
   arrive: 'M7 21V4h11l-3 4 3 4H7',
 };
 
-const ACTIONS: Readonly<Record<Exclude<Turn, 'around' | 'roundabout' | 'arrive'>, string>> = {
-  left: 'Turn left onto',
-  right: 'Turn right onto',
-  'slight-left': 'Keep left onto',
-  'slight-right': 'Keep right onto',
-  straight: 'Continue onto',
-};
-
-export function formatDistance(metres: number): string {
-  return metres < 995 ? `${Math.round(metres / 10) * 10} m` : `${(metres / 1000).toFixed(1)} km`;
-}
-
 const ORDINALS = ['1st', '2nd', '3rd'];
+const ordinal = (n: number): string => (getLanguage() === 'tr' ? `${n}.` : ORDINALS[n - 1] ?? `${n}th`);
 
 export function instructionText({ arrived, turn, street, exit = 1 }: Pick<Guidance, 'arrived' | 'turn' | 'street' | 'exit'>): string {
-  if (arrived) return 'You have arrived';
-  if (turn === 'around') return street ? `Make a U-turn onto ${street}` : 'Turn around';
-  if (turn === 'roundabout') return `At the roundabout, take the ${ORDINALS[exit - 1] ?? `${exit}th`} exit onto ${street}`;
-  if (turn === 'arrive') return 'Continue to your destination';
-  return `${ACTIONS[turn]} ${street}`;
+  if (arrived) return text('arrived');
+  if (turn === 'around') return street ? text('uTurnOnto', { street }) : text('turnAround');
+  if (turn === 'roundabout') return text('roundabout', { exit: ordinal(exit), street });
+  if (turn === 'arrive') return text('continueToDestination');
+  return text(`turn.${turn}`, { street });
 }
 
 export class NavPanel {
@@ -40,6 +31,7 @@ export class NavPanel {
   private readonly instruction: HTMLElement;
   private readonly detail: HTMLElement;
   private shown = '';
+  public units: Units = 'metric';
 
   constructor(container: HTMLElement, onStop: () => void) {
     this.root = document.createElement('div');
@@ -51,7 +43,7 @@ export class NavPanel {
         <div class="nav-instruction" data-role="nav-instruction" role="status"></div>
         <div class="nav-detail" data-role="nav-detail"></div>
       </div>
-      <button data-role="nav-stop" title="Stop navigation (N)" aria-label="Stop navigation">✕</button>
+      <button data-role="nav-stop" data-title="stopNavigation" data-key="N" data-label="stopNavigation">✕</button>
     `;
     container.appendChild(this.root);
     this.arrow = this.root.querySelector('path')!;
@@ -68,14 +60,15 @@ export class NavPanel {
     this.root.classList.toggle('hidden', !guidance);
     if (!guidance) return;
     const { destination, arrived, turn, turnIn, remaining } = guidance;
-    const text = instructionText(guidance);
-    const distance = arrived || turn === 'around' || turn === 'arrive' ? '' : `In ${formatDistance(turnIn)} · `;
-    const detail = arrived ? destination.name : `${distance}${destination.name}, ${formatDistance(remaining)}`;
-    const key = `${turn}|${text}|${detail}`;
+    const instruction = instructionText(guidance);
+    const place = nameOf(destination);
+    const distance = arrived || turn === 'around' || turn === 'arrive' ? '' : `${text('inDistance', { distance: formatDistance(turnIn, this.units) })} · `;
+    const detail = arrived ? place : `${distance}${place}, ${formatDistance(remaining, this.units)}`;
+    const key = `${turn}|${instruction}|${detail}`;
     if (key === this.shown) return;
     this.shown = key;
     this.arrow.setAttribute('d', ARROWS[turn]);
-    this.instruction.textContent = text;
+    this.instruction.textContent = instruction;
     this.detail.textContent = detail;
   }
 }

@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { BLOCK_VARIANTS, CITY_BLOCKS, CITY_SHOPS, seeded } from '../cityBlocks';
+import { BLOCK_VARIANTS, CITY_BLOCKS, CITY_SHOPS, HOUSE_SEEDS, houseOf, seeded } from '../cityBlocks';
 import { toWorld, type Plot } from '../plots';
 import { FLOOR, GROUND_FLOOR } from './facades';
 
@@ -107,10 +107,10 @@ function roofSpots({ width, depth }: Plot): Array<{ x: number; z: number }> {
 }
 
 export const SOLAR_HEATERS: readonly SolarHeater[] = [
-  ...CITY_BLOCKS.map((block) => ({ plot: block, floors: BLOCK_VARIANTS[block.variant].floors })),
-  ...CITY_SHOPS.map((shop) => ({ plot: shop, floors: shop.spec.floors })),
-].flatMap(({ plot, floors }, i) => {
-  if (seeded(i * 1.37 + 0.21) > SHARE) return [];
+  ...CITY_BLOCKS.filter(({ canopy }) => !canopy).map((block) => ({ plot: block, floors: BLOCK_VARIANTS[block.variant].floors, seed: block.seed })),
+  ...CITY_SHOPS.map((shop, k) => ({ plot: houseOf(shop), floors: shop.spec.floors, seed: HOUSE_SEEDS + k })),
+].flatMap(({ plot, floors, seed: i }) => {
+  if (!plot || seeded(i * 1.37 + 0.21) > SHARE) return [];
   const spots = roofSpots(plot);
   const count = Math.min(spots.length, 2 + Math.floor(seeded(i * 2.11 + 0.63) * 3));
   const y = GROUND_FLOOR + (floors - 1) * FLOOR;

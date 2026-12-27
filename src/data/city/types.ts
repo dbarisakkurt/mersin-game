@@ -32,7 +32,7 @@ export type SiteType =
   | 'serviceLot' | 'kiosk' | 'stoneTower' | 'hiltonHotel' | 'cemetery' | 'factory' | 'icelLisesi' | 'noaxHotel' | 'lighthouse' | 'riverPark'
   | 'turkTelekom' | 'kurtulusMonument' | 'fairCentre' | 'tuvalHomes' | 'gymnasticsHall'
   | 'courthouse' | 'wholesaleMarket' | 'industrialEstate' | 'childrensPark' | 'salgamKiosk' | 'cardKiosk'
-  | 'bubbleTeaKiosk' | 'fanShopKiosk';
+  | 'bubbleTeaKiosk' | 'fanShopKiosk' | 'smallFactory' | 'villageSquare' | 'villageTownHall' | 'carDealer' | 'universityCampus' | 'courtPark' | 'housingEstate' | 'pedestrianStreet' | 'apartmentHouse' | 'publicLibrary' | 'yurtkur';
 
 /** Paintings on the end walls of Tuval Evleri; `src/world/murals.ts` paints them. */
 export type MuralId = 'pearl' | 'frida' | 'almond' | 'calla' | 'girl' | 'sea';
@@ -47,23 +47,27 @@ export interface RoundaboutData {
   /** Middle of the carriageway, and its width. */
   radius: number;
   width: number;
+  /** Whether traffic lights stand where the roads come in. */
+  lights?: boolean;
 }
 
 export interface BikeLaneData {
   road: string;
-  side: 'left' | 'right';
+  side: 'left' | 'right' | 'both';
   /** Points [x, z] close to both ends. */
   from: number[];
   to: number[];
   width: number;
+  /** A lane along a whole street, which makes way for zebra crossings; without it nobody crosses there. */
+  crossings?: boolean;
 }
 
 export interface JunctionsData {
   roundabouts: RoundaboutData[];
   /** Where the inner lanes of one boulevard pass below another; `name` is written on the bridge, `flat` and `ramp` are metres on each side. */
   underpasses: Array<{ id: string; name: string; under: string; over: string; x: number; z: number; depth: number; flat: number; ramp: number }>;
-  /** Footbridges over a boulevard, at the spot of `road` closest to (x, z); `text` is written on both faces. */
-  overpasses: Array<{ id: string; text: string; road: string; x: number; z: number }>;
+  /** Footbridges over a boulevard, at the spot of `road` closest to (x, z); `text` is written on both faces, with `by` as a signature below it. */
+  overpasses: Array<{ id: string; text: string; by?: string; road: string; x: number; z: number }>;
   /** Marked lanes for bicycles at the kerb of a road; `side` is seen in the direction of its points. */
   bikeLanes: BikeLaneData[];
   /** Junctions of main roads that have no traffic lights although they are large enough. */
@@ -81,22 +85,35 @@ export interface SiteData {
   rotDeg: number;
   /** Ground taken up before turning: [minX, minZ, maxX, maxZ] from (x, z). */
   plot: number[];
-  /** Ground in front of a gate, given like `plot`: no trees, poles or parked cars there. */
+  /** Ground in front of a gate, given like `plot`: no trees, poles or parked cars there. A `smallFactory` paves it, and a `highSchool` with one has a wall around it. */
   gate?: number[];
+  /** It takes the place of the houses that would have stood there, so that no other house in the street moves. */
+  replaceHouses?: boolean;
   /** Name board of a kiosk, park, hospital, high school, cemetery or factory. */
   title?: string;
-  /** For `stoneTower` and `turkTelekom`. */
+  /** For `hospital` and `yurtkur`: second line of the name board; state hospitals name the ministry there. */
+  subtitle?: string;
+  /** For `smallFactory`: what stands beside the hall. */
+  equipment?: 'silos' | 'tanks' | 'chimney';
+  /** For `stoneTower`, `turkTelekom`, `apartmentHouse` and the houses of a `housingEstate`. */
   floors?: number;
+  /** For `stoneTower` and `smallFactory`, and the bands on the front of a `hospital`. */
   color?: string;
   /** For `tuvalHomes`: one house for each, from left to right as seen from the street. */
   murals?: MuralId[];
+  /** For `housingEstate`: how many houses there are. */
+  blocks?: 2 | 3;
+  /** For `housingEstate` and `apartmentHouse`: what the houses look like, a number from `BLOCK_VARIANTS` in `world/cityBlocks.ts` without a shop (the odd ones). */
+  house?: number;
   /** Map pin with its English name, for the important places. */
   marker?: MarkerData;
 }
 
 /** `dx` / `dz` shift the pin from the centre. */
 export interface MarkerData {
+  /** In English and Turkish. */
   name: string;
+  nameTr: string;
   dx?: number;
   dz?: number;
 }
@@ -119,18 +136,48 @@ export interface LandmarkData {
   info?: {
     name: string;
     kicker: string;
+    kickerTr: string;
     color: string;
     dx: number;
     dz: number;
     groundY: number;
     paragraphs: string[];
+    paragraphsTr: string[];
   };
 }
 
+export type FoodId = 'doner' | 'tantuni' | 'salgam';
+
+/** What the player can buy; shops of their own and beach bars list it in `sells`. */
+export interface FoodData {
+  /** With their price in lira. */
+  items: Array<{ id: FoodId; price: number }>;
+  /** By type of food stand, by type of kiosk and by name in `apartmentShops`. */
+  stands: Partial<Record<FoodStandType, FoodId[]>>;
+  kiosks: Partial<Record<SiteType, FoodId[]>>;
+  apartmentShops: Partial<Record<string, FoodId[]>>;
+}
+
 /** What one sees through the window of a shop. */
-export type ShopInterior = 'grocery' | 'pharmacy' | 'appliances' | 'restaurant' | 'bakery' | 'sweets' | 'clothes' | 'gym' | 'office';
+export type ShopInterior = 'grocery' | 'pharmacy' | 'appliances' | 'restaurant' | 'bakery' | 'sweets' | 'clothes' | 'gym' | 'office' | 'wedding' | 'furniture' | 'lighting' | 'pub';
+
+/** Shops whose sign is a logo of their own. */
+export type ShopLogo = 'halilIbrahim' | 'koksal';
 
 /** A branded shop; the shops line GMK Bulvarı in Pozcu in the order of the list. */
+/** What a part of a front has on every floor: a balcony, a window, or the small windows of the stairs in a strip of another colour. */
+export type HouseColumn = 'balcony' | 'room' | 'stairs';
+/** A front modelled window by window, see `world/build/streetHouse.ts`. */
+export interface HouseFrontData {
+  /** From left to right, seen from the street. */
+  columns: HouseColumn[];
+  rail: 'solid' | 'iron' | 'glass';
+  /** Colour of the stairs, and of the balconies if they are `solid`. */
+  accent: string;
+  /** Colour of the awnings on some of the balconies. */
+  awning: string;
+}
+
 export interface ShopBuildingSpec {
   /** Along the street. */
   width: number;
@@ -140,6 +187,8 @@ export interface ShopBuildingSpec {
   trimColor: string;
   shopName: string;
   shopSub: string;
+  /** What the player can buy in front of it. */
+  sells?: FoodId[];
   signBg: string;
   signText: string;
   signAccent: string;
@@ -153,15 +202,27 @@ export interface ShopBuildingSpec {
   /** The name on a board as wide as the house, above the awning. */
   bigSign?: boolean;
   /** What is laid out in front of the shop window. */
-  display?: 'cezerye' | 'tantuni' | 'doner' | 'hamburger' | 'bread' | 'candy' | 'clothes' | 'gym' | 'realEstate';
+  display?: 'cezerye' | 'tantuni' | 'doner' | 'hamburger' | 'bread' | 'candy' | 'clothes' | 'gym' | 'realEstate'
+    | 'paint' | 'stationery' | 'nuts' | 'cakes' | 'flowers' | 'iceCream' | 'parcels' | 'tickets' | 'wedding' | 'furniture' | 'lighting';
+  /** A drawn logo instead of the usual sign and awning, see `world/build/logoSigns.ts`. */
+  logo?: ShopLogo;
   /** Only where it does not follow from the other fields, see `world/shopInteriors.ts`. */
   interior?: ShopInterior;
   /** Branch of a bank: blue pillars, cash machines and a blade sign instead of an awning. */
   bank?: boolean;
   /** Branch of a coffee house: dark front with big windows, round logo and wooden tables instead of an awning. */
   coffeeHouse?: boolean;
+  /** A pub: painted timber front, gilded letters and barrels with stools on the pavement instead of the usual sign and awning. */
+  pub?: boolean;
   /** Burger Queen: signs with the bun logo, a red canopy and a tall pole instead of the usual sign and awning. */
   burgerQueen?: boolean;
+  /**
+   * Name of the shop before it, with which it shares the ground floor of one house: it takes the part at the right
+   * (seen from the street), with a window and a sign of its own. The house has the depth, floors and colours of that shop.
+   */
+  sharesHouseWith?: string;
+  /** Flats above that look like no others. Without it they are in the style of the apartment houses. */
+  house?: HouseFrontData;
   /** For a shop at a corner: the other street (an id from network.json), to which its window, sign and tables continue. */
   corner?: string;
   /**
@@ -203,7 +264,9 @@ export interface HangoutData extends Placement {
 /** What a line in phrases.json is about; decides who says it. */
 export type PhraseTopic =
   | 'greeting' | 'nearMiss' | 'chat' | 'sea' | 'tea' | 'tavla' | 'bus' | 'fishing' | 'photo' | 'play'
-  | 'simit' | 'pamukSekeri' | 'tantuni' | 'doner' | 'hamburger' | 'transitCard' | 'bubbleTea' | 'fanShop' | 'juice' | 'salgam' | 'cezerye' | 'corn' | 'bread' | 'candy' | 'clothes' | 'gym' | 'realEstate' | 'driver';
+  | 'simit' | 'pamukSekeri' | 'tantuni' | 'doner' | 'hamburger' | 'transitCard' | 'bubbleTea' | 'fanShop' | 'juice' | 'salgam' | 'cezerye' | 'corn' | 'sikma' | 'melon' | 'grill' | 'bread' | 'candy' | 'clothes' | 'gym' | 'realEstate' | 'driver' | 'football'
+  | 'paint' | 'stationery' | 'nuts' | 'cakes' | 'flowers' | 'iceCream' | 'parcels' | 'tickets' | 'wedding' | 'furniture' | 'lighting'
+  | 'marketSeller' | 'marketCustomer' | 'sold';
 
 /** One line of a speech bubble, in Turkish and in English. */
 export interface Phrase {
@@ -360,8 +423,9 @@ interface SpawnPoint {
 
 /** Where a game can begin. */
 export interface StartPoint {
-  /** Shown on the title screen, in English. */
+  /** Shown on the title screen, in English and Turkish. */
   name: string;
+  nameTr: string;
   player: SpawnPoint;
   car: SpawnPoint;
   /** Where the camera stands, seen from the player: 0 is south of them. */
@@ -373,9 +437,16 @@ export interface ShotView {
   look: number[];
 }
 
+/** A slow camera move behind the main menu, from `cam` to `cam` + `move`. */
+export interface TitleShot extends ShotView {
+  name: string;
+  move: number[];
+}
+
 /** A named point on a street where a race begins or ends. */
 export interface RacePoint {
   name: string;
+  nameTr: string;
   x: number;
   z: number;
 }
@@ -384,6 +455,10 @@ export interface RaceData {
   id: string;
   /** Time to get from one point to the other. */
   seconds: number;
+  /** Lira for winning. */
+  reward: number;
+  /** Carried from one point to the other: a side mission, which does not count for the end of the game. */
+  cargo?: FoodId;
   from: RacePoint;
   to: RacePoint;
 }
@@ -392,4 +467,45 @@ export interface MissionsData {
   /** Boxes to run into, by car or on foot. */
   boxes: Array<{ x: number; z: number }>;
   races: RaceData[];
+  /** Side missions: from the ring in front of a tantuni shop to a customer. */
+  deliveries: RaceData[];
+  /** Lira the player begins with. */
+  startMoney: number;
+  /** Lira for each box and each landmark. */
+  rewards: { box: number; landmark: number };
+}
+
+/**
+ * What stands on a plot along an avenue: a high apartment house behind its garden and car park, low houses with shops
+ * at the pavement, small apartment houses among trees, bare earth, or a citrus grove.
+ */
+export type AvenueLotKind = 'tower' | 'shops' | 'houses' | 'empty' | 'grove';
+export interface AvenueLotData {
+  kind: AvenueLotKind;
+  /** Metres from the start of the road. */
+  from: number;
+  to: number;
+}
+export interface AvenueData {
+  road: string;
+  /** Seen along the direction in which the road is drawn. */
+  left: AvenueLotData[];
+  right: AvenueLotData[];
+}
+
+/** A stretch of a dense street, from the end of the one before it. Numbers in pairs are the least and the most. */
+export interface RowSectionData {
+  /** Metres from the start of the road. */
+  to: number;
+  floors: [number, number];
+  /** Metres between two houses. */
+  gap: [number, number];
+  /** Share of the houses with a shop on the ground floor. */
+  shops: number;
+  /** Share of the low houses with a red tin roof on posts above the terrace. */
+  canopies: number;
+}
+export interface StreetRowData {
+  road: string;
+  sections: RowSectionData[];
 }

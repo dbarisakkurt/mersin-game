@@ -7,18 +7,19 @@ import { addBoxCollider, collapseByMaterial, partBox, partCylinder, partPanel, t
 /** Fenced plot, for spacing it from other objects. */
 export const SOCCER_FIELD_SIZE = { width: 46, depth: 28 } as const;
 
-/** Halı saha: a small fenced artificial-turf pitch. Goals at ±X, gate on the north side. */
+/** Halı saha: a small fenced artificial-turf pitch. Goals at ±X, gate on the north side. `width` is its fenced length. */
 export function buildSoccerField(
   scene: THREE.Object3D,
   cx: number,
   cz: number,
-  colliders: BoxCollider[]
+  colliders: BoxCollider[],
+  width: number = SOCCER_FIELD_SIZE.width
 ): THREE.Group {
   const group = new THREE.Group();
   group.name = 'soccer-field';
   group.position.set(cx, 0, cz);
-  const { width, depth } = SOCCER_FIELD_SIZE;
-  const halfL = 20;
+  const { depth } = SOCCER_FIELD_SIZE;
+  const halfL = width / 2 - 3;
   const halfW = 11;
 
   const turf = new THREE.MeshStandardMaterial({ color: 0x3b8a3f, roughness: 0.96 });

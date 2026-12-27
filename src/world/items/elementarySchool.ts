@@ -4,6 +4,7 @@ import type { BuildingFootprint, BoxCollider } from '../../types';
 import { createSignTexture } from '../textures';
 import { buildAtaturkBust } from './ataturkBust';
 import { addBoxCollider, collapseByMaterial, partBox, partCylinder, partSphere } from './common';
+import { litWindows } from '../night';
 
 export function buildElementarySchool(
   scene: THREE.Scene,
@@ -20,9 +21,8 @@ export function buildElementarySchool(
   const creamDark = new THREE.MeshStandardMaterial({ color: 0xcfc0a3, roughness: 0.88 });
   const terracotta = new THREE.MeshStandardMaterial({ color: 0xb35c3d, roughness: 0.8 });
   const white = new THREE.MeshStandardMaterial({ color: 0xf5f1e6, roughness: 0.76 });
-  const glass = new THREE.MeshStandardMaterial({ color: 0x264859, roughness: 0.14, metalness: 0.46 });
+  const glass = litWindows(new THREE.MeshStandardMaterial({ color: 0x264859, roughness: 0.14, metalness: 0.46 }));
   const frame = new THREE.MeshStandardMaterial({ color: 0x4f5a60, roughness: 0.45, metalness: 0.45 });
-  const door = new THREE.MeshStandardMaterial({ color: 0x2f627e, roughness: 0.48, metalness: 0.18 });
   const asphalt = new THREE.MeshStandardMaterial({ color: 0x4e5559, roughness: 0.95 });
   const court = new THREE.MeshStandardMaterial({ color: 0xb6573f, roughness: 0.9 });
   const line = new THREE.MeshStandardMaterial({ color: 0xf3efe4, roughness: 0.84 });
@@ -79,11 +79,8 @@ export function buildElementarySchool(
         partBox(group, 0.12, 0.1, 2.56, frame, faceX - side * 0.02, wy, wz, false);
         partBox(group, 0.12, 1.75, 0.1, frame, faceX - side * 0.02, wy, wz, false);
       }
-      for (let j = 0; j < 3; j++) {
-        const wz = -6.8 + j * 6.0;
-        partBox(group, 2.4, 1.52, 0.08, glass, wx + side * 0.96, wy, wingZ + 12.79, false);
-        partBox(group, 2.72, 1.8, 0.1, white, wx + side * 0.96, wy, wingZ + 12.74, false);
-      }
+      partBox(group, 2.4, 1.52, 0.08, glass, wx + side * 0.96, wy, wingZ + 12.79, false);
+      partBox(group, 2.72, 1.8, 0.1, white, wx + side * 0.96, wy, wingZ + 12.74, false);
     }
   }
   // Main entrance canopy / stairs / double door

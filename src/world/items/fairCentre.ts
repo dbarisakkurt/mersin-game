@@ -9,6 +9,7 @@ import type { CityContext } from '../build/place';
 import { createSignTexture } from '../textures';
 import { buildTree } from '../trees';
 import { addBoxCollider, addFlagpole, collapseByMaterial, partBox, partCylinder, partPanel } from './common';
+import { litWindows } from '../night';
 
 const HALL_HEIGHT = 11;
 const BLOCK_HEIGHT = 13.4;
@@ -51,7 +52,7 @@ export function buildFairCentre(city: CityContext, width: number, depth: number,
   group.name = 'fair-centre';
   const paint = (color: number, roughness = 0.85, metalness = 0): THREE.MeshStandardMaterial => new THREE.MeshStandardMaterial({ color, roughness, metalness });
   const [cream, white, blue] = [paint(0xddd8cc), paint(0xf3f1ec), paint(0x2464a8, 0.5)];
-  const [glass, frame, grey] = [paint(0x24404a, 0.12, 0.45), paint(0xe8e8e4, 0.6), paint(0xa9b0b8, 0.45, 0.35)];
+  const [glass, frame, grey] = [litWindows(paint(0x24404a, 0.12, 0.45), 0.5), paint(0xe8e8e4, 0.6), paint(0xa9b0b8, 0.45, 0.35)];
   const [roof, paving, step, pale] = [paint(0x9aa1a5, 0.7, 0.2), paint(0xc9a994, 0.92), paint(0x55565a), paint(0x9cc3dc, 0.5)];
 
   const hallDepth = depth - FORECOURT;

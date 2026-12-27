@@ -1,0 +1,69 @@
+{
+  "hills": [
+    {
+      "id": "toros", "minX": -1080, "maxX": 330, "minZ": -3380, "maxZ": -2010, "fade": {"west": 240, "east": 220, "north": 0, "south": 240},
+      "height": 46, "flat": 20, "ramp": 150, "cover": "forest", "trees": 1800,
+      "mesa": {"x": -610, "z": -2690, "radiusX": 150, "radiusZ": 74, "rotDeg": 28, "height": 46}
+    },
+    {
+      "id": "korykos", "minX": -4100, "maxX": -2440, "minZ": 1240, "maxZ": 2060, "fade": {"west": 0, "east": 260, "north": 160, "south": 40},
+      "height": 30, "flat": 34, "ramp": 170, "cover": "maquis", "trees": 330
+    }
+  ],
+  "villages": [
+    {
+      "id": "kizkalesi", "style": "seaside", "roads": ["kizkalesi-sahil", "kizkalesi-bulvari", "akif-tig", "kirazli", "celik", "gunes"], "rows": 1,
+      "named": [
+        {"kind": "hotel", "name": "KORYKOS OTEL", "sub": "DENİZ MANZARALI ODALAR", "road": "kizkalesi-sahil", "x": -3345, "z": 2100, "floors": 5, "wall": "#f4efe4", "accent": "#1f6f9f"},
+        {"kind": "hotel", "name": "KIZ KALESİ OTEL", "sub": "PLAJ • HAVUZ • RESTORAN", "road": "kizkalesi-sahil", "x": -3405, "z": 2160, "floors": 6, "wall": "#ffffff", "accent": "#d9692f"},
+        {"kind": "hotel", "name": "AKKUM BUTİK OTEL", "sub": "ODA • KAHVALTI", "road": "kizkalesi-sahil", "x": -3468, "z": 2222, "floors": 4, "wall": "#f1dfc2", "accent": "#2a8c82"},
+        {"kind": "hotel", "name": "BARBAROS OTEL", "sub": "DENİZE SIFIR", "road": "kizkalesi-sahil", "x": -3502, "z": 2282, "floors": 5, "wall": "#f7f3ea", "accent": "#3558a0"},
+        {"kind": "shop", "goods": "beach", "name": "PLAJ PAZARI", "sub": "SİMİT • ŞEMSİYE • HAVLU", "road": "kizkalesi-sahil", "x": -3300, "z": 2068, "wall": "#f3e7cf", "accent": "#e2562c"},
+        {"kind": "shop", "goods": "fish", "name": "KALE BALIK EVİ", "sub": "BALIK • MEZE • KALAMAR", "road": "kizkalesi-sahil", "x": -3262, "z": 2042, "wall": "#e9eef0", "accent": "#16507c"},
+        {"kind": "shop", "goods": "grocery", "name": "SAHİL MARKET", "sub": "SU • MEYVE • DONDURMA", "road": "akif-tig", "x": -3632, "z": 2150, "wall": "#f5efe2", "accent": "#c43328"},
+        {"kind": "shop", "goods": "cafe", "name": "ÇINARALTI KAFE", "sub": "KAHVALTI • GÖZLEME • ÇAY", "road": "kirazli", "x": -3420, "z": 2070, "wall": "#efe0be", "accent": "#2f6d4a"},
+        {"kind": "shop", "goods": "gifts", "name": "KORYKOS HEDİYELİK", "sub": "DENİZ KABUĞU • MAGNET • TAKI", "road": "kirazli", "x": -3385, "z": 2100, "wall": "#f2dfca", "accent": "#7a3d86"},
+        {"kind": "hotel", "name": "GÜN BATIMI OTEL", "sub": "HAVUZ • RESTORAN • OTOPARK", "road": "kizkalesi-bulvari", "x": -3300, "z": 2025, "floors": 6, "wall": "#f3ddb8", "accent": "#a9543a"},
+        {"kind": "hotel", "name": "OLBA OTEL", "sub": "AİLE ODALARI • KAHVALTI", "road": "kizkalesi-bulvari", "x": -3490, "z": 2015, "floors": 5, "wall": "#ffffff", "accent": "#3a8c8c"},
+        {"kind": "hotel", "name": "YAKAMOZ OTEL", "sub": "ODA • KAHVALTI • TERAS", "road": "akif-tig", "x": -3615, "z": 2205, "floors": 4, "wall": "#e4ecf0", "accent": "#25547d"},
+        {"kind": "hotel", "name": "ADAMKAYALAR OTEL", "sub": "KLİMALI ODALAR • BAHÇE", "road": "akif-tig", "x": -3670, "z": 2130, "floors": 5, "wall": "#f0cfa8", "accent": "#7a4a26"},
+        {"kind": "shop", "goods": "beachMarket", "name": "MAVİ MARKET", "sub": "GIDA • DENİZ YATAĞI • SİMİT • MAYO", "road": "kizkalesi-sahil", "x": -3345, "z": 2145, "wall": "#eaf2f5", "accent": "#1f6fb5"},
+        {"kind": "shop", "goods": "beachMarket", "name": "AKDENİZ MARKET", "sub": "SU • MEYVE • DENİZ YATAĞI • PALET", "road": "kizkalesi-bulvari", "x": -3420, "z": 2045, "wall": "#fbf3df", "accent": "#d9692f"},
+        {"kind": "shop", "goods": "beachMarket", "name": "KUMSAL MARKET", "sub": "GIDA • DENİZ YATAĞI • TOP • ŞNORKEL", "road": "gunes", "x": -3530, "z": 2220, "wall": "#f5efe2", "accent": "#1f8a7a"}
+      ]
+    },
+    {
+      "id": "camliyayla", "style": "mountain", "roads": ["tarsus-caddesi", "kozagaci", "koyici"], "rows": 2, "gardenTrees": 260,
+      "named": [
+        {"kind": "shop", "goods": "bakery", "name": "YAYLA FIRINI", "sub": "ODUN ATEŞİNDE EKMEK • PİDE", "road": "tarsus-caddesi", "x": -262, "z": -2838, "wall": "#f0dfbf", "accent": "#8a4b1f"},
+        {"kind": "shop", "goods": "honey", "name": "NAMRUN YÖRESEL ÜRÜNLER", "sub": "BAL • PEKMEZ • CEVİZ • ANDIZ", "road": "tarsus-caddesi", "x": -298, "z": -2890, "wall": "#e8d5b0", "accent": "#b0701c"},
+        {"kind": "shop", "goods": "butcher", "name": "TOROS KASABI", "sub": "YAYLA ETİ • SUCUK", "road": "tarsus-caddesi", "x": -330, "z": -2922, "wall": "#f5f1e7", "accent": "#a51f2b"},
+        {"kind": "shop", "goods": "cafe", "name": "MEYDAN KIRAATHANESİ", "sub": "ÇAY • TAVLA • OKEY", "road": "tarsus-caddesi", "x": -310, "z": -2968, "wall": "#dfe6d5", "accent": "#1a5e48"},
+        {"kind": "shop", "goods": "grocery", "name": "KALE BAKKALİYESİ", "sub": "EKMEK • SEBZE • MEYVE", "road": "tarsus-caddesi", "x": -365, "z": -3003, "wall": "#f4e3c5", "accent": "#1c4f91"},
+        {"kind": "shop", "goods": "hardware", "name": "YAYLA NALBUR", "sub": "SOBA • ODUN • HIRDAVAT", "road": "tarsus-caddesi", "x": -420, "z": -2985, "wall": "#e4e0d6", "accent": "#44546a"},
+        {"kind": "shop", "goods": "textile", "name": "YAYLA TUHAFİYE", "sub": "YÜN • ÇORAP • KİLİM", "road": "tarsus-caddesi", "x": -455, "z": -3032, "wall": "#ebd3c9", "accent": "#7d2b52"},
+        {"kind": "restaurant", "goods": "cafe", "name": "KENDİN PİŞİR KENDİN YE", "sub": "MANGAL • ET • KÖFTE • SUCUK • AYRAN", "road": "tarsus-caddesi", "x": -372, "z": -2962, "wall": "#f0dfbf", "accent": "#9c2f22"}
+      ],
+      "quoteSigns": [
+        {"x": -283.1, "z": -2944.5, "rotDeg": -47.8, "lines": ["Köylü milletin", "efendisidir."], "by": "K. Atatürk"}
+      ]
+    }
+  ],
+  "beach": {
+    "from": {"x": -3508, "z": 2405}, "to": {"x": -3206, "z": 2114}, "depth": 52,
+    "umbrellaColors": ["#e2562c", "#1f6f9f", "#f2c14e", "#ffffff"],
+    "bars": [
+      {"x": -3455, "z": 2318, "name": "AKKUM PLAJ BÜFE"},
+      {"x": -3318, "z": 2183, "name": "KIZKALESİ BÜFE"},
+      {"x": -3483, "z": 2361, "name": "YAKAMOZ BÜFE", "sub": "BALIK EKMEK • ŞALGAM • AYRAN", "sells": ["salgam"]},
+      {"x": -3412, "z": 2271, "name": "MAVİ DENİZ BÜFE", "sub": "GÖZLEME • ÇAY • LİMONATA"},
+      {"x": -3369, "z": 2229, "name": "KUMSAL BÜFE", "sub": "TANTUNİ • TOST • SOĞUK İÇECEK", "sells": ["tantuni"]},
+      {"x": -3246, "z": 2136, "name": "KORYKOS BÜFE", "sub": "HAŞLANMIŞ MISIR • DONDURMA • SU"}
+    ],
+    "towers": [{"x": -3391, "z": 2248}],
+    "rowBoats": [
+      {"x": -3278, "z": 2154, "name": "AKKUM", "color": "#8ec9e0"}, {"x": -3266, "z": 2146, "name": "KORYKOS", "color": "#d9483b"}, {"x": -3502, "z": 2400, "name": "YAKAMOZ", "color": "#2f6fa8"}
+    ],
+    "boat": {"beach": {"x": -3338, "z": 2200}, "island": [8, 25.5], "landing": [8, 21.5]}
+  }
+}

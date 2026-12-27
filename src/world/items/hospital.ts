@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { BoxCollider, BuildingFootprint } from '../../types';
 import { createSignTexture } from '../textures';
 import { addBoxCollider, addFlagpole, collapseByMaterial, partBox, partCylinder, partPanel, partSphere } from './common';
+import { litWindows } from '../night';
 
 /** Overall plot, for spacing it from other buildings. */
 export const HOSPITAL_SIZE = { width: 66, depth: 46 } as const;
@@ -48,23 +49,25 @@ function createCrescentTexture(): THREE.CanvasTexture {
   return texture;
 }
 
-/** Mersin Devlet Hastanesi. The entrances face +Z (south). */
+/** A state hospital, or with a `subtitle` and `bandColor` of its own a private one. The entrances face +Z (south). */
 export function buildHospital(
   scene: THREE.Object3D,
   cx: number,
   cz: number,
   colliders?: BoxCollider[],
   buildings?: BuildingFootprint[],
-  title = 'MERSİN DEVLET HASTANESİ'
+  title = 'MERSİN DEVLET HASTANESİ',
+  subtitle = 'T.C. SAĞLIK BAKANLIĞI',
+  bandColor = '#7fb3bd'
 ): THREE.Group {
   const group = new THREE.Group();
   group.name = 'hospital';
   group.position.set(cx, 0, cz);
 
   const wall = new THREE.MeshStandardMaterial({ color: 0xf1efe8, roughness: 0.8 });
-  const wallBand = new THREE.MeshStandardMaterial({ color: 0x7fb3bd, roughness: 0.7 });
+  const wallBand = new THREE.MeshStandardMaterial({ color: bandColor, roughness: 0.7 });
   const trim = new THREE.MeshStandardMaterial({ color: 0x3f5a66, roughness: 0.6, metalness: 0.2 });
-  const glass = new THREE.MeshStandardMaterial({ color: 0x24485a, roughness: 0.12, metalness: 0.5 });
+  const glass = litWindows(new THREE.MeshStandardMaterial({ color: 0x24485a, roughness: 0.12, metalness: 0.5 }));
   const red = new THREE.MeshStandardMaterial({ color: 0xc8342c, roughness: 0.5 });
   const asphalt = new THREE.MeshStandardMaterial({ color: 0x4c5357, roughness: 0.95 });
   const paving = new THREE.MeshStandardMaterial({ color: 0xc9c4b7, roughness: 0.9 });
@@ -114,7 +117,7 @@ export function buildHospital(
   partBox(group, 13, 0.4, 5.6, trim, mainX, 4.0, frontZ + 2.8);
   partBox(group, 10, 0.06, 0.5, lit, mainX, 3.77, frontZ + 2.8, false);
   for (const dx of [-5.8, 5.8]) partCylinder(group, 0.2, 0.22, 3.8, wall, mainX + dx, 1.9, frontZ + 5.1, 10);
-  const nameTex = createSignTexture(title, 'T.C. SAĞLIK BAKANLIĞI', '#f4f1ea', '#c8342c', '#3f5a66');
+  const nameTex = createSignTexture(title, subtitle, '#f4f1ea', '#c8342c', '#3f5a66');
   partPanel(group, 20, 2.1, new THREE.MeshStandardMaterial({ map: nameTex, roughness: 0.45 }), mainX, mainH - 0.75, frontZ + 0.2);
   const crescent = new THREE.MeshStandardMaterial({ map: createCrescentTexture(), roughness: 0.5 });
   partBox(group, 3.3, 3.3, 0.16, red, mainX - 14, mainH - 0.9, frontZ + 0.1, false);
@@ -156,13 +159,13 @@ export function buildHospital(
 
   collapseByMaterial(group);
   scene.add(group);
-  addBoxCollider(colliders, cx + mainX, cz + mainZ, mainW + 0.8, mainD + 0.8, 'Mersin Devlet Hastanesi');
+  addBoxCollider(colliders, cx + mainX, cz + mainZ, mainW + 0.8, mainD + 0.8, title);
   addBoxCollider(colliders, cx + wingX, cz - 6, 16.6, 22.6, 'hospital emergency wing');
   for (const dx of [-5.8, 5.8]) {
     addBoxCollider(colliders, cx + mainX + dx, cz + frontZ + 5.1, 0.5, 0.5, 'hospital column');
     addBoxCollider(colliders, cx + wingX + dx, cz + 13.2, 0.5, 0.5, 'hospital column');
   }
   for (const x of [-24, -16, 4]) addBoxCollider(colliders, cx + x, cz + 10.4, 4.6, 1.4, 'hospital planter');
-  buildings?.push({ x: cx, z: cz - 6, width: 62, depth: 24, color: '#f1efe8', label: 'Mersin Devlet Hastanesi' });
+  buildings?.push({ x: cx, z: cz - 6, width: 62, depth: 24, color: '#f1efe8', label: title });
   return group;
 }

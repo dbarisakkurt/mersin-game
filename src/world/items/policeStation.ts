@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { BoxCollider, BuildingFootprint } from '../../types';
 import { createSignTexture } from '../textures';
 import { addBoxCollider, addFlagpole, collapseByMaterial, partBox, partCylinder, partPanel } from './common';
+import { litWindows } from '../night';
 
 /** Polis merkezi with parking bays in front. The entrance faces +Z. */
 export function buildPoliceStation(
@@ -19,7 +20,7 @@ export function buildPoliceStation(
 
   const wall = new THREE.MeshStandardMaterial({ color: 0xeceae2, roughness: 0.82 });
   const navy = new THREE.MeshStandardMaterial({ color: 0x173e75, roughness: 0.5, metalness: 0.1 });
-  const glass = new THREE.MeshStandardMaterial({ color: 0x20404f, roughness: 0.12, metalness: 0.5 });
+  const glass = litWindows(new THREE.MeshStandardMaterial({ color: 0x20404f, roughness: 0.12, metalness: 0.5 }));
   const frame = new THREE.MeshStandardMaterial({ color: 0x4b565c, roughness: 0.45, metalness: 0.45 });
   const asphalt = new THREE.MeshStandardMaterial({ color: 0x4c5357, roughness: 0.95 });
   const line = new THREE.MeshStandardMaterial({ color: 0xf4f1e8, roughness: 0.8 });

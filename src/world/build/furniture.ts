@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { props } from '../../data/city';
 import type { Placement, ServiceVehicleData } from '../../data/city/types';
 import {
-  CORNICHE_STRIPS, junctionAngle, resolvePlacement, signalColorForAxis, stopDistance, TRAFFIC_SIGNALS, type SignalAxis,
+  CORNICHE_STRIPS, resolvePlacement, signalColorForAxis, signalReach, TRAFFIC_SIGNALS, type SignalAxis,
 } from '../layout';
 import { buildFoodStand } from '../items/foodStands';
 import {
@@ -115,13 +115,12 @@ function buildSignals(city: CityContext, materials: CityMaterials): (time: numbe
   const phases = new Map<string, { axis: SignalAxis; offset: number; lamps: TrafficLightLamps }>();
   for (const signal of TRAFFIC_SIGNALS) {
     const { a, b, sA, sB, offset, extraArm } = signal;
-    const angle = junctionAngle(signal);
-    for (const [axis, road, other, middle] of [['a', a, b, sA], ['b', b, a, sB]] as const) {
+    for (const [axis, road, middle] of [['a', a, sA], ['b', b, sB]] as const) {
       if (extraArm && road === a) continue;
       const key = `${axis}:${offset}`;
       const phase = phases.get(key) ?? { axis, offset, lamps: createTrafficLightLamps() };
       phases.set(key, phase);
-      const reach = stopDistance(road, other, angle) - 3.4;
+      const reach = signalReach(signal, road) - 3.4;
       for (const travel of [1, -1] as const) {
         // Where the roads meet at a sharp angle, step back until the pole is off the other road
         const s = [0, 3, 6, 9, 12, 15].map((back) => middle - travel * (reach + back)).find((candidate) => {
@@ -133,8 +132,8 @@ function buildSignals(city: CityContext, materials: CityMaterials): (time: numbe
         buildTrafficLight(city.scene, x, z, Math.atan2(-travel * dx, -travel * dz), phase.lamps, city.colliders);
       }
     }
-    const [on, at, crossed] = extraArm ? [b, sB, a] : [a, sA, b];
-    const { x, z, dx, dz } = on.path.beside(at + (at > 20 ? -1 : 1) * (stopDistance(on, crossed, angle) + 1), on.width / 2 + (extraArm ? 1.4 : 2.6));
+    const [on, at] = extraArm ? [b, sB] : [a, sA];
+    const { x, z, dx, dz } = on.path.beside(at + (at > 20 ? -1 : 1) * (signalReach(signal, on) + 1), on.width / 2 + (extraArm ? 1.4 : 2.6));
     placeTurned(city, { x, z, rotY: Math.atan2(-dx, -dz) }, (local) => buildStreetSign(local, materials, signStreetName(a.label), signStreetName(b.label)));
   }
   return (time) => {

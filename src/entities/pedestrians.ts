@@ -1,23 +1,16 @@
 import * as THREE from 'three';
 import { population, props } from '../data/city';
 import type { PartyData, PhraseTopic } from '../data/city/types';
-import { CORNICHE, CORNICHE_STRIPS, resolvePlacement, signalColorForAxis, TRAFFIC_SIGNALS, type SignalAxis } from '../world/layout';
+import { CORNICHE, CORNICHE_STRIPS, resolvePlacement, signalColorForAxis } from '../world/layout';
 import type { Path } from '../world/path';
 import { COAST, ROADS, ROUNDABOUTS, type Road } from '../world/roadNetwork';
 import { UNDERPASSES } from '../world/underpass';
+import { pavementsBeside, type PedCrossing } from '../world/walkCrossings';
 import { Bystanders } from './people/bystanders';
+import { PITCH_SPEAKER, pitchPlayers } from './people/pitchPlayers';
 import { CrowdRenderer, type Figure, type Prop } from './people/crowd';
 import { createLook, type Look, type PersonKind } from './people/look';
 import { JOINTS, poseFor, REST, type Activity, type Pose } from './people/pose';
-
-/** Where a walk crosses a road with traffic lights. */
-interface PedCrossing {
-  s: number;
-  /** Half the width of the road being crossed. */
-  half: number;
-  waitFor: SignalAxis;
-  offset: number;
-}
 
 /** A pavement or the seaside promenade: a line beside a path. */
 interface Walk {
@@ -104,19 +97,14 @@ function stallsOn(road: Road, offset: number): Walk['stalls'] {
 }
 
 const WALKS: readonly Walk[] = [
-  ...ROADS.filter(({ id }) => id !== 'havalimani').flatMap((road) =>
-    [1, -1].flatMap((side) => walkable(road).map(([from, to]): Walk => ({
-      path: road.path,
-      offset: side * (road.width / 2 + road.walk * (road.main ? 0.6 : 0.7)),
-      from,
-      to,
-      stalls: stallsOn(road, side * (road.width / 2 + road.walk * (road.main ? 0.6 : 0.7))),
-      crossings: TRAFFIC_SIGNALS.flatMap(({ a, b, sA, sB, offset }): PedCrossing[] => {
-        if (a === road) return [{ s: sA, half: b.width / 2, waitFor: 'b', offset }];
-        if (b === road) return [{ s: sB, half: a.width / 2, waitFor: 'a', offset }];
-        return [];
-      }),
-    })))
+  ...ROADS.filter(({ setting }) => setting !== 'open').flatMap((road) =>
+    [1, -1].flatMap((side) => {
+      const offset = side * (road.width / 2 + road.walk * (road.main ? 0.6 : 0.7));
+      const stalls = stallsOn(road, offset);
+      return walkable(road)
+        .flatMap(([from, to]) => pavementsBeside(road, offset, from, to))
+        .map((pavement): Walk => ({ path: road.path, offset, stalls, ...pavement }));
+    })
   ),
   ...promenade.flatMap(([from, to]) => [
     // Photographers stand on the seaward side and people sit on the landward side
@@ -127,6 +115,12 @@ const WALKS: readonly Walk[] = [
 
 /** People further away than this start again closer to the player. */
 const KEEP = 170;
+/** Metres of pavement for each party. Where a town begins there is little of it, and not everybody can be there. */
+const ROOM = 15;
+/** And no party starts where this many others are within so many metres. */
+const CROWD = { parties: 2, within: 18 } as const;
+/** The pavements in reach are looked up again when the player has moved this many metres. */
+const LOOK_AGAIN = 4;
 /** And are not drawn beyond this distance from the camera. */
 const VIEW = 190;
 
@@ -152,11 +146,33 @@ function createMembers(data: PartyData, index: number): Member[] {
   });
 }
 
+/** The pavements within reach of a point, and how many parties have room there; joggers have a track of their own. */
+interface Nearby {
+  x: number;
+  z: number;
+  walks: Array<{ walk: Walk; s: number }>;
+  room: Record<'walk' | 'track', number>;
+}
+
+function lookAround(x: number, z: number): Nearby {
+  const reach = KEEP - 20;
+  const metres = { walk: 0, track: 0 };
+  const walks = WALKS.flatMap((walk) => {
+    if (!walk.path.mayReach(x, z, reach)) return [];
+    const { s, distance } = walk.path.project(x, z);
+    if (distance >= reach) return [];
+    const half = Math.sqrt(reach ** 2 - distance ** 2);
+    metres[walk.track ? 'track' : 'walk'] += Math.max(0, Math.min(walk.to, s + half) - Math.max(walk.from, s - half));
+    return [{ walk, s }];
+  });
+  return { x, z, walks, room: { walk: Math.ceil(metres.walk / ROOM), track: Math.ceil(metres.track / ROOM) } };
+}
+
 export class PedestrianSystem {
   private readonly parties: Party[];
   private readonly crowd: CrowdRenderer;
   private readonly bystanders = new Bystanders();
-  private nearby: { x: number; z: number; walks: Array<{ walk: Walk; s: number }> } = { x: NaN, z: NaN, walks: [] };
+  private nearby: Nearby = { x: NaN, z: NaN, walks: [], room: { walk: 0, track: 0 } };
   private readonly spots: Array<{ x: number; z: number }>;
 
   /** `focus` is where the player is, or what the title camera shows. */
@@ -200,6 +216,7 @@ export class PedestrianSystem {
       for (const { x, z, yaw, look, pose, prop } of party.members) this.crowd.draw({ x, y: 0, z, yaw, look, pose, prop });
     }
     for (const figure of this.bystanders.near(camera, time)) this.crowd.draw(figure);
+    for (const player of pitchPlayers(camera, time)) this.crowd.draw(player);
     for (const worker of workers) this.crowd.draw(worker);
     this.crowd.finish();
   }
@@ -213,6 +230,8 @@ export class PedestrianSystem {
         return { x, z, y: 2.05 * look.scale, topic: chatting > 0 ? 'chat' : 'greeting' };
       }),
       ...this.bystanders.speakers().filter(close),
+      // He calls across the pitch
+      ...(PITCH_SPEAKER && Math.hypot(PITCH_SPEAKER.x - near.x, PITCH_SPEAKER.z - near.z) < reach + 5 ? [PITCH_SPEAKER] : []),
     ];
   }
 
@@ -222,7 +241,7 @@ export class PedestrianSystem {
   ): boolean {
     p.panicTimer = Math.max(0, p.panicTimer - dt);
     const atKerb = p.walk.crossings.some((crossing) => {
-      const toKerb = (crossing.s - p.s) * p.dir - crossing.half - 0.9;
+      const toKerb = (p.dir > 0 ? crossing.from - p.s : p.s - crossing.to) - 0.9;
       return toKerb > -0.1 && toKerb < 2.4 && signalColorForAxis(time, crossing.waitFor, crossing.offset) !== 'red';
     });
 
@@ -244,7 +263,7 @@ export class PedestrianSystem {
     p.untilChat -= dt;
     if (p.untilChat <= 0) {
       // Not in the middle of a crossing
-      const onCrossing = p.walk.crossings.some((crossing) => Math.abs(crossing.s - p.s) < crossing.half + 4);
+      const onCrossing = p.walk.crossings.some((crossing) => p.s > crossing.from - 4 && p.s < crossing.to + 4);
       if (p.members.length > 1 && !onCrossing) p.chatting = 6 + Math.random() * 9;
       p.untilChat = p.chatting + 20 + Math.random() * 40;
     }
@@ -288,15 +307,12 @@ export class PedestrianSystem {
 
   /** Start again on a pavement around `focus`, at least `nearest` metres away. */
   private respawn(p: Party, focus: { x: number; z: number }, nearest: number): void {
-    if (this.nearby.x !== focus.x || this.nearby.z !== focus.z) {
-      const walks = WALKS.flatMap((walk) => {
-        const { s, distance } = walk.path.project(focus.x, focus.z);
-        return distance < KEEP - 20 ? [{ walk, s }] : [];
-      });
-      this.nearby = { x: focus.x, z: focus.z, walks };
-    }
+    // Written so that it is also true the first time, when there is no number yet
+    if (!(Math.hypot(this.nearby.x - focus.x, this.nearby.z - focus.z) < LOOK_AGAIN)) this.nearby = lookAround(focus.x, focus.z);
     const jogs = p.data.group === 'jogger';
-    const walks = this.nearby.walks.filter(({ walk }) => Boolean(walk.track) === jogs);
+    const others = this.parties.filter((other) => other !== p && other.x !== Infinity && (other.data.group === 'jogger') === jogs).length;
+    const hasRoom = others < this.nearby.room[jogs ? 'track' : 'walk'];
+    const walks = hasRoom ? this.nearby.walks.filter(({ walk }) => Boolean(walk.track) === jogs) : [];
     for (let attempt = 0; attempt < 12 && walks.length > 0; attempt++) {
       const { walk, s: middle } = walks[Math.floor(Math.random() * walks.length)];
       const s = middle + (Math.random() * 2 - 1) * KEEP;
@@ -304,6 +320,8 @@ export class PedestrianSystem {
       const { x, z } = walk.path.beside(s, walk.offset);
       const away = Math.hypot(x - focus.x, z - focus.z);
       if (away < nearest || away > KEEP - 10) continue;
+      const close = this.parties.filter((other) => other !== p && Math.hypot(other.x - x, other.z - z) < CROWD.within).length;
+      if (close >= CROWD.parties) continue;
       Object.assign(p, { walk, s, x, z, dir: Math.random() < 0.5 ? 1 : -1, sideOffset: 0, sideTarget: 0, panicTimer: 0, chatting: 0 });
       for (const member of p.members) this.place(p, member);
       return;

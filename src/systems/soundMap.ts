@@ -22,13 +22,13 @@ const SOURCES: Record<AmbientSound, { reach: number; places: readonly Place[] }>
   // The nearest point of the shore is worked out instead
   waves: { reach: 120, places: [] },
   gulls: { reach: 220, places: [] },
-  cicadas: { reach: 70, places: [...lawn, ...sitesOf('park', 'childrensPark')] },
+  cicadas: { reach: 70, places: [...lawn, ...sitesOf('park', 'courtPark', 'childrensPark')] },
   chatter: {
     reach: 42,
     places: [...props.teaGardens.map(resolvePlacement), ...CITY_SHOPS.filter(({ spec }) => spec.hasCafeTables), ...sitesOf('streetMarket', 'busTerminal')],
   },
-  children: { reach: 75, places: [...props.playgrounds.map(resolvePlacement), ...sitesOf('park', 'childrensPark', 'elementarySchool')] },
-  sizzle: { reach: 18, places: [...props.foodStands.filter(({ type }) => type === 'tantuni').map(resolvePlacement), ...CITY_SHOPS.filter(({ spec }) => spec.display === 'tantuni' || spec.display === 'doner' || spec.display === 'hamburger')] },
+  children: { reach: 75, places: [...props.playgrounds.map(resolvePlacement), ...sitesOf('park', 'courtPark', 'childrensPark', 'elementarySchool')] },
+  sizzle: { reach: 18, places: [...props.foodStands.filter(({ type }) => type === 'tantuni' || type === 'sikma').map(resolvePlacement), ...CITY_SHOPS.filter(({ spec }) => spec.display === 'tantuni' || spec.display === 'doner' || spec.display === 'hamburger')] },
   shipHorn: { reach: 1500, places: [landmarkPosition('harbor')] },
 };
 

@@ -7,10 +7,11 @@
     "shore": [-55, 165],
     "width": 260,
     "depth": 130,
-    "marker": { "name": "Mersin Marina", "dz": -40 },
+    "marker": { "name": "Mersin Marina", "nameTr": "Mersin Marina", "dz": -40 },
     "info": {
       "name": "Mersin Marina",
       "kicker": "MERSİN LANDMARK • EĞRİÇAM",
+      "kickerTr": "MERSİN’İN SİMGESİ • EĞRİÇAM",
       "color": "#57b8d6",
       "dx": 0,
       "dz": -58.5,
@@ -18,6 +19,10 @@
       "paragraphs": [
         "Mersin Marina occupies the western waterfront at Eğriçam, with berths for yachts and boats sheltered behind the breakwater. The marina complex combines a working harbour with a promenade of cafes, restaurants and green space.",
         "It is a popular sunset stop at the western end of the Sahil Yolu corniche, looking out across the Mediterranean toward the Taurus Mountains."
+      ],
+      "paragraphsTr": [
+        "Mersin Marina, kentin batı kıyısında, Eğriçam’da yer alır. Yatlar ve tekneler dalgakıranın arkasında korunaklı iskelelere bağlanır. Marinada limanın yanı sıra kafeler, restoranlar ve yeşil alanlarla çevrili bir gezinti yolu vardır.",
+        "Sahil Yolu’nun batı ucunda, Akdeniz’e ve Toros Dağları’na bakan marina, gün batımını izlemek için sevilen bir duraktır."
       ]
     }
   },
@@ -29,7 +34,7 @@
     "shore": [-69, 150],
     "width": 230,
     "depth": 150,
-    "marker": { "name": "Mersin Harbour", "dz": -40 }
+    "marker": { "name": "Mersin Harbour", "nameTr": "Mersin Limanı", "dz": -40 }
   },
   "kultur": {
     "x": 689.2,
@@ -38,10 +43,11 @@
     "plot": [-62, -20, 62, 54],
     "width": 118,
     "depth": 42,
-    "marker": { "name": "Mersin Cultural Center" },
+    "marker": { "name": "Mersin Cultural Center", "nameTr": "Mersin Kültür Merkezi" },
     "info": {
       "name": "Mersin Kültür Merkezi",
       "kicker": "MERSİN LANDMARK • CUMHURİYET MEYDANI",
+      "kickerTr": "MERSİN’İN SİMGESİ • CUMHURİYET MEYDANI",
       "color": "#e58fb0",
       "dx": 8,
       "dz": 25,
@@ -49,6 +55,10 @@
       "paragraphs": [
         "Mersin’s cultural center opened on 29 October 1946 as the Halkevi, the “people’s house” of the city. Its pale stone front has three tall pointed arches, with two-storey arcades on either side under terracotta roofs.",
         "Today it is the home of the Mersin State Opera and Ballet, and its hall hosts concerts and theatre. It looks out over Republic Square and the Atatürk monument."
+      ],
+      "paragraphsTr": [
+        "Kültür merkezi, 29 Ekim 1946’da Mersin Halkevi olarak açıldı. Açık renkli taş cephesinde üç yüksek sivri kemer, iki yanında kiremit çatılı iki katlı revaklar bulunur.",
+        "Bugün Mersin Devlet Opera ve Balesi’nin evidir; salonunda konserler ve tiyatro oyunları sahnelenir. Yapı, Cumhuriyet Meydanı’na ve Atatürk Anıtı’na bakar."
       ]
     }
   },
@@ -65,10 +75,11 @@
     "plot": [-29, -20, 29, 20],
     "width": 56,
     "depth": 38,
-    "marker": { "name": "Mersin Archaeology Museum" },
+    "marker": { "name": "Mersin Archaeology Museum", "nameTr": "Mersin Arkeoloji Müzesi" },
     "info": {
       "name": "Mersin Arkeoloji Müzesi",
       "kicker": "MERSİN LANDMARK • YENİŞEHİR",
+      "kickerTr": "MERSİN’İN SİMGESİ • YENİŞEHİR",
       "color": "#dca64a",
       "dx": -2,
       "dz": 18.8,
@@ -76,6 +87,10 @@
       "paragraphs": [
         "Mersin’s archaeology museum brings together finds from the Cilician coast and the Taurus hinterland, from Neolithic settlements to Roman and Byzantine Mersin. Its galleries display pottery, glass, coins, mosaics and sculpture.",
         "The open-air lapidarium around the entrance holds Roman columns, sarcophagi, milestones and carved blocks, while the museum’s travertine walls, black portal frames and large stone relief make it one of the city’s most recognisable cultural buildings."
+      ],
+      "paragraphsTr": [
+        "Mersin Arkeoloji Müzesi, Kilikya kıyılarından ve Torosların eteklerinden gelen buluntuları bir araya getirir: Neolitik yerleşimlerden Roma ve Bizans dönemi Mersin’ine kadar. Salonlarında çanak çömlek, cam, sikke, mozaik ve heykeller sergilenir.",
+        "Girişin çevresindeki açık hava sergisinde Roma sütunları, lahitler, mil taşları ve işlemeli bloklar durur. Traverten duvarları, siyah portal çerçeveleri ve büyük taş kabartmasıyla müze, kentin en tanınan kültür yapılarından biridir."
       ]
     }
   },
@@ -86,10 +101,11 @@
     "plot": [-15, -10.5, 15, 10.5],
     "width": 30,
     "depth": 21,
-    "marker": { "name": "Mersin Naval Museum" },
+    "marker": { "name": "Mersin Naval Museum", "nameTr": "Mersin Deniz Müzesi" },
     "info": {
       "name": "Mersin Deniz Müzesi",
       "kicker": "MERSİN LANDMARK • YENİŞEHİR",
+      "kickerTr": "MERSİN’İN SİMGESİ • YENİŞEHİR",
       "color": "#2f6fb5",
       "dx": 0,
       "dz": 8.4,
@@ -97,6 +113,10 @@
       "paragraphs": [
         "Mersin’s naval museum opened in 2011 on Adnan Menderes Bulvarı, just west of the archaeology museum. It tells the story of Turkish seafaring.",
         "Its halls include the Barbaros main exhibition, the Ertuğrul hall and a collection of fossils. Large pieces of naval equipment, such as torpedoes and radar, stand outside in the yard."
+      ],
+      "paragraphsTr": [
+        "Mersin Deniz Müzesi, 2011’de Adnan Menderes Bulvarı’nda, arkeoloji müzesinin hemen batısında açıldı. Türk denizciliğinin öyküsünü anlatır.",
+        "Barbaros ana sergi salonu, Ertuğrul salonu ve bir fosil koleksiyonu vardır. Torpido ve radar gibi büyük deniz araç gereçleri bahçede sergilenir."
       ]
     }
   },
@@ -107,10 +127,11 @@
     "plot": [-29, -33, 29, 33],
     "width": 56,
     "depth": 64,
-    "marker": { "name": "Muğdat Mosque" },
+    "marker": { "name": "Muğdat Mosque", "nameTr": "Muğdat Camii" },
     "info": {
       "name": "Muğdat Camii (Hz. Mikdat Camii)",
       "kicker": "MERSİN LANDMARK • YENİŞEHİR",
+      "kickerTr": "MERSİN’İN SİMGESİ • YENİŞEHİR",
       "color": "#4ad6b8",
       "dx": 0,
       "dz": 30.5,
@@ -118,6 +139,10 @@
       "paragraphs": [
         "Muğdat Camii is one of Mersin’s best-known mosques. Its present building is designed in a classical Ottoman style, with a large central dome, rows of smaller domes and six slender, three-balcony minarets that rise 81 metres.",
         "The marble courtyard has a domed şadırvan fountain and a colonnaded portico, providing a calm meeting place between the archaeology museum and the 1314. Sokak shopping district."
+      ],
+      "paragraphsTr": [
+        "Muğdat Camii, Mersin’in en bilinen camilerinden biridir. Bugünkü yapı klasik Osmanlı üslubundadır: büyük bir ana kubbesi, sıra sıra küçük kubbeleri ve 81 metre yüksekliğinde, üçer şerefeli altı ince minaresi vardır.",
+        "Mermer avlusunda kubbeli bir şadırvan ve revaklar bulunur. Avlu, arkeoloji müzesi ile 1314. Sokak’taki çarşı arasında sakin bir buluşma yeridir."
       ]
     }
   },
@@ -128,10 +153,11 @@
     "plot": [-96, -31, 53, 32],
     "width": 104,
     "depth": 60,
-    "marker": { "name": "Forum Mersin" },
+    "marker": { "name": "Forum Mersin", "nameTr": "Forum Mersin" },
     "info": {
       "name": "Forum Mersin",
       "kicker": "MERSİN LANDMARK • POZCU",
+      "kickerTr": "MERSİN’İN SİMGESİ • POZCU",
       "color": "#ff6b4a",
       "dx": 0,
       "dz": 29,
@@ -139,6 +165,10 @@
       "paragraphs": [
         "Forum Mersin is one of the city’s largest shopping and lifestyle complexes, immediately north of GMK Bulvarı in Pozcu. Its two wings wrap around open plazas, a round fountain and a square ochre tower that carries the Forum logo.",
         "Cinemas, restaurants, cafes and shops make it a busy evening destination for the surrounding neighbourhoods, and its illuminated sign can be seen from the boulevard below."
+      ],
+      "paragraphsTr": [
+        "Forum Mersin, kentin en büyük alışveriş ve yaşam merkezlerinden biridir; Pozcu’da, GMK Bulvarı’nın hemen kuzeyindedir. İki kanadı, açık meydanları, yuvarlak bir havuzu ve Forum logosunu taşıyan kare planlı, toprak rengi kuleyi çevreler.",
+        "Sinemaları, restoranları, kafeleri ve mağazalarıyla çevre mahalleler için hareketli bir akşam durağıdır; ışıklı tabelası aşağıdaki bulvardan görülür."
       ]
     }
   },
@@ -147,10 +177,11 @@
     "z": -415.6,
     "rotDeg": 53.3,
     "plot": [-34, -12, 34, 20],
-    "marker": { "name": "Mersin Town Hall" },
+    "marker": { "name": "Mersin Town Hall", "nameTr": "Eski Mersin Belediyesi" },
     "info": {
       "name": "Eski Mersin Belediye Binası",
       "kicker": "MERSİN LANDMARK • CUMHURİYET MEYDANI",
+      "kickerTr": "MERSİN’İN SİMGESİ • CUMHURİYET MEYDANI",
       "color": "#e0b98a",
       "dx": 12,
       "dz": 22,
@@ -158,6 +189,10 @@
       "paragraphs": [
         "Known locally as Taş Bina, the “stone building”, this was the old city hall of Mersin. Its cut-stone walls belong to the period when the town became a busy Mediterranean port.",
         "It stands on İsmet İnönü Bulvarı, a short walk from Republic Square and Atatürk’s House Museum."
+      ],
+      "paragraphsTr": [
+        "Halk arasında Taş Bina olarak bilinen bu yapı, Mersin’in eski belediye binasıdır. Kesme taş duvarları, kentin işlek bir Akdeniz limanına dönüştüğü dönemden kalmadır.",
+        "İsmet İnönü Bulvarı üzerinde, Cumhuriyet Meydanı’na ve Atatürk Evi Müzesi’ne kısa bir yürüyüş mesafesindedir."
       ]
     }
   },
@@ -166,10 +201,11 @@
     "z": -445.2,
     "rotDeg": -122.6,
     "plot": [-17, -17, 17, 17],
-    "marker": { "name": "Atatürk House Museum" },
+    "marker": { "name": "Atatürk House Museum", "nameTr": "Atatürk Evi Müzesi" },
     "info": {
       "name": "Atatürk Evi Müzesi",
       "kicker": "MERSİN LANDMARK • ÇAMLIBEL",
+      "kickerTr": "MERSİN’İN SİMGESİ • ÇAMLIBEL",
       "color": "#d98f6a",
       "dx": 7,
       "dz": 18.4,
@@ -177,6 +213,10 @@
       "paragraphs": [
         "This late 19th-century house was built for the Christmann family. Mustafa Kemal Atatürk and Latife Hanım stayed here during their visit to Mersin in January 1925.",
         "It opened as a museum in 1992 and shows period rooms, photographs and personal items."
+      ],
+      "paragraphsTr": [
+        "19. yüzyılın sonlarından kalan bu ev, Christmann ailesi için yapıldı. Mustafa Kemal Atatürk ve Latife Hanım, Ocak 1925’teki Mersin ziyaretlerinde burada kaldı.",
+        "1992’de müze olarak açılan evde dönem odaları, fotoğraflar ve kişisel eşyalar sergilenir."
       ]
     }
   },
@@ -185,10 +225,11 @@
     "z": -483.6,
     "rotDeg": 135.5,
     "plot": [-28, -23, 28, 23],
-    "marker": { "name": "Great Mosque (Ulu Cami)" },
+    "marker": { "name": "Great Mosque (Ulu Cami)", "nameTr": "Ulu Cami" },
     "info": {
       "name": "Ulu Cami",
       "kicker": "MERSİN LANDMARK • AKDENİZ",
+      "kickerTr": "MERSİN’İN SİMGESİ • AKDENİZ",
       "color": "#7fd1a0",
       "dx": 14,
       "dz": 26,
@@ -196,6 +237,10 @@
       "paragraphs": [
         "Ulu Cami is the main mosque of the old market quarter, between İstiklal Caddesi and the harbour front. It stands on the site of an earlier 19th-century mosque that was replaced as the port city grew.",
         "The streets around it, Kuvayi Milliye Caddesi and the covered market lanes, are the busiest shopping area of historic Mersin."
+      ],
+      "paragraphsTr": [
+        "Ulu Cami, İstiklal Caddesi ile liman arasındaki eski çarşı semtinin ana camisidir. Liman kenti büyürken yıkılan 19. yüzyıldan kalma bir caminin yerinde durur.",
+        "Çevresindeki sokaklar, Kuvayi Milliye Caddesi ve kapalı çarşı araları, tarihî Mersin’in en kalabalık alışveriş bölgesidir."
       ]
     }
   },
@@ -204,7 +249,7 @@
     "z": -691.9,
     "rotDeg": 34.5,
     "plot": [-62, -44, 182, 39],
-    "marker": { "name": "Mersin Railway Station", "dz": 18 }
+    "marker": { "name": "Mersin Railway Station", "nameTr": "Mersin Garı", "dz": 18 }
   },
   "metropol": {
     "x": 660.3,
@@ -216,10 +261,11 @@
     "height": 168,
     "floors": 52,
     "rooftop": { "entrance": [7, 20], "outside": [7, 23], "exit": [-13.5, 3], "arrival": [-13, -8], "faceDeg": 0 },
-    "marker": { "name": "Metropol" },
+    "marker": { "name": "Metropol", "nameTr": "Metropol" },
     "info": {
       "name": "Metropol (Mertim)",
       "kicker": "MERSİN LANDMARK • AKDENİZ",
+      "kickerTr": "MERSİN’İN SİMGESİ • AKDENİZ",
       "color": "#b48ce0",
       "dx": -7,
       "dz": 20,
@@ -227,6 +273,10 @@
       "paragraphs": [
         "Metropol is the popular name of the 52-floor tower of Mertim, the Mersin Ticaret Merkezi. At about 177 metres it was the tallest building in Turkey until the İş Bankası towers in Istanbul were completed in 2000.",
         "A large shopping centre fills the lower floors around its foot, and the slim white tower above it can be seen from far across the city and the sea."
+      ],
+      "paragraphsTr": [
+        "Metropol, Mersin Ticaret Merkezi’nin (Mertim) 52 katlı kulesinin halk arasındaki adıdır. Yaklaşık 177 metrelik kule, 2000’de İstanbul’daki İş Bankası kuleleri tamamlanana kadar Türkiye’nin en yüksek binasıydı.",
+        "Alt katlarını büyük bir alışveriş merkezi kaplar; üzerindeki ince beyaz kule kentin ve denizin çok uzağından görülür."
       ]
     }
   },
@@ -235,10 +285,11 @@
     "z": -599.7,
     "rotDeg": -60.3,
     "plot": [-46, -41, 46, 45],
-    "marker": { "name": "Yumuktepe Mound" },
+    "marker": { "name": "Yumuktepe Mound", "nameTr": "Yumuktepe Höyüğü" },
     "info": {
       "name": "Yumuktepe Höyüğü",
       "kicker": "MERSİN LANDMARK • TOROSLAR",
+      "kickerTr": "MERSİN’İN SİMGESİ • TOROSLAR",
       "color": "#a9c27a",
       "dx": 0,
       "dz": 47,
@@ -246,6 +297,10 @@
       "paragraphs": [
         "Yumuktepe is a settlement mound beside Müftü River. People lived here from the Neolithic, about 7000 BC, until the Middle Ages.",
         "Excavations have uncovered more than twenty building levels, including a Chalcolithic fortress that is among the earliest known."
+      ],
+      "paragraphsTr": [
+        "Yumuktepe, Müftü Deresi’nin kıyısında bir yerleşim höyüğüdür. İnsanlar burada MÖ 7000 dolaylarındaki Neolitik Çağ’dan Orta Çağ’a kadar yaşadı.",
+        "Kazılarda yirmiden fazla yapı katı ortaya çıkarıldı; bunların arasında bilinen en eski kalelerden biri olan Kalkolitik Çağ kalesi de vardır."
       ]
     }
   },
@@ -255,10 +310,11 @@
     "rotDeg": 0,
     "plot": [-17, -56, 17, 56],
     "grounds": [-26, 57, 26, 100],
-    "marker": { "name": "Soli-Pompeiopolis" },
+    "marker": { "name": "Soli-Pompeiopolis", "nameTr": "Soli-Pompeiopolis" },
     "info": {
       "name": "Soli-Pompeiopolis",
       "kicker": "MERSİN LANDMARK • MEZİTLİ • VİRANŞEHİR",
+      "kickerTr": "MERSİN’İN SİMGESİ • MEZİTLİ • VİRANŞEHİR",
       "color": "#d9c58f",
       "dx": 9,
       "dz": 58.5,
@@ -266,6 +322,10 @@
       "paragraphs": [
         "Soli was founded by settlers from Rhodes around 700 BC. After Pompey defeated the Cilician pirates in the 1st century BC he rebuilt the city, which took the name Pompeiopolis.",
         "A colonnaded street once ran from the northern gate to the harbour. The surviving Corinthian columns are the best-known ancient remains in Mersin."
+      ],
+      "paragraphsTr": [
+        "Soli, MÖ 700 dolaylarında Rodos’tan gelen yerleşimciler tarafından kuruldu. MÖ 1. yüzyılda Kilikya korsanlarını yenen Pompeius kenti yeniden kurdu ve kent Pompeiopolis adını aldı.",
+        "Sütunlu bir cadde bir zamanlar kuzey kapısından limana uzanıyordu. Ayakta kalan Korint başlıklı sütunlar, Mersin’in en tanınan antik kalıntılarıdır."
       ]
     }
   },
@@ -281,20 +341,39 @@
     "x": 336.4,
     "z": -224.9,
     "rotDeg": 0,
-    "marker": { "name": "Müftü River" }
+    "marker": { "name": "Müftü River", "nameTr": "Müftü Deresi" }
   },
   "airport": {
     "x": 2480,
     "z": -1345,
     "rotDeg": 0,
     "plot": [-480, -260, 480, 112],
-    "marker": { "name": "Çukurova Airport" }
+    "marker": { "name": "Çukurova Airport", "nameTr": "Çukurova Havalimanı" }
   },
   "universite": {
     "x": -1856.2,
     "z": -27.2,
     "rotDeg": 112.7,
     "grounds": [-46, -96, 54, 50],
-    "marker": { "name": "Mersin University" }
+    "marker": { "name": "Mersin University", "nameTr": "Mersin Üniversitesi" }
+  },
+  "kizkalesi": {
+    "x": -3205,
+    "z": 2362,
+    "rotDeg": 222,
+    "plot": [-44, -31, 44, 31],
+    "marker": { "name": "Kızkalesi", "nameTr": "Kızkalesi" }
+  },
+  "korykos": {
+    "x": -3122,
+    "z": 2056,
+    "rotDeg": 8,
+    "plot": [-27, -21, 27, 21]
+  },
+  "namrun": {
+    "x": -556,
+    "z": -2736,
+    "rotDeg": 130,
+    "plot": [-40, -20, 40, 20]
   }
 }

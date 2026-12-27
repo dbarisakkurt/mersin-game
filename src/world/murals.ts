@@ -101,7 +101,6 @@ function signature(c: Context, text: string, x: number, y: number, color: string
   c.fillText(text, x, y, 4.4);
 }
 
-const mirror = (points: readonly Dot[], axis = 0): Dot[] => points.map(([x, y]): Dot => [2 * axis - x, y]);
 
 function eye(c: Context, x: number, y: number, size: number, iris: string, look = 0): void {
   form(c, [[x - size, y], [x - size * 0.3, y - size * 0.6], [x + size * 0.6, y - size * 0.45], [x + size, y + size * 0.05], [x + size * 0.3, y + size * 0.5], [x - size * 0.5, y + size * 0.4]], '#f3ece0');

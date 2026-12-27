@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { views } from '../../src/data/city';
 import { findRoute, Navigator, streetDestination } from '../../src/systems/navigation';
-import { formatDistance, instructionText } from '../../src/ui/navPanel';
+import { formatDistance } from '../../src/systems/units';
+import { instructionText } from '../../src/ui/navPanel';
 import { LANDMARK_MARKERS } from '../../src/world/landmarkInfo';
 import { nearestRoad, onRoad, ROADS } from '../../src/world/roadNetwork';
 import { englishStreetName } from '../../src/world/streetNames';
@@ -89,5 +90,5 @@ describe('Navigator', () => {
 });
 
 it('formats distances', () => {
-  expect([formatDistance(4), formatDistance(123), formatDistance(996), formatDistance(2345)]).toEqual(['0 m', '120 m', '1.0 km', '2.3 km']);
+  expect([formatDistance(4, 'metric'), formatDistance(123, 'metric'), formatDistance(996, 'metric'), formatDistance(2345, 'metric')]).toEqual(['0 m', '120 m', '1.0 km', '2.3 km']);
 });

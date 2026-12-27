@@ -4,6 +4,7 @@ import type { CityContext } from '../build/place';
 import { createStamp } from '../build/place';
 import { buildAirConditioner } from './airConditioner';
 import { addBoxCollider, collapseByMaterial, createTextTexture, partBox, partCylinder, partPanel } from './common';
+import { litWindows } from '../night';
 
 const FLOOR = 3.5;
 const BAY = 3.1;
@@ -18,7 +19,7 @@ export function buildTurkTelekom(city: CityContext, width: number, depth: number
   const paint = (color: number, roughness = 0.85, metalness = 0): THREE.MeshStandardMaterial => new THREE.MeshStandardMaterial({ color, roughness, metalness });
   const [wall, trim, base] = [paint(0xe7e3d8), paint(0xc9c5b9), paint(0x8d8a83)];
   const [navy, cyan, steel] = [paint(0x0b2f6b, 0.5), paint(0x19b3d6, 0.5), paint(0x9aa3a8, 0.4, 0.6)];
-  const glass = paint(0x2c4a5c, 0.15, 0.4);
+  const glass = litWindows(paint(0x2c4a5c, 0.15, 0.4));
   const height = floors * FLOOR + 0.6;
   const front = depth / 2;
 

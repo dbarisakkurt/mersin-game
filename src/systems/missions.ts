@@ -1,6 +1,7 @@
-/** The four missions: what counts, what is left and when the game is complete. No Three.js here. */
+/** The missions: what counts, what is left and when the game is complete. No Three.js here. */
 import type { MissionsData, RaceData } from '../data/city/types';
 import { circlesTouch } from './collision';
+import { nameOf, text, type Named } from './language';
 
 export const BOX_RADIUS = 1.3;
 /** Of the rings on the road where a race begins and ends. */
@@ -27,15 +28,26 @@ export interface MissionStatus {
   done: boolean;
   found: number;
   of: number;
-  /** For the two races. */
+  /** For the races and deliveries. */
   race?: RaceData;
 }
 
-export interface MissionPin {
-  kind: 'start' | 'finish';
-  name: string;
+/** Deliveries bring money, but the game is complete without them. */
+export const isSideMission = ({ race }: Pick<MissionStatus, 'race'>): boolean => race?.cargo !== undefined;
+
+export interface MissionPin extends Named {
+  kind: 'start' | 'delivery' | 'finish';
   x: number;
   z: number;
+}
+
+/** What has been done so far, for the saved game. A race under way is not part of it. */
+export interface MissionProgress {
+  boxes: number[];
+  landmarks: string[];
+  races: string[];
+  /** Playing time. */
+  seconds: number;
 }
 
 export interface MissionInput {
@@ -50,6 +62,8 @@ export interface MissionInput {
 }
 
 export class Missions {
+  /** Races and deliveries. */
+  private readonly runs: readonly RaceData[];
   private readonly boxes = new Set<number>();
   private readonly visited = new Set<string>();
   private readonly won = new Set<string>();
@@ -59,10 +73,11 @@ export class Missions {
   private shownPins: readonly MissionPin[];
 
   constructor(private readonly data: MissionsData, private readonly landmarks: ReadonlyArray<{ id: string; name: string; x: number; z: number }>) {
+    this.runs = [...data.races, ...data.deliveries];
     this.shownPins = this.findPins();
   }
 
-  /** The race under way and its seconds left. */
+  /** The race or delivery under way and its seconds left. */
   public get running(): { readonly data: RaceData; readonly left: number } | null {
     return this.race;
   }
@@ -72,8 +87,24 @@ export class Missions {
     return [
       count('boxes', this.boxes.size, this.data.boxes.length),
       count('landmarks', this.visited.size, this.landmarks.length),
-      ...this.data.races.map((race) => ({ ...count(race.id, this.won.has(race.id) ? 1 : 0, 1), race })),
+      ...this.runs.map((race) => ({ ...count(race.id, this.won.has(race.id) ? 1 : 0, 1), race })),
     ];
+  }
+
+  public get progress(): MissionProgress {
+    return { boxes: [...this.boxes], landmarks: [...this.visited], races: [...this.won], seconds: this.seconds };
+  }
+
+  /** Goes on from a saved game, without announcing again what was done. What the game no longer has is left out. */
+  public restore({ boxes, landmarks, races, seconds }: MissionProgress): void {
+    for (const set of [this.boxes, this.visited, this.won, this.announced]) set.clear();
+    this.race = null;
+    this.seconds = seconds;
+    for (const index of boxes) if (index in this.data.boxes) this.boxes.add(index);
+    for (const id of landmarks) if (this.landmarks.some((landmark) => landmark.id === id)) this.visited.add(id);
+    for (const id of races) if (this.runs.some((race) => race.id === id)) this.won.add(id);
+    for (const { id, done } of this.mainStatus) if (done) this.announced.add(id);
+    this.shownPins = this.findPins();
   }
 
   public isBoxFound(index: number): boolean {
@@ -88,13 +119,17 @@ export class Missions {
   /** The race whose start ring one is in. */
   public startAt(x: number, z: number): RaceData | null {
     if (this.race) return null;
-    return this.data.races.find(({ id, from }) => !this.won.has(id) && Math.hypot(from.x - x, from.z - z) < RING_RADIUS) ?? null;
+    return this.runs.find(({ id, from }) => !this.won.has(id) && Math.hypot(from.x - x, from.z - z) < RING_RADIUS) ?? null;
   }
 
   /** Closest place that brings a mission forward; null for the boxes, whose places stay secret. */
-  public nextGoal(id: MissionId, x: number, z: number): { name: string; x: number; z: number } | null {
-    const race = this.data.races.find((candidate) => candidate.id === id);
-    if (race) return this.won.has(id) ? null : this.race?.data === race ? race.to : { ...race.from, name: `Race start: ${race.from.name}` };
+  public nextGoal(id: MissionId, x: number, z: number): (Named & { x: number; z: number }) | null {
+    const race = this.runs.find((candidate) => candidate.id === id);
+    if (race) {
+      if (this.won.has(id)) return null;
+      if (this.race?.data === race) return race.to;
+      return { name: text(race.cargo ? 'pickup' : 'raceStart', { from: nameOf(race.from) }), x: race.from.x, z: race.from.z };
+    }
     if (id === 'boxes') return null;
     const open = this.landmarks.filter((landmark) => !this.visited.has(landmark.id));
     const distance = (goal: { x: number; z: number }): number => Math.hypot(goal.x - x, goal.z - z);
@@ -148,6 +183,11 @@ export class Missions {
     return this.finish([{ type: 'raceFailed', race: data, reason: 'reset' }]);
   }
 
+  /** Without the deliveries. */
+  private get mainStatus(): MissionStatus[] {
+    return this.status.filter((status) => !isSideMission(status));
+  }
+
   private get complete(): boolean {
     return this.announced.size === this.data.races.length + 2;
   }
@@ -156,7 +196,7 @@ export class Missions {
   private finish(events: MissionEvent[]): MissionEvent[] {
     if (!events.length) return events;
     this.shownPins = this.findPins();
-    const status = this.status;
+    const status = this.mainStatus;
     for (const { id, done } of status) {
       if (!done || this.announced.has(id)) continue;
       this.announced.add(id);
@@ -168,6 +208,6 @@ export class Missions {
 
   private findPins(): MissionPin[] {
     if (this.race) return [{ kind: 'finish', ...this.race.data.to }];
-    return this.data.races.flatMap(({ id, from }): MissionPin[] => (this.won.has(id) ? [] : [{ kind: 'start', ...from }]));
+    return this.runs.flatMap(({ id, from, cargo }): MissionPin[] => (this.won.has(id) ? [] : [{ kind: cargo ? 'delivery' : 'start', ...from }]));
   }
 }

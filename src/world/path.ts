@@ -17,10 +17,20 @@ export interface Projection {
   offset: number;
 }
 
+/** Segments that share a bounding box. */
+const RUN = 8;
+/** Leaves room for rounding, so that the shortcuts never change a result. */
+const SAFE = 1 + 1e-9;
+
 export class Path {
   public readonly points: readonly Point[];
   public readonly length: number;
   private readonly starts: number[] = [0];
+  /** The points one after the other: x, z, x, z… */
+  private readonly flat: Float64Array;
+  /** Around every stretch of `RUN` segments: least x and z, greatest x and z. */
+  private readonly boxes: number[] = [];
+  private readonly bounds: readonly [minX: number, minZ: number, maxX: number, maxZ: number];
 
   constructor(points: readonly Point[]) {
     if (points.length < 2) throw new RangeError('A path needs at least two points.');
@@ -29,6 +39,13 @@ export class Path {
       this.starts.push(this.starts[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
     }
     this.length = this.starts[points.length - 1];
+    this.flat = Float64Array.from(points.flat());
+    const around = (some: readonly Point[]): [number, number, number, number] => {
+      const [xs, zs] = [some.map(([x]) => x), some.map(([, z]) => z)];
+      return [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
+    };
+    for (let first = 0; first < points.length - 1; first += RUN) this.boxes.push(...around(points.slice(first, first + RUN + 1)));
+    this.bounds = around(points);
   }
 
   /** Position and direction `s` metres along; past the ends it goes straight on. */
@@ -61,23 +78,44 @@ export class Path {
     return { x: x - dz * offset, z: z + dx * offset, dx, dz };
   }
 
+  /** The point of the path closest to (x, z). Called hundreds of thousands of times while the city is laid out. */
   project(x: number, z: number): Projection {
-    let best: Projection = { s: 0, distance: Infinity, offset: Infinity };
-    for (let i = 1; i < this.points.length; i++) {
-      const [ax, az] = this.points[i - 1];
-      const [bx, bz] = this.points[i];
-      const segment = this.starts[i] - this.starts[i - 1];
-      if (segment === 0) continue;
-      const dx = (bx - ax) / segment;
-      const dz = (bz - az) / segment;
-      const along = Math.max(0, Math.min(segment, (x - ax) * dx + (z - az) * dz));
-      const distance = Math.hypot(x - ax - dx * along, z - az - dz * along);
-      if (distance < best.distance) {
-        const side = (z - az) * dx - (x - ax) * dz;
-        best = { s: this.starts[i - 1] + along, distance, offset: Math.sign(side || 1) * distance };
+    const { flat, starts, boxes } = this;
+    let closest = Infinity;
+    let from = 0;
+    let along = 0;
+    let side = 0;
+    for (let first = 1, box = 0; first < starts.length; first += RUN, box += 4) {
+      // Nothing in this stretch can be closer than its bounding box
+      const outX = Math.max(boxes[box] - x, x - boxes[box + 2], 0);
+      const outZ = Math.max(boxes[box + 1] - z, z - boxes[box + 3], 0);
+      if (outX * outX + outZ * outZ > closest * closest * SAFE) continue;
+      for (let i = first; i < starts.length && i < first + RUN; i++) {
+        const segment = starts[i] - starts[i - 1];
+        if (segment === 0) continue;
+        const ax = flat[i * 2 - 2];
+        const az = flat[i * 2 - 1];
+        const dx = (flat[i * 2] - ax) / segment;
+        const dz = (flat[i * 2 + 1] - az) / segment;
+        const t = Math.max(0, Math.min(segment, (x - ax) * dx + (z - az) * dz));
+        const awayX = x - ax - dx * t;
+        const awayZ = z - az - dz * t;
+        if (awayX * awayX + awayZ * awayZ > closest * closest * SAFE) continue;
+        const distance = Math.hypot(awayX, awayZ);
+        if (distance >= closest) continue;
+        closest = distance;
+        from = starts[i - 1];
+        along = t;
+        side = (z - az) * dx - (x - ax) * dz;
       }
     }
-    return best;
+    return { s: from + along, distance: closest, offset: Math.sign(side || 1) * closest };
+  }
+
+  /** Whether some of the path may lie within `reach` metres of (x, z). */
+  mayReach(x: number, z: number, reach: number): boolean {
+    const [minX, minZ, maxX, maxZ] = this.bounds;
+    return x > minX - reach && x < maxX + reach && z > minZ - reach && z < maxZ + reach;
   }
 
   /** Distances along the path, at most `step` apart, that include both ends and every corner in between. */

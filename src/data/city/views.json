@@ -1,35 +1,53 @@
 {
   "spawn": {
-    "name": "Archaeology Museum",
+    "name": "Archaeology Museum", "nameTr": "Arkeoloji Müzesi",
     "player": { "x": -22.5, "z": 148.5, "rotDeg": 186 },
     "car": { "x": -13.9, "z": 152.6, "rotDeg": -88 },
     "cameraDeg": 0
   },
   "otherStarts": [
     {
-      "name": "Cultural Center",
+      "name": "Cultural Center", "nameTr": "Kültür Merkezi",
       "player": { "x": 733.0, "z": -276.9, "rotDeg": 233.5 },
       "car": { "x": 740.9, "z": -281.6, "rotDeg": -36.5 },
       "cameraDeg": 53.5
     },
     {
-      "name": "Airport",
+      "name": "Airport", "nameTr": "Havalimanı",
       "player": { "x": 2484, "z": -1325.5, "rotDeg": 180 },
       "car": { "x": 2494, "z": -1317.6, "rotDeg": -90 },
       "cameraDeg": 0
     },
     {
-      "name": "Forum Mersin",
+      "name": "Forum Mersin", "nameTr": "Forum Mersin",
       "player": { "x": -379.6, "z": 116.2, "rotDeg": 201.3 },
       "car": { "x": -370.2, "z": 116.9, "rotDeg": -68.7 },
       "cameraDeg": 21.3
     },
     {
-      "name": "Yenişehir Fair Center",
+      "name": "Yenişehir Fair Center", "nameTr": "Yenişehir Fuar Merkezi",
       "player": { "x": -1374.6, "z": 678.0, "rotDeg": 219.6 },
       "car": { "x": -1365.8, "z": 675.3, "rotDeg": -50.4 },
       "cameraDeg": 39.6
+    },
+    {
+      "name": "Kızkalesi", "nameTr": "Kızkalesi",
+      "player": { "x": -3379.5, "z": 2167.8, "rotDeg": 43 },
+      "car": { "x": -3385.9, "z": 2166.9, "rotDeg": -46.6 },
+      "cameraDeg": 223
+    },
+    {
+      "name": "Çamlıyayla", "nameTr": "Çamlıyayla",
+      "player": { "x": -286, "z": -2927.5, "rotDeg": 135 },
+      "car": { "x": -287, "z": -2919.6, "rotDeg": -137.8 },
+      "cameraDeg": -45
     }
+  ],
+  "title": [
+    { "name": "Sahil Yolu", "cam": [-120, 215, 360], "look": [400, 0, -340], "move": [70, -14, -30] },
+    { "name": "Kızkalesi", "cam": [-3262, 11, 2300], "look": [-3193.7, 9, 2347.8], "move": [-12, 3, 10] },
+    { "name": "Metropol", "cam": [816.5, 34, -716.1], "look": [672, 74, -630], "move": [-6, 16, 22] },
+    { "name": "Mersin Marina", "cam": [-790, 40, 650], "look": [-880, 4, 512], "move": [-38, 6, 0] }
   ],
   "shots": {
     "sahil": {
@@ -469,16 +487,32 @@
       "look": [-3, 4, 21]
     },
     "suphi-corner": {
-      "cam": [-30, 5, -3],
-      "look": [-49, 3.6, -15]
+      "cam": [-53, 6, -41],
+      "look": [-37, 3.6, -62]
+    },
+    "sokak-1641": {
+      "cam": [-52, 13, -36],
+      "look": [10, 0, -66]
+    },
+    "sokak-1641-inonu": {
+      "cam": [139, 11, -114],
+      "look": [100, 0, -97]
+    },
+    "mufide-ilhan-park": {
+      "cam": [47, 9, -76],
+      "look": [57, 0.5, -106]
+    },
+    "tutku-kafe": {
+      "cam": [-17, 7, -51.5],
+      "look": [-16, 3.4, -66]
     },
     "rustem-spor": {
-      "cam": [-55, 2.6, -62.5],
-      "look": [-66, 2.2, -56]
+      "cam": [-4, 2.4, -58],
+      "look": [-9, 2.4, -68]
     },
     "serhat-emlak": {
-      "cam": [-70, 2.6, -90],
-      "look": [-79, 2.4, -77]
+      "cam": [4, 2.8, -64.5],
+      "look": [6.5, 3, -74]
     },
     "ferhat-bufe": {
       "cam": [147, 1.8, -49],
@@ -511,6 +545,206 @@
     "starmucks": {
       "cam": [-303, 3.5, 56],
       "look": [-284, 3.2, 48]
+    },
+    "icel-sports": {
+      "cam": [-1980, 34, 1783],
+      "look": [-2008, 0, 1731]
+    },
+    "harbor-factories": {
+      "cam": [1462, 26, -968],
+      "look": [1522, 2, -900]
+    },
+    "kizkalesi": {
+      "cam": [-3452, 20, 2168],
+      "look": [-3290, 0, 2270]
+    },
+    "kizkalesi-castle": {
+      "cam": [-3262, 14, 2300],
+      "look": [-3207, 5, 2360]
+    },
+    "camliyayla": {
+      "cam": [-215, 24, -2880],
+      "look": [-330, 4, -2935]
+    },
+    "namrun": {
+      "cam": [-478, 15, -3006],
+      "look": [-590, 34, -2720]
+    },
+    "campus": {
+      "cam": [-1922, 17, 48],
+      "look": [-1988, 3, 26]
+    },
+    "car-dealer": {
+      "cam": [-2632, 9, 1726],
+      "look": [-2652, 2, 1692]
+    },
+    "akbelen-roundabout": {
+      "cam": [430, 34, -805],
+      "look": [476, 0, -872]
+    },
+    "kuvayi-roundabout": {
+      "cam": [522, 32, -900],
+      "look": [568, 0, -939]
+    },
+    "overpass-ataturk": {
+      "cam": [828, 4.5, -974],
+      "look": [862, 5.5, -981.8]
+    },
+    "mezitli-shops": {
+      "cam": [-2125, 10, 1322],
+      "look": [-2180, 2, 1338]
+    },
+    "mezitli-starmucks": {
+      "cam": [-2172, 5, 1376],
+      "look": [-2208, 3, 1364]
+    },
+    "kizkalesi-hotels": {
+      "cam": [-3258, 9, 1984],
+      "look": [-3310, 8, 2020]
+    },
+    "kizkalesi-kiosk": {
+      "cam": [-3376, 3.4, 2214],
+      "look": [-3389, 1.8, 2207]
+    },
+    "camliyayla-town-hall": {
+      "cam": [-265.5, 3, -2897.5],
+      "look": [-250, 2.7, -2903.5]
+    },
+    "camliyayla-quote": {
+      "cam": [-293, 3.4, -2938],
+      "look": [-281, 2, -2946]
+    },
+    "kizkalesi-market": {
+      "cam": [-3361.5, 2.8, 2132.5],
+      "look": [-3365, 1.5, 2123]
+    },
+    "camliyayla-restaurant": {
+      "cam": [-364.3, 6, -2978.9],
+      "look": [-372.2, 1.6, -2962.6]
+    },
+    "camliyayla-sikma": {
+      "cam": [-302.3, 2.6, -2919.4],
+      "look": [-304.7, 1.4, -2915.3]
+    },
+    "camliyayla-melon": {
+      "cam": [-272, 2.6, -2885.5],
+      "look": [-275.3, 1.2, -2881.1]
+    },
+    "liman-overpass": {
+      "cam": [1161.5, 2.2, -735],
+      "look": [1187, 4.5, -756]
+    },
+    "tsg-lisesi": {
+      "cam": [684, 6, -548],
+      "look": [684, 3, -580]
+    },
+    "yasam-hospital": {
+      "cam": [-408, 14, -150],
+      "look": [-376, 7, -178]
+    },
+    "dugun-salonu": {
+      "cam": [386.8, 2.9, -1412.5],
+      "look": [379.1, 2, -1404.4]
+    },
+    "mobilya": {
+      "cam": [-632.4, 2.9, 228.3],
+      "look": [-639.4, 2, 219.8]
+    },
+    "avize": {
+      "cam": [-1236.8, 2.9, 576.4],
+      "look": [-1246.1, 2, 570.5]
+    },
+    "bakanlik": {
+      "cam": [-2262, 12, 1430],
+      "look": [-2222, 2, 1518]
+    },
+    "pub": {
+      "cam": [-574, 2.6, 289],
+      "look": [-566.5, 2.3, 278.5]
+    },
+    "pub-street": {
+      "cam": [-473, 5, 263],
+      "look": [-455.5, 3, 243.5]
+    },
+    "camliyayla-meadow": {
+      "cam": [-568.4, 2.6, -3021],
+      "look": [-588, 2, -3027]
+    },
+    "site-gate": {
+      "cam": [-829.4, 2.6, 33.2],
+      "look": [-835.3, 6, 2.0]
+    },
+    "site-akdeniz": {
+      "cam": [-899.6, 3.5, 83.2],
+      "look": [-894.6, 7, 116.4]
+    },
+    "site-limon": {
+      "cam": [-728.8, 5, -21.0],
+      "look": [-698.9, 7, 6.1]
+    },
+    "site-toros": {
+      "cam": [-1222.7, 30, 413.4],
+      "look": [-1263.1, 6, 387.5]
+    },
+    "cadde-13": {
+      "cam": [-1150.6, 6.5, -149.8],
+      "look": [-1092.1, 0, -189.6]
+    },
+    "cadde-13-inonu": {
+      "cam": [-539.6, 14, -614.9],
+      "look": [-495.6, 0, -669.4]
+    },
+    "kuvayi-milliye": {
+      "cam": [930, 26, -466],
+      "look": [850, 0, -575]
+    },
+    "kuvayi-milliye-kuzey": {
+      "cam": [420, 60, -1130],
+      "look": [250, 0, -1370]
+    },
+    "ciftciler": {
+      "cam": [805, 45, -960],
+      "look": [880, 0, -1200]
+    },
+    "cadde-17-aerial": {
+      "cam": [-960, 80, -880],
+      "look": [-1150, 0, -760]
+    },
+    "serhat-blok": {
+      "cam": [14, 7, -52],
+      "look": [6, 8, -76]
+    },
+    "cadde-17": {
+      "cam": [-1215.6, 6.5, -683.2],
+      "look": [-1168.8, 0, -736.5]
+    },
+    "cadde-17-cadde-34": {
+      "cam": [-1647.8, 14, -335.1],
+      "look": [-1701.9, 0, -292.7]
+    },
+    "sokak-1647": {
+      "cam": [-51.5, 4.5, -89.6],
+      "look": [-4.7, 1, -112.8]
+    },
+    "sokak-1647-inonu": {
+      "cam": [101.2, 12, -138.3],
+      "look": [42, 0, -130.6]
+    },
+    "yaya-yolu": {
+      "cam": [15.5, 3.4, -15.7],
+      "look": [5.0, 3.6, -39.5]
+    },
+    "yaya-yolu-1641": {
+      "cam": [-12.5, 6, -62.9],
+      "look": [2.9, 1.5, -40.9]
+    },
+    "library": {
+      "cam": [943.5, 6, -652],
+      "look": [952, 6, -614]
+    },
+    "yurtkur": {
+      "cam": [398, 13, -731],
+      "look": [447, 11, -706]
     }
   }
 }

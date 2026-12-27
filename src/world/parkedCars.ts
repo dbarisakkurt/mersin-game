@@ -8,7 +8,7 @@ import { addInstancedModelPlacements, placementCollider, type ModelPlacement } f
 import type { StreetCarBody } from './items/carShapes';
 import { buildStreetCar } from './items/streetCar';
 import { resolvePlacement, type Position } from './layout';
-import { pavementParking, streetParking } from './streetParking';
+import { blocksWalkway, kerbSpots, pavementParking } from './streetParking';
 
 export const PARKED_CAR_LABEL = 'park etmiş araba';
 
@@ -26,22 +26,23 @@ function plateOf(spot: number): string {
   return `33 ${letter(spot + 0.7)}${letter(spot + 5.3)} ${100 + Math.floor(seeded(spot * 2.3) * 900)}`;
 }
 
-export function parkedCarSpots(): Position[] {
+/** `number` decides the look of the car. */
+export function parkedCarSpots(): Array<Position & { number: number }> {
   const rows = models.parkedRows.flatMap((row) => {
     const { x, z, rotY } = resolvePlacement(row);
     return Array.from({ length: row.count }, (_, i): Position => ({
       x: x + i * row.gap * Math.cos(rotY), z: z - i * row.gap * Math.sin(rotY), rotY: rotY + ((i % 3) - 1) * 0.04 + (i % 4 === 2 ? Math.PI : 0),
     }));
   });
-  return [...rows, ...streetParking(), ...pavementParking()];
+  return [...rows, ...kerbSpots(), ...pavementParking()].map((spot, number) => ({ ...spot, number })).filter((spot) => !blocksWalkway(spot));
 }
 
 /** Adds the cars and returns their instanced meshes. */
 export function buildParkedCars(scene: THREE.Scene, colliders: BoxCollider[]): THREE.Object3D[] {
   const byBody = new Map<StreetCarBody, Array<ModelPlacement & { tint: string; plate: string }>>();
-  parkedCarSpots().forEach(({ x, z, rotY }, i) => {
-    const { body, paint } = pickCar(i * 1.7 + 0.31);
-    byBody.set(body, [...(byBody.get(body) ?? []), { x, y: 0.02, z, scale: 1, rotY, tint: paint, plate: plateOf(i) }]);
+  parkedCarSpots().forEach(({ x, z, rotY, number }) => {
+    const { body, paint } = pickCar(number * 1.7 + 0.31);
+    byBody.set(body, [...(byBody.get(body) ?? []), { x, y: 0.02, z, scale: 1, rotY, tint: paint, plate: plateOf(number) }]);
   });
   const before = scene.children.length;
   for (const [body, placements] of byBody) {

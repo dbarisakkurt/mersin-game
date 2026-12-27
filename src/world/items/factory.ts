@@ -3,6 +3,7 @@ import type { BoxCollider, BuildingFootprint } from '../../types';
 import { buildTree } from '../trees';
 import { addBoxCollider, addFlagpole, collapseByMaterial, createTextTexture, partBox, partCylinder, partPanel } from './common';
 import { buildParkedCar } from './parkedCar';
+import { litWindows } from '../night';
 
 const HALL = { width: 72, depth: 38, height: 9, x: -14, z: -14 };
 const OFFICE = { width: 22, depth: 13, height: 7.4, x: 41, z: 13 };
@@ -66,7 +67,7 @@ export function buildFactory(scene: THREE.Object3D, width: number, depth: number
   const roof = new THREE.MeshStandardMaterial({ color: 0x9aa3a6, roughness: 0.55, metalness: 0.35 });
   const steel = new THREE.MeshStandardMaterial({ color: 0xc4cacd, roughness: 0.32, metalness: 0.65 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x24292c, roughness: 0.75 });
-  const glass = new THREE.MeshStandardMaterial({ color: 0x35525f, roughness: 0.15, metalness: 0.5 });
+  const glass = litWindows(new THREE.MeshStandardMaterial({ color: 0x35525f, roughness: 0.15, metalness: 0.5 }));
   const shutter = new THREE.MeshStandardMaterial({ color: 0x7b878c, roughness: 0.6, metalness: 0.3 });
   const white = new THREE.MeshStandardMaterial({ color: 0xf3f1ea, roughness: 0.6 });
   const red = new THREE.MeshStandardMaterial({ color: 0xb8322a, roughness: 0.6 });

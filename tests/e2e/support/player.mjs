@@ -7,8 +7,15 @@ export const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export function usePlayer() {
   const session = {
     game: undefined,
-    play: async () => {
-      await session.game.role('play').click();
+    /** Starts a new game; `start` is the name of another starting point. */
+    play: async (start) => {
+      const { game } = session;
+      await game.role('menu-new-game').click();
+      await game.role('character-next').click();
+      if (start) await game.role('start-point').getByLabel(start).check({ force: true });
+      await game.role('play').click();
+      // Away from the minimap, which lights up under the pointer
+      await game.page.mouse.move(480, 340);
       await session.game.step(0.5);
     },
     /** The car waits south-east of the player; the camera faces north. */
@@ -16,6 +23,11 @@ export function usePlayer() {
       for (let i = 0; i < 20 && !(await session.game.isShown('prompt')); i++) {
         await session.game.hold(['KeyS', 'KeyD'], 0.25);
       }
+    },
+    /** E: into the car next to the player, which takes a moment, or out of it. */
+    useCar: async () => {
+      await session.game.tap('KeyE');
+      await session.game.step(2);
     },
     /** Puts the car on the first of some [x, z] points and steers it along the others, without other traffic. */
     drive: (route) => session.game.page.evaluate((points) => {

@@ -1,13 +1,14 @@
-import { props } from '../../data/city';
+import { props, villages } from '../../data/city';
 import type { TreeRowId } from '../../data/city/types';
 import { nearCrosswalk } from '../crosswalks';
 import { CORNICHE_STRIPS, landmarkPosition, OPEN_GROUNDS, resolvePlacement, SITE_PLOTS } from '../layout';
 import { buildTree } from '../props';
 import { nearOverpass } from '../overpass';
-import { plotContains } from '../plots';
+import { plotContains, toLocal } from '../plots';
 import { COAST, MAIN_ROADS, onRoad, RIVER, RIVER_WIDTH, ROADS } from '../roadNetwork';
 import { nearTrafficSign } from '../trafficSigns';
 import type { TreeSpecies } from '../trees';
+import { VILLAGE_HOUSES } from '../villages';
 import { cornicheIsClear } from './coast';
 import type { CityContext } from './place';
 import { BRIDGES, MEDIANS, stretches } from './roads';
@@ -38,8 +39,22 @@ const SQUARE = (() => {
   return COAST.project(x, z).s;
 })();
 
-const isClear = (s: number): boolean =>
+/** Whether nothing is built on the lawn of the seafront `s` metres along the shore. */
+export const isClearLawn = (s: number): boolean =>
   cornicheIsClear(s, 5) && CORNICHE_CLEARINGS.every(([at, half]) => Math.abs(s - at) > half + 1.5) && Math.abs(s - SQUARE) > 27;
+
+const VILLAGE_SHOPS = VILLAGE_HOUSES.filter(({ named }) => named);
+/** Whether a tree would hide the sign of a shop or hotel in the villages. */
+const hidesVillageShop = (x: number, z: number): boolean =>
+  VILLAGE_SHOPS.some((shop) => {
+    const local = toLocal(shop, x, z);
+    return Math.abs(local.x) < shop.width / 2 + 1 && local.z > 0 && local.z < shop.depth / 2 + 12;
+  });
+
+/** Whether a tree at the kerb would stand in front of a street seller in the villages. */
+const VILLAGE_ROADS = new Set(villages.villages.flatMap(({ roads }) => roads));
+const VILLAGE_STANDS = props.foodStands.filter(({ on }) => on !== undefined && VILLAGE_ROADS.has(on)).map(resolvePlacement);
+const hidesStand = (x: number, z: number): boolean => VILLAGE_STANDS.some((stand) => Math.hypot(stand.x - x, stand.z - z) < 7);
 
 /** Trees in the medians, along the avenues and side streets, and in the seafront park. */
 export function plantTrees({ scene, colliders }: CityContext): void {
@@ -68,7 +83,7 @@ export function plantTrees({ scene, colliders }: CityContext): void {
           const { x, z } = road.path.beside(s, offset);
           // The inside of a sharp bend can be back on the asphalt
           if (onRoad(x, z, 0.7) || OPEN_GROUNDS.some((plot) => plotContains(plot, x, z))) continue;
-          if (nearCrosswalk(x, z, 1) || nearTrafficSign(x, z)) continue;
+          if (nearCrosswalk(x, z, 1) || nearTrafficSign(x, z) || hidesVillageShop(x, z) || hidesStand(x, z)) continue;
           plant(pickSpecies('avenue', i + (side > 0 ? 1 : 0)), x, z);
         }
       }
@@ -77,7 +92,7 @@ export function plantTrees({ scene, colliders }: CityContext): void {
 
   const { lawn, promenade } = CORNICHE_STRIPS;
   for (let s = 0, i = 0; s < COAST.length; s += 15, i++) {
-    if (!isClear(s)) continue;
+    if (!isClearLawn(s)) continue;
     const at = (inland: number): { x: number; z: number } => COAST.beside(s, -inland);
     const shade = at(lawn.offset + 6 - (i % 3) * 4);
     plant(pickSpecies('cornicheLawn', i), shade.x, shade.z);

@@ -1,4 +1,4 @@
-/** Both races of the missions, driven along the route the game shows. */
+/** All races and deliveries of the missions, driven along the route the game shows. */
 import { expect, it } from 'vitest';
 import { missions } from '../../src/data/city/index.ts';
 import { findRoute, laneAt } from '../../src/systems/navigation.ts';
@@ -6,11 +6,11 @@ import { usePlayer } from './support/player.mjs';
 
 const session = usePlayer();
 
-it.each(missions.races)('can win the race $from.name → $to.name in time, without getting stuck', async ({ id, from, to, seconds }) => {
+it.each([...missions.races, ...missions.deliveries])('can get from $from.name to $to.name in time, without getting stuck', async ({ id, from, to, seconds }) => {
   const { game } = session;
   await session.play();
   await session.walkToCar();
-  await game.tap('KeyE');
+  await session.useCar();
   await game.page.evaluate(({ x, z }) => {
     window.__mersin.car.position.set(x, 0, z);
     window.__mersin.car.speed = 0;

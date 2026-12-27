@@ -1,5 +1,6 @@
 /** English street names for the map and the navigation, and the short Turkish ones on the signs in the city. */
 import streetNames from '../data/city/streetNames.json';
+import { getLanguage } from '../systems/language';
 
 const words: Readonly<Record<string, string>> = streetNames.words;
 const signs: Readonly<Record<string, string>> = streetNames.signs;
@@ -20,6 +21,9 @@ export function englishStreetName(label: string): string {
   const name = parts.slice(0, -1).join(' ');
   return `${/^\d+\.?$/.test(name) ? ordinal(parseInt(name, 10)) : name} ${kind}`;
 }
+
+/** For the map and the navigation, in the language of the menus. */
+export const streetName = (label: string): string => (getLanguage() === 'tr' ? label : englishStreetName(label));
 
 /** What a street sign says: names that are too long for it are shortened as people do, "GMK Bulvarı". */
 export const signStreetName = (label: string): string => signs[label] ?? label;

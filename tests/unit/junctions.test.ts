@@ -7,10 +7,12 @@ import { keepCameraClear } from '../../src/systems/underpassCamera';
 import { instructionText } from '../../src/ui/navPanel';
 import { CITY_SHOPS } from '../../src/world/cityBlocks';
 import { EXITS, routeOn, turnsAt } from '../../src/world/junctions';
-import { LANDMARK_PLOTS, laneOffsets, SITE_PLOTS, TRAFFIC_SIGNALS } from '../../src/world/layout';
+import { LANDMARK_PLOTS, laneOffsets, signalReach, SITE_PLOTS, TRAFFIC_SIGNALS } from '../../src/world/layout';
+import { OVERPASSES } from '../../src/world/overpass';
 import { plotsOverlap, plotToPath, type Plot } from '../../src/world/plots';
-import { MAIN_JUNCTIONS, onRoad, roadById, ROUNDABOUTS } from '../../src/world/roadNetwork';
+import { MAIN_JUNCTIONS, onRoad, roadById, ROADS, ROUNDABOUTS } from '../../src/world/roadNetwork';
 import { floorHeight, isBelowDeck, laneHeight, trenchHeight, UNDERPASSES } from '../../src/world/underpass';
+import { seedRandom } from './support';
 
 const sokak = roadById('1314-sokak');
 const gmk = roadById('gmk');
@@ -27,7 +29,10 @@ beforeAll(() => {
   });
   vi.stubGlobal('document', { createElement: () => ({ width: 0, height: 0, getContext: () => context }) });
 });
-afterAll(() => vi.unstubAllGlobals());
+afterAll(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 const plotOf = (id: string): Plot => {
   const plot = [...LANDMARK_PLOTS, ...SITE_PLOTS].find((candidate) => candidate.id === id);
@@ -37,6 +42,8 @@ const plotOf = (id: string): Plot => {
 
 /** Traffic around a point; `check` sees every car after every step. */
 function watch(focus: { x: number; z: number }, seconds: number, check: (cars: TrafficSystem['positions'], boxes: Plot[], time: number) => void): void {
+  // With this traffic, two cars at Abide once waited for each other for two minutes
+  seedRandom(1085);
   const traffic = new TrafficSystem(new THREE.Scene(), focus);
   const player = { x: focus.x + 35, z: focus.z + 45, y: 0 };
   for (let time = 0; time < seconds; time += DT) {
@@ -158,6 +165,55 @@ describe('Abide Kavşağı', () => {
   });
 });
 
+describe('roundabouts with lights on GMK Bulvarı', () => {
+  const lit = ROUNDABOUTS.filter(({ lights }) => lights);
+
+  it('stand at Akbelen Bulvarı and Kuvayi Milliye Caddesi, with the stop lines outside the ring', () => {
+    expect(lit.map(({ roads, arms }) => [...roads, arms.length])).toEqual([['gmk', 's-17', 3], ['gmk', 'kuvayi-milliye', 4]]);
+    for (const { x, z, outer, roads } of lit) {
+      const signal = TRAFFIC_SIGNALS.find((candidate) => Math.hypot(candidate.x - x, candidate.z - z) < 1);
+      if (!signal) return expect.fail(`no lights at ${roads.join()}`);
+      for (const road of [signal.a, signal.b]) expect(signalReach(signal, road)).toBeGreaterThan(outer + 5);
+    }
+  });
+
+  it.each(lit.map((each) => [each.id, each] as const))('%s is driven round without crossing the island or getting stuck', (_, each) => {
+    let round = 0;
+    let touching = 0;
+    let checks = 0;
+    let longest = 0;
+    const still = new Map<number, number>();
+    watch(each, 200, (cars, boxes) => cars.forEach((car, i) => {
+      const away = Math.hypot(car.x - each.x, car.z - each.z);
+      expect(away).toBeGreaterThan(each.inner);
+      still.set(i, car.speed < 0.3 && away < 90 && !car.hazard ? (still.get(i) ?? 0) + DT : 0);
+      longest = Math.max(longest, still.get(i)!);
+      if (away > each.outer + 12) return;
+      if (away < each.outer) round++;
+      checks++;
+      if (boxes.some((box, k) => k !== i && plotsOverlap(boxes[i], box))) touching++;
+    }));
+    expect(round).toBeGreaterThan(500);
+    expect(touching / checks).toBeLessThan(0.02);
+    expect(longest).toBeLessThan(50);
+  }, 30000);
+
+  it('have a footbridge on GMK Bulvarı east of Çiftçiler Caddesi with the words of Atatürk', () => {
+    const bridge = OVERPASSES.find(({ id }) => id === 'yurttaBaris');
+    if (!bridge) return expect.fail('no footbridge');
+    expect(bridge.text).toBe('Yurtta Barış, Dünyada Barış');
+    expect(bridge.by).toBe('K. Atatürk');
+    const corners = ROADS.filter(({ label }) => label === 'Çiftçiler Cd.')
+      .flatMap(({ path }) => path.points.map(([x, z]) => gmk.path.project(x, z)))
+      .filter(({ distance }) => distance < 2)
+      .map(({ s }) => s);
+    expect(corners.length).toBeGreaterThan(0);
+    const east = gmk.path.project(bridge.x, bridge.z).s - Math.max(...corners);
+    expect(east).toBeGreaterThan(20);
+    expect(east).toBeLessThan(80);
+  });
+});
+
 describe('Tulumba Kavşağı', () => {
   const along = (s: number, across = 0): [number, number] => [underpass.x + underpass.dx * s - underpass.dz * across, underpass.z + underpass.dz * s + underpass.dx * across];
 
@@ -169,9 +225,9 @@ describe('Tulumba Kavşağı', () => {
     for (let s = -underpass.reach; s < underpass.reach; s += 1) {
       expect(Math.abs(floorHeight(underpass, s + 1) - floorHeight(underpass, s))).toBeLessThan(0.12);
     }
-    // İnönü runs straight there, and no other street meets the ramps
+    // İnönü runs straight there, and only 1641. Sokak comes out beside a ramp, for turns to the right (sokak1641.test.ts)
     for (let s = -underpass.reach; s <= underpass.reach; s += 5) expect(underpass.under.path.project(...along(s)).distance).toBeLessThan(0.3);
-    for (const { s, separated } of EXITS.get(underpass.under) ?? []) if (!separated) expect(Math.abs(s - underpass.sUnder)).toBeGreaterThan(underpass.reach);
+    for (const { s, other, separated } of EXITS.get(underpass.under) ?? []) if (!separated && other.id !== '1641-sokak') expect(Math.abs(s - underpass.sUnder)).toBeGreaterThan(underpass.reach);
   });
 
   it('keeps those on the bridge up and those below it down', () => {
@@ -251,7 +307,8 @@ describe('Tulumba Kavşağı', () => {
   });
 
   it('keeps the other junctions of the main roads lit', () => {
-    const unlit = MAIN_JUNCTIONS.filter(({ a, b, x, z }) => a.width + b.width > 36 && !TRAFFIC_SIGNALS.some((signal) => Math.hypot(signal.x - x, signal.z - z) < 1));
+    // The roads out of town only carry on from the end of another one
+    const unlit = MAIN_JUNCTIONS.filter(({ a, b, x, z }) => !b.setting && a.width + b.width > 36 && !TRAFFIC_SIGNALS.some((signal) => Math.hypot(signal.x - x, signal.z - z) < 1));
     expect(unlit.length).toBeLessThan(6);
   });
 });

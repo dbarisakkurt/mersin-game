@@ -46,7 +46,7 @@ export function drawDestination(ctx: CanvasRenderingContext2D, x: number, y: num
   ctx.restore();
 }
 
-export const MISSION_COLORS: Readonly<Record<MissionPin['kind'], string>> = { start: '#ff6a3d', finish: '#3ddc6b' };
+export const MISSION_COLORS: Readonly<Record<MissionPin['kind'], string>> = { start: '#ff6a3d', delivery: '#e05ad0', finish: '#3ddc6b' };
 
 /** Stars where a race begins or ends; `size` is the radius of a star. */
 export function drawMissionPins(ctx: CanvasRenderingContext2D, toScreen: ToScreen, pins: readonly MissionPin[], size: number): void {

@@ -249,7 +249,7 @@ const clothMaterial = (): THREE.MeshStandardMaterial => new THREE.MeshStandardMa
 
 /** Makes a panel show one piece of that picture. */
 function cut(mesh: THREE.Mesh, { x, y, w, h }: Piece): void {
-  const uv = (mesh.geometry as THREE.BufferGeometry).getAttribute('uv');
+  const uv = mesh.geometry.getAttribute('uv');
   for (let i = 0; i < uv.count; i++) uv.setXY(i, (x + uv.getX(i) * w) / CLOTH_SIZE, 1 - (y + (1 - uv.getY(i)) * h) / CLOTH_SIZE);
 }
 

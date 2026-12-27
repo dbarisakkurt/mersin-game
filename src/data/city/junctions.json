@@ -1,20 +1,29 @@
 {
   "roundabouts": [
-    { "id": "abide", "name": "Abide Roundabout", "roads": ["inonu", "istiklal"], "x": 1064, "z": -630, "radius": 28, "width": 13 }
+    { "id": "abide", "name": "Abide Roundabout", "roads": ["inonu", "istiklal"], "x": 1064, "z": -630, "radius": 28, "width": 13 },
+    { "id": "akbelen", "name": "Akbelen Roundabout", "roads": ["gmk", "s-17"], "x": 471.6, "z": -868, "radius": 24, "width": 13, "lights": true },
+    { "id": "kuvayiMilliye", "name": "Kuvayi Milliye Roundabout", "roads": ["gmk", "kuvayi-milliye"], "x": 564.5, "z": -935.1, "radius": 24, "width": 13, "lights": true }
   ],
   "underpasses": [
     { "id": "tulumba", "name": "TULUMBA KAVŞAĞI", "under": "inonu", "over": "gmk", "x": 179, "z": -71, "depth": 5.3, "flat": 32, "ramp": 72 }
   ],
   "overpasses": [
-    { "id": "egemenlik", "text": "Egemenlik ulusundur", "road": "gmk", "x": 105, "z": -45 }
+    { "id": "egemenlik", "text": "Egemenlik ulusundur", "road": "gmk", "x": 105, "z": -45 },
+    { "id": "yurttaBaris", "text": "Yurtta Barış, Dünyada Barış", "by": "K. Atatürk", "road": "gmk", "x": 862, "z": -981.8 },
+    { "id": "ogunCalisGuven", "text": "Türk; öğün, çalış, güven!", "road": "inonu", "x": 1189, "z": -760.4 }
   ],
   "bikeLanes": [
-    { "road": "silifke", "side": "right", "from": [737, -419], "to": [809, -543], "width": 1.5 }
+    { "road": "silifke", "side": "right", "from": [737, -419], "to": [809, -543], "width": 1.5 },
+    { "road": "cadde-13", "side": "both", "from": [-1661, 76], "to": [-496, -669], "width": 1.6, "crossings": true },
+    { "road": "cadde-17", "side": "both", "from": [-900, -961], "to": [-1702, -293], "width": 1.6, "crossings": true }
   ],
   "withoutLights": [
     { "roads": ["gmk", "silifke"], "x": 200, "z": -79 }
   ],
   "extraArms": [
-    { "roads": ["gmk", "1314-sokak"], "joins": "cadde-16" }
+    { "roads": ["gmk", "1314-sokak"], "joins": "cadde-16" },
+    { "roads": ["inonu", "s-16"], "joins": "cadde-13" },
+    { "roads": ["inonu", "s-35"], "joins": "cadde-17" },
+    { "roads": ["cadde-34", "s-19"], "joins": "cadde-17" }
   ]
 }

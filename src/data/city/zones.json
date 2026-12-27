@@ -12,6 +12,8 @@
     {"label": "Eski Belediye Binası", "x": 811.7, "z": -415.6, "radius": 26},
     {"label": "Atatürk Evi Müzesi", "x": 788.8, "z": -445.2, "radius": 20},
     {"label": "Ulu Cami", "x": 851, "z": -483.6, "radius": 32},
+    {"label": "Mersin İl Halk Kütüphanesi", "x": 953, "z": -609.9, "radius": 30},
+    {"label": "Yurtkur Mersin Müdürlüğü", "x": 452.4, "z": -708.4, "radius": 34},
     {"label": "Mersin Garı", "x": 939.1, "z": -691.9, "radius": 75},
     {"label": "Mersin Marina", "x": -852.5, "z": 547.5, "radius": 135},
     {"label": "Mersin Limanı", "x": 1378.7, "z": -730.7, "radius": 150},
@@ -22,16 +24,28 @@
     {"label": "Meyve Suyu Fabrikası", "x": 1915, "z": -1116, "radius": 60},
     {"label": "Mersin Tevfik Sırrı Gür Stadı", "x": -1849.7, "z": -1316.7, "radius": 70},
     {"label": "Mersin Üniversitesi", "x": -1885, "z": -10, "radius": 62},
-    {"label": "Mersin Şehir Hastanesi", "x": 203, "z": -1475.7, "radius": 45},
+    {"label": "Mersin Üniversitesi • Kampüs", "x": -1982, "z": 25, "radius": 60},
+    {"label": "Toroslar Devlet Hastanesi", "x": 203, "z": -1475.7, "radius": 45},
+    {"label": "Forum Yaşam Hastanesi", "x": -375.6, "z": -176.4, "radius": 38},
+    {"label": "Tevfik Sırrı Gür Lisesi", "x": 688.1, "z": -592.1, "radius": 42},
     {"label": "Akbelen Şehir Mezarlığı", "x": 26, "z": -1274, "radius": 85},
     {"label": "Tuval Evleri", "x": -127, "z": -1375, "radius": 60},
+    {"label": "Portakal Çiçeği Sitesi", "x": -829.1, "z": -9.4, "radius": 34},
+    {"label": "Akdeniz Park Sitesi", "x": -899.9, "z": 125.8, "radius": 34},
+    {"label": "Limon Bahçesi Sitesi", "x": -694.9, "z": 5.6, "radius": 34},
+    {"label": "Toros Konakları Sitesi", "x": -1263.1, "z": 387.5, "radius": 34},
     {"label": "İçel Anadolu Lisesi", "x": -2024, "z": 1712, "radius": 52},
     {"label": "Mersin Deniz Feneri", "x": 519.7, "z": 33.2, "radius": 20},
     {"label": "İsmet İnönü Park", "x": 454, "z": -41, "radius": 42},
+    {"label": "Müfide İlhan Parkı", "x": 55.4, "z": -103.6, "radius": 22},
     {"label": "Noax Hotel", "x": 369, "z": -245, "radius": 24},
     {"label": "Mersin Otogarı", "x": -281.2, "z": -1732.9, "radius": 40},
     {"label": "Yenişehir Fuar Merkezi", "x": -1391.8, "z": 657.2, "radius": 46},
-    {"label": "Mersin Cimnastik Salonu", "x": -1494.8, "z": 49.8, "radius": 46}
+    {"label": "Mersin Cimnastik Salonu", "x": -1491.6, "z": 57.5, "radius": 46},
+    {"label": "Kızkalesi • Deniz Kalesi", "x": -3205, "z": 2362, "radius": 70},
+    {"label": "Korykos Kalesi", "x": -3122, "z": 2056, "radius": 42},
+    {"label": "Çamlıyayla Belediyesi", "x": -248.5, "z": -2900.3, "radius": 17},
+    {"label": "Namrun Kalesi • Çamlıyayla", "x": -610, "z": -2690, "radius": 170}
   ],
   "districts": [
     {"label": "Viranşehir • Mezitli", "x": -1950, "z": 1300},
@@ -52,6 +66,11 @@
     {"label": "Mahmudiye • Akdeniz", "x": 850, "z": -560},
     {"label": "Çay • Akdeniz", "x": 750, "z": -1050},
     {"label": "Serbest Bölge • Akdeniz", "x": 1350, "z": -950},
-    {"label": "Tarsus Ovası", "x": 2000, "z": -1200}
+    {"label": "Tarsus Ovası", "x": 2000, "z": -1200},
+    {"label": "Tece • Mezitli", "x": -2450, "z": 1620},
+    {"label": "Erdemli Sahili", "x": -2800, "z": 1790},
+    {"label": "Kızkalesi • Erdemli", "x": -3420, "z": 2130},
+    {"label": "Toros Dağları", "x": -330, "z": -2320},
+    {"label": "Çamlıyayla", "x": -330, "z": -2930}
   ]
 }

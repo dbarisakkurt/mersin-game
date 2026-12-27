@@ -3,9 +3,10 @@ import * as THREE from 'three';
 import type { BoxCollider, WorldBounds } from '../types';
 import { collide, stunSeconds, type CarMotion } from '../systems/carPhysics';
 import { resolveCircleCollisions } from '../systems/collision';
+import { BUS_DRIVER } from '../world/items/busCabin';
 import { drive, slide, standing, type DriveState } from '../systems/driving';
 import { CrashEffects } from './crashEffects';
-import { dentDepth, dentVehicle } from './damage';
+import { dentDepth, dentVehicle, repairVehicle } from './damage';
 import { buildDrivenVehicle, type DrivenVehicle } from './drivenVehicle';
 import { SkidMarks } from './skidMarks';
 import { OWN_CAR } from './vehicleSpecs';
@@ -124,6 +125,8 @@ export class CarEntity {
 
   public setDriverVisible(visible: boolean): void {
     this.driverVisible = visible;
+    const busDriver = this.vehicle.root.getObjectByName(BUS_DRIVER);
+    if (busDriver) busDriver.visible = visible;
     if (this.vehicle.headLightMat) this.vehicle.headLightMat.emissiveIntensity = visible ? 2.4 : 0.9;
   }
 
@@ -160,6 +163,11 @@ export class CarEntity {
   private settle(): void {
     this.group.position.copy(this.position);
     this.group.rotation.set(0, this.yaw, 0, 'YXZ');
+  }
+
+  public repair(): void {
+    repairVehicle(this.vehicle.bodyPivot);
+    this.damage = 0;
   }
 
   /** A new car of one's own, back where it stood. */

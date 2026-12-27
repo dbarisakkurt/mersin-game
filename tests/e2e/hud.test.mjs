@@ -53,6 +53,22 @@ describe('city map', () => {
     expect(await game.isShown('map-modal')).toBe(false);
   });
 
+  it('stops the traffic while it is open', async () => {
+    const { game } = session;
+    await session.play();
+    const cars = () => game.page.evaluate(() => window.__mersin.traffic.positions.map(({ x, z }) => [x, z]));
+    const running = await cars();
+    await game.step(1);
+    expect(await cars()).not.toEqual(running);
+    await game.tap('Tab');
+    const stopped = await cars();
+    await game.step(2);
+    expect(await cars()).toEqual(stopped);
+    await game.tap('Tab');
+    await game.step(1);
+    expect(await cars()).not.toEqual(stopped);
+  });
+
   it('closes with Escape, and Escape does not open it', async () => {
     const { game } = session;
     await session.play();
@@ -122,7 +138,7 @@ describe('navigation', () => {
     expect(await game.role('nav-detail').textContent()).toContain('Mersin Railway Station');
     expect(await routeObjects(game)).toBeGreaterThan(5);
     await session.walkToCar();
-    await game.tap('KeyE');
+    await session.useCar();
     await game.step(1);
     await expectToMatchBaseline(game.page, 'ui-navigation');
     await game.tap('KeyN');
@@ -182,17 +198,42 @@ describe('HUD', () => {
   it('toggles sound with the button and with M', async () => {
     const { game } = session;
     await session.play();
-    expect(await game.role('mute').textContent()).toBe('🔊');
+    expect(await game.role('mute').getAttribute('aria-pressed')).toBe('false');
     await game.role('mute').click();
     await game.step(0.05);
-    expect(await game.role('mute').textContent()).toBe('🔇');
+    expect(await game.role('mute').getAttribute('aria-pressed')).toBe('true');
     await game.tap('KeyM');
-    expect(await game.role('mute').textContent()).toBe('🔊');
+    expect(await game.role('mute').getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('shows keys, address and the name of the district at first, and then only the city', async () => {
+    const { game } = session;
+    await session.play();
+    expect(await game.isShown('controls')).toBe(true);
+    expect(await game.isShown('wallet')).toBe(false);
+    await game.step(2.5);
+    expect(await game.isShown('district')).toBe(true);
+    expect(await game.role('district').textContent()).toBe('PalmiyeYenişehir');
+    await game.step(8);
+    for (const role of ['controls', 'address', 'district', 'wallet']) expect(await game.isShown(role), role).toBe(false);
+  });
+
+  it('opens and closes the list of missions with J', async () => {
+    const { game } = session;
+    await session.play();
+    const isListed = () => game.role('mission-boxes').isVisible();
+    expect(await isListed()).toBe(false);
+    await game.tap('KeyJ');
+    expect(await isListed()).toBe(true);
+    await expectToMatchBaseline(game.page, 'ui-missions');
+    await game.tap('KeyJ');
+    expect(await isListed()).toBe(false);
   });
 
   it('keeps its panels on screen and apart at common window sizes', async () => {
     const { game } = session;
     await session.play();
+    await game.tap('KeyJ');
     for (const viewport of [
       { width: 1920, height: 1080 },
       { width: 1280, height: 720 },

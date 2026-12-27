@@ -22,7 +22,8 @@ export function placeTurned(city: CityContext, at: Position, build: (local: City
   const group = new THREE.Group();
   group.position.set(at.x, y, at.z);
   group.rotation.y = at.rotY;
-  group.add(...local.scene.children);
+  // Three.js reports an error when nothing is added
+  if (local.scene.children.length > 0) group.add(...local.scene.children);
   city.scene.add(group);
 
   const turned = <T extends { x: number; z: number; rotY?: number }>(area: T): T => ({

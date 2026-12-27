@@ -118,6 +118,21 @@
     {"tr": "Süt mısır, közde mısır!", "en": "Sweetcorn, grilled corn!"},
     {"tr": "Sıcak kestane!", "en": "Hot chestnuts!"}
   ],
+  "sikma": [
+    {"tr": "Sıcak sıkma, peynirli, patatesli!", "en": "Hot sıkma, with cheese or potato!"},
+    {"tr": "Börek yeni çıktı, buyurun!", "en": "Fresh börek, come and get it!"},
+    {"tr": "Yanına bir yayla ayranı?", "en": "A mountain ayran with that?"}
+  ],
+  "melon": [
+    {"tr": "Kesmece karpuz, bal bunlar bal!", "en": "Watermelons, cut to prove it, sweet as honey!"},
+    {"tr": "Kavun mis gibi kokuyor!", "en": "Just smell these melons!"},
+    {"tr": "Seç beğen al, kırmızı çıkmazsa para yok!", "en": "Take your pick, if it isn't red you don't pay!"}
+  ],
+  "grill": [
+    {"tr": "Köfteleri çevir, yanmasın!", "en": "Turn the meatballs before they burn!"},
+    {"tr": "Kendin pişirince başka oluyor!", "en": "It tastes better when you grill it yourself!"},
+    {"tr": "Mangal hazır, etleri getir!", "en": "The coals are ready, bring the meat!"}
+  ],
   "bread": [
     {"tr": "Ekmek yeni çıktı!", "en": "Fresh out of the oven!"},
     {"tr": "Sıcak pide, sıcak poğaça!", "en": "Hot pide, hot poğaça!"}
@@ -125,6 +140,61 @@
   "candy": [
     {"tr": "Buyurun, lokum ikram edelim!", "en": "Please, have a Turkish delight!"},
     {"tr": "Akide şekeri, taze taze!", "en": "Rock candy, freshly made!"}
+  ],
+  "paint": [
+    {"tr": "Hangi renk olsun, hemen karıştıralım!", "en": "Which colour? We'll mix it right away!"},
+    {"tr": "İç cephe boyasında indirim var!", "en": "Interior paint is on sale!"},
+    {"tr": "Fırça, rulo, hepsi burada!", "en": "Brushes, rollers, we have it all!"}
+  ],
+  "stationery": [
+    {"tr": "Defter, kalem, silgi lazım mı?", "en": "Need notebooks, pencils, erasers?"},
+    {"tr": "Fotokopi hemen hazır olur.", "en": "Your copies will be ready in no time."},
+    {"tr": "Okul çantaları yeni geldi!", "en": "The new school bags have arrived!"}
+  ],
+  "nuts": [
+    {"tr": "Fıstık yeni kavruldu, sıcak sıcak!", "en": "Pistachios freshly roasted, still hot!"},
+    {"tr": "Tadına bakın, almasanız da olur!", "en": "Have a taste, no need to buy!"},
+    {"tr": "Karışık kuruyemiş vereyim mi?", "en": "Shall I give you mixed nuts?"}
+  ],
+  "cakes": [
+    {"tr": "Yaş pastalarımız günlük!", "en": "Our cakes are baked daily!"},
+    {"tr": "Doğum günü pastası mı bakmıştınız?", "en": "Were you looking for a birthday cake?"},
+    {"tr": "Baklavadan bir dilim buyurun!", "en": "Please, have a slice of baklava!"}
+  ],
+  "flowers": [
+    {"tr": "Güller bu sabah geldi!", "en": "The roses came in this morning!"},
+    {"tr": "Size güzel bir buket yapalım!", "en": "Let us make you a nice bouquet!"},
+    {"tr": "Bir çiçek, bir gülümseme!", "en": "One flower, one smile!"}
+  ],
+  "iceCream": [
+    {"tr": "Buyurun, kaç top olsun?", "en": "Welcome, how many scoops?"},
+    {"tr": "Hakiki keçi sütünden dondurma!", "en": "Real goat's milk ice cream!"},
+    {"tr": "Limonlu mu, sakızlı mı?", "en": "Lemon or mastic?"}
+  ],
+  "parcels": [
+    {"tr": "Kargonuz yarın yerinde!", "en": "Your parcel will be there tomorrow!"},
+    {"tr": "Takip numaranızı alayım.", "en": "May I have your tracking number?"},
+    {"tr": "Kimliğinizi görebilir miyim?", "en": "May I see your ID?"}
+  ],
+  "tickets": [
+    {"tr": "Ankara, İstanbul, Antalya! Bilet var!", "en": "Ankara, Istanbul, Antalya! Tickets here!"},
+    {"tr": "Cam kenarı mı, koridor mu?", "en": "Window or aisle?"},
+    {"tr": "Otobüsünüz yarım saat sonra kalkıyor.", "en": "Your bus leaves in half an hour."}
+  ],
+  "wedding": [
+    {"tr": "Düğün, nişan, kına: hepsine yerimiz var!", "en": "Weddings, engagements, henna nights: we have room for all!"},
+    {"tr": "Yaz ayları doluyor, tarihinizi ayırtın!", "en": "The summer is filling up, book your date!"},
+    {"tr": "Gelinle damat birazdan gelir!", "en": "The bride and groom will be here soon!"}
+  ],
+  "furniture": [
+    {"tr": "Koltuk takımında indirim var!", "en": "Sofa sets are on sale!"},
+    {"tr": "Buyurun oturun, rahatlığına bakın!", "en": "Have a seat, see how comfortable it is!"},
+    {"tr": "Nakliye ve montaj bizden!", "en": "Delivery and assembly are on us!"}
+  ],
+  "lighting": [
+    {"tr": "Avizelerimiz yeni geldi, buyurun!", "en": "Our new chandeliers are in, come and see!"},
+    {"tr": "Salona mı, mutfağa mı bakmıştınız?", "en": "Is it for the living room or the kitchen?"},
+    {"tr": "LED ampul az yakar, çok yaşar!", "en": "LED bulbs use little and last long!"}
   ],
   "clothes": [
     {"tr": "Buyurun, içeride çeşit çok!", "en": "Come in, there's plenty more inside!"},
@@ -142,5 +212,25 @@
     {"tr": "Yürü be abi!", "en": "Move it, brother!"},
     {"tr": "Yolun ortasında durulur mu?", "en": "Who stops in the middle of the road?"},
     {"tr": "Hadi hadi, yeşil yandı!", "en": "Come on, the light is green!"}
+  ],
+  "football": [
+    {"tr": "GTA 6 efsane! Sizce bir gün Mersin'de geçen GTA tarzı bir oyun oynar mıyız?", "en": "GTA 6 is awesome! Do you think we'll ever get to play a GTA-like game set in Mersin?"}
+  ],
+  "marketSeller": [
+    {"tr": "Gel abla gel, domatese gel!", "en": "Come on over, get your tomatoes!"},
+    {"tr": "Portakal bal gibi, bal!", "en": "Oranges as sweet as honey!"},
+    {"tr": "Limon Mersin'in, ucuz ucuz!", "en": "Mersin lemons, nice and cheap!"},
+    {"tr": "Seçmece bunlar, seçmece!", "en": "Pick your own, pick your own!"}
+  ],
+  "marketCustomer": [
+    {"tr": "Kilosu ne kadar?", "en": "How much is a kilo?"},
+    {"tr": "İki kilo biber alayım.", "en": "Two kilos of peppers, please."},
+    {"tr": "Biraz indirim olmaz mı?", "en": "Any chance of a discount?"},
+    {"tr": "Bunlar taze mi?", "en": "Are these fresh?"}
+  ],
+  "sold": [
+    {"tr": "Afiyet olsun!", "en": "Enjoy your meal!"},
+    {"tr": "Buyurun, afiyet olsun!", "en": "Here you are, enjoy!"},
+    {"tr": "Yine bekleriz!", "en": "Come again!"}
   ]
 }

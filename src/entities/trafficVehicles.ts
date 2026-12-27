@@ -70,7 +70,7 @@ function buildCar(data: TrafficCarData): Shape {
 const SERVICE: Record<ServiceVehicle, { name: string; halfLength: number; halfWidth: number; paint: string; build: (root: THREE.Scene, data: VehicleData) => THREE.Group }> = {
   bus: {
     name: 'traffic-bus', halfLength: 5.8, halfWidth: 1.35, paint: '#e9ecec',
-    build: (root, { route, destination, plate }) => buildBus(root, 0, 0, -Math.PI / 2, undefined, route, destination, plate),
+    build: (root, { route, destination, plate, isEmpty }) => buildBus(root, 0, 0, -Math.PI / 2, undefined, route, destination, plate, isEmpty ? 'driver' : 'full'),
   },
   minivan: {
     name: 'traffic-minivan', halfLength: 2.6, halfWidth: 1, paint: '#e9ecec',

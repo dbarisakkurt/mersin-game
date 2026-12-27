@@ -20,7 +20,7 @@ export class GameAudio {
 
   private city: CityAudio | null = null;
 
-  private stepCooldown = 0;
+  private steps = 0;
   public muted = false;
   private unlocked = false;
 
@@ -125,7 +125,8 @@ export class GameAudio {
     /** Of the engine; below 1 for lorries and buses. */
     pitch: number;
     horn: boolean;
-    walking: boolean;
+    /** Goes up by one whenever a foot of the player comes down. */
+    steps: number;
     sprinting: boolean;
     seaProximity: number;
   }): void {
@@ -148,15 +149,8 @@ export class GameAudio {
     }
 
     // Footsteps
-    if (!params.inCar && params.walking) {
-      this.stepCooldown -= params.dt;
-      if (this.stepCooldown <= 0) {
-        this.playFootstep(params.sprinting);
-        this.stepCooldown = params.sprinting ? 0.27 : 0.41;
-      }
-    } else {
-      this.stepCooldown = 0.08;
-    }
+    if (params.steps !== this.steps && !params.inCar) this.playFootstep(params.sprinting);
+    this.steps = params.steps;
   }
 
   /** What the city around the player sounds like. */
@@ -178,6 +172,32 @@ export class GameAudio {
     gain.connect(this.masterGain);
     osc.start(now);
     osc.stop(now + 0.15);
+  }
+
+  /** The starter turns the engine over a few times before it catches. */
+  public playStarter(): void {
+    if (!this.ctx || !this.masterGain || this.muted) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const filter = this.ctx.createBiquadFilter();
+    const gain = this.ctx.createGain();
+    osc.type = 'sawtooth';
+    filter.type = 'lowpass';
+    filter.frequency.value = 900;
+    gain.gain.setValueAtTime(0.001, now);
+    for (let i = 0; i < 5; i++) {
+      const at = now + i * 0.085;
+      osc.frequency.setValueAtTime(92, at);
+      osc.frequency.linearRampToValueAtTime(128, at + 0.075);
+      gain.gain.setValueAtTime(0.15, at);
+      gain.gain.exponentialRampToValueAtTime(0.03, at + 0.08);
+    }
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.52);
   }
 
   /** `strength` from 0 to 1, `pan` from -1 on the left to 1 on the right. */

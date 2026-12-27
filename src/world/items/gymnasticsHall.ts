@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import type { CityContext } from '../build/place';
 import { addBoxCollider, addFlagpole, collapseByMaterial, createTextTexture, partBox, partCylinder, partPanel } from './common';
+import { litWindows } from '../night';
 
 const NAME = 'Mersin Cimnastik Salonu';
 const HALL_HEIGHT = 13;
@@ -64,7 +65,7 @@ export function buildGymnasticsHall(city: CityContext, width: number, depth: num
   const group = new THREE.Group();
   group.name = 'gymnastics-hall';
   const paint = (color: number, roughness = 0.85, metalness = 0): THREE.MeshStandardMaterial => new THREE.MeshStandardMaterial({ color, roughness, metalness });
-  const [wall, sheet, blueRoof, glass] = [paint(0xeeebe2), paint(0xdfe3e6, 0.5, 0.15), paint(0x9fcbd8, 0.7), paint(0x1f343d, 0.12, 0.45)];
+  const [wall, sheet, blueRoof, glass] = [paint(0xeeebe2), paint(0xdfe3e6, 0.5, 0.15), paint(0x9fcbd8, 0.7), litWindows(paint(0x1f343d, 0.12, 0.45), 0.5)];
   const [paving, metal, dark, lamp] = [paint(0xa9777a, 0.95), paint(0xaab3b9, 0.45, 0.4), paint(0x55524c, 0.95), paint(0xffffff, 0.4)];
   const colors = Object.fromEntries(Object.entries(PALETTE).map(([name, color]) => [name, paint(color, 0.6)])) as Record<Paint, THREE.MeshStandardMaterial>;
 

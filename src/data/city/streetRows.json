@@ -1,0 +1,27 @@
+[
+  {
+    "road": "kuvayi-milliye",
+    "sections": [
+      {"to": 180, "floors": [3, 6], "gap": [0.3, 1.5], "shops": 1, "canopies": 0.25},
+      {"to": 590, "floors": [5, 8], "gap": [0.3, 2], "shops": 0.9, "canopies": 0.05},
+      {"to": 860, "floors": [4, 7], "gap": [0.5, 4], "shops": 0.8, "canopies": 0.15},
+      {"to": 1120, "floors": [3, 5], "gap": [0.5, 5], "shops": 0.6, "canopies": 0.35},
+      {"to": 1290, "floors": [3, 4], "gap": [0.5, 7], "shops": 0.5, "canopies": 0.5}
+    ]
+  },
+  {
+    "road": "s-77",
+    "sections": [
+      {"to": 157, "floors": [5, 8], "gap": [0.3, 1.5], "shops": 0.8, "canopies": 0}
+    ]
+  },
+  {
+    "road": "s-51",
+    "sections": [
+      {"to": 240, "floors": [3, 5], "gap": [0.5, 5], "shops": 0.6, "canopies": 0.35},
+      {"to": 640, "floors": [3, 4], "gap": [0.5, 5], "shops": 0.6, "canopies": 0.4},
+      {"to": 880, "floors": [3, 5], "gap": [0.5, 6], "shops": 0.7, "canopies": 0.35},
+      {"to": 1028, "floors": [3, 4], "gap": [5, 18], "shops": 0.5, "canopies": 0.2}
+    ]
+  }
+]

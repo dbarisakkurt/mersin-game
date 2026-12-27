@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { addFlagpole, collapseByMaterial, partBox, partCylinder, partPanel } from '../items/common';
 import { createLimestoneMaterial, createPlazaPavingTexture, createSignTexture, createTerracottaRoofMaterial } from '../textures';
 import { addArchedOpening, addMesh, addWall, hipRoofGeometry, placeLandmark, wallFace, type LandmarkPlacement } from './parts';
+import { litWindows } from '../night';
 
 /**
  * Mersin Atatürk Evi Müzesi, the Krizman mansion of 1897. From photos: a
@@ -17,7 +18,7 @@ export function buildAtaturkEvi(placement: LandmarkPlacement): THREE.Group {
   const trimMat = new THREE.MeshStandardMaterial({ color: 0xefe3c9, roughness: 0.85 });
   const shutterMat = new THREE.MeshStandardMaterial({ color: 0x63382c, roughness: 0.75 });
   const slatMat = new THREE.MeshStandardMaterial({ color: 0x4c2a21, roughness: 0.8 });
-  const glassMat = new THREE.MeshStandardMaterial({ color: 0x44525a, roughness: 0.2, metalness: 0.1 });
+  const glassMat = litWindows(new THREE.MeshStandardMaterial({ color: 0x44525a, roughness: 0.2, metalness: 0.1 }));
   const ironMat = new THREE.MeshStandardMaterial({ color: 0x2f2a28, roughness: 0.5, metalness: 0.4 });
   const marbleMat = new THREE.MeshStandardMaterial({ color: 0xdfe3e6, roughness: 0.4 });
   const roofMat = createTerracottaRoofMaterial(1, 1);

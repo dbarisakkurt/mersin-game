@@ -1,10 +1,11 @@
-/** Boxes to run into, and the rings on the road where the races begin and end. */
+/** Boxes to run into, and the rings on the road where the races and deliveries begin and end. */
 import * as THREE from 'three';
 import type { MissionsData } from '../data/city/types';
 import { RING_RADIUS, type Missions } from '../systems/missions';
+import { inScreenColors } from '../systems/toneCurve';
 
 const BOX_SIZE = 1.5;
-const COLORS = { start: 0xff7a1a, finish: 0x3ddc6b } as const;
+const COLORS = { start: 0xff7a1a, delivery: 0xe05ad0, finish: 0x3ddc6b } as const;
 /** The light above a ring, as high as a house of two floors. */
 const COLUMN_HEIGHT = 6;
 /** Boxes further than this are not drawn. */
@@ -38,9 +39,9 @@ export class MissionObjects {
   private readonly starts = new Map<string, THREE.Object3D>();
   private readonly finish: THREE.Object3D;
 
-  constructor(scene: THREE.Scene, private readonly data: MissionsData) {
+  constructor(scene: THREE.Scene, data: MissionsData) {
     const glow = (color: number, opacity: number): THREE.MeshBasicMaterial =>
-      new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false });
+      inScreenColors(new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, fog: false }));
 
     const crate = new THREE.BoxGeometry(BOX_SIZE, BOX_SIZE, BOX_SIZE);
     const wood = new THREE.MeshStandardMaterial({ map: createBoxTexture(), roughness: 0.8, emissive: 0x3a2506 });
@@ -55,7 +56,7 @@ export class MissionObjects {
     const band = new THREE.CylinderGeometry(RING_RADIUS, RING_RADIUS, 1.4, 40, 1, true).translate(0, 0.75, 0);
     const disc = new THREE.RingGeometry(RING_RADIUS - 0.7, RING_RADIUS, 40).rotateX(-Math.PI / 2).translate(0, 0.12, 0);
     const column = new THREE.CylinderGeometry(1.4, 1.4, COLUMN_HEIGHT, 16, 1, true).translate(0, COLUMN_HEIGHT / 2, 0);
-    const ring = (kind: 'start' | 'finish', { x, z }: { x: number; z: number }): THREE.Group => {
+    const ring = (kind: keyof typeof COLORS, { x, z }: { x: number; z: number }): THREE.Group => {
       const group = new THREE.Group();
       group.name = `race-${kind}`;
       group.position.set(x, 0, z);
@@ -63,8 +64,8 @@ export class MissionObjects {
       return group;
     };
     this.root.name = 'missions';
-    for (const { id, from } of data.races) {
-      const start = ring('start', from);
+    for (const { id, from, cargo } of [...data.races, ...data.deliveries]) {
+      const start = ring(cargo ? 'delivery' : 'start', from);
       this.starts.set(id, start);
       this.root.add(start);
     }

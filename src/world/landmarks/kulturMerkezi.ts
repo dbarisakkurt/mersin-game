@@ -9,6 +9,7 @@ import { buildTree } from '../trees';
 import { addBalustrade, addMesh, addPanedWindow, addWall, hipRoofGeometry, wallFace } from './parts';
 import type { LandmarkBuildContext } from './shared';
 import { addBoxCollider } from './shared';
+import { litWindows } from '../night';
 
 /** Outline of a slightly pointed arch, base at y = 0. */
 function pointedArch(x: number, base: number, w: number, h: number): THREE.Vector2[] {
@@ -56,7 +57,7 @@ export function buildKulturMerkezi(scene: THREE.Scene, cx: number, cz: number, c
   const trimMat = new THREE.MeshStandardMaterial({ color: 0xefe7d3, roughness: 0.8 });
   const roofMat = createTerracottaRoofMaterial(1, 1);
   const eavesMat = new THREE.MeshStandardMaterial({ color: 0xcdbf9f, roughness: 0.85 });
-  const glassMat = new THREE.MeshStandardMaterial({ color: 0x33434f, roughness: 0.18, metalness: 0.2 });
+  const glassMat = litWindows(new THREE.MeshStandardMaterial({ color: 0x33434f, roughness: 0.18, metalness: 0.2 }));
   const woodMat = new THREE.MeshStandardMaterial({ color: 0x6a4530, roughness: 0.7 });
   const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf4efe2, roughness: 0.6 });
   const paveMat = new THREE.MeshStandardMaterial({ map: createPlazaPavingTexture(16, 5), roughness: 0.85 });

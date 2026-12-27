@@ -32,6 +32,8 @@ export interface Roundabout {
   inner: number;
   outer: number;
   roads: readonly string[];
+  /** Traffic lights stand where the roads come in. */
+  lights: boolean;
   /** In the order one passes them, driving round. */
   arms: readonly Arm[];
   /** Once round, in driving direction. */
@@ -50,7 +52,7 @@ export function arc(centre: { x: number; z: number }, radius: number, from: numb
   return Array.from({ length: parts + 1 }, (_, i) => onCircle(centre, radius, from - (sweep * i) / parts));
 }
 
-export function createRoundabout({ id, name, roads, x: nearX, z: nearZ, radius, width }: RoundaboutData, streets: readonly Street[]): Roundabout {
+export function createRoundabout({ id, name, roads, x: nearX, z: nearZ, radius, width, lights = false }: RoundaboutData, streets: readonly Street[]): Roundabout {
   const members = roads.map((road) => {
     const street = streets.find((candidate) => candidate.id === road);
     if (!street) throw new Error(`Unknown road "${road}" at roundabout "${id}".`);
@@ -70,5 +72,5 @@ export function createRoundabout({ id, name, roads, x: nearX, z: nearZ, radius, 
       return [{ road, dir, angle: Math.atan2(spot.z - z, spot.x - x) }];
     });
   }).sort((a, b) => b.angle - a.angle);
-  return { id, name, x, z, radius, inner: radius - width / 2, outer, roads, arms, ring: new Path(arc({ x, z }, radius, 0, FULL)) };
+  return { id, name, x, z, radius, inner: radius - width / 2, outer, roads, lights, arms, ring: new Path(arc({ x, z }, radius, 0, FULL)) };
 }

@@ -49,6 +49,18 @@ export const SIDE_WIDTH = 14;
 
 type Context = CanvasRenderingContext2D;
 
+/** A window pane in pixels of the picture, for the lights at night. Shops have theirs on all night. */
+interface Pane extends Region {
+  seed: number;
+  shop: boolean;
+}
+const panes: Pane[] = [];
+/** Notes where something that can be lit was painted; measures as given to `fillRect`. */
+function remember(ctx: Context, x: number, y: number, w: number, h: number, seed: number, shop = false): void {
+  const { a, d, e, f } = ctx.getTransform();
+  panes.push({ x: x * a + e, y: y * d + f, w: w * a, h: h * d, seed, shop });
+}
+
 function shade(ctx: Context, x: number, y: number, w: number, h: number, stops: ReadonlyArray<readonly [number, string]>, across = false): void {
   const gradient = across ? ctx.createLinearGradient(x, 0, x + w, 0) : ctx.createLinearGradient(0, y, 0, y + h);
   for (const [at, color] of stops) gradient.addColorStop(at, color);
@@ -67,6 +79,7 @@ function paintWindow(ctx: Context, x: number, y: number, w: number, h: number, s
   for (let i = 0; i < panes; i++) {
     const left = x - w / 2 + i * pane + 0.07;
     const pw = pane - 0.12;
+    remember(ctx, left, y + 0.08, pw, h - 0.16, seed);
     shade(ctx, left, y + 0.08, pw, h - 0.16, [[0, '#6d8b9b'], [0.35, '#2f4552'], [1, '#1f2e38']]);
     // Net curtains, drawn to one side or all the way
     const curtain = seeded(seed + 0.11);
@@ -187,6 +200,7 @@ function paintShops(ctx: Context, { width, shop }: BlockVariant, y: number, seed
       for (let slat = 1.36; slat < GROUND_FLOOR - 0.25; slat += 0.13) ctx.fillRect(x - w / 2 + 0.05, y + slat, w - 0.1, 0.035);
     } else {
       // Lit shelves behind glass, with a door on the right
+      remember(ctx, x - w / 2 + 0.08, y + 1.33, w - 0.16, GROUND_FLOOR - 1.6, seed + i * 3, true);
       shade(ctx, x - w / 2 + 0.08, y + 1.33, w - 0.16, GROUND_FLOOR - 1.6, [[0, '#f0d9a8'], [0.4, '#927a5a'], [1, '#33383c']]);
       for (let shelf = 0; shelf < 3; shelf++) {
         for (let item = 0; item < w * 3; item++) {
@@ -212,6 +226,7 @@ function paintShops(ctx: Context, { width, shop }: BlockVariant, y: number, seed
     ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
     ctx.fillRect(x - w / 2, y + 1.17, w, 0.06);
     if (own) {
+      remember(ctx, x - w / 2, y + 0.4, w, 0.76, seed + i * 3, true);
       const light = parseInt(signBg.slice(1, 3), 16) > 200;
       ctx.fillStyle = light ? '#c2201f' : '#fff6e6';
       ctx.font = 'bold 0.62px Arial, sans-serif';
@@ -267,6 +282,32 @@ function paintSide(ctx: Context, palette: number, floor: number, y: number): voi
   ctx.fillRect(-SIDE_WIDTH / 2, y + height - 0.24, SIDE_WIDTH, 0.24);
   ctx.fillStyle = 'rgba(50, 38, 26, 0.25)';
   ctx.fillRect(-SIDE_WIDTH / 2, y, SIDE_WIDTH, 0.08);
+}
+
+const GLOW_SCALE = 0.5;
+/**
+ * Where light comes out at night, the same size and place as in `paintFacades`, which has to run first. Red, green and blue
+ * are three different evenings: in each of them other windows are lit, so that the repeated houses do not look the same.
+ */
+export function paintNightWindows(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = ATLAS * GLOW_SCALE;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Unable to paint the lit windows.');
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.scale(GLOW_SCALE, GLOW_SCALE);
+  for (const { x, y, w, h, seed, shop } of panes) {
+    const level = (evening: number): number => {
+      if (shop) return 190;
+      return seeded(seed * 1.31 + evening * 17.7) < 0.42 ? 110 + Math.round(seeded(seed * 2.17 + evening) * 145) : 0;
+    };
+    ctx.fillStyle = `rgb(${level(0)}, ${level(1)}, ${level(2)})`;
+    ctx.fillRect(x, y, w, h);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.anisotropy = 4;
+  return texture;
 }
 
 export function paintFacades(): THREE.CanvasTexture {

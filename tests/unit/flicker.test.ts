@@ -81,8 +81,9 @@ function flickering(scene: THREE.Scene): string[] {
 const CASES: Record<string, (city: CityContext) => Promise<unknown>> = {
   'the elementary school': async ({ scene }) => (await import('../../src/world/items/elementarySchool')).buildElementarySchool(scene, 0, 0),
   'the high school': async ({ scene }) => (await import('../../src/world/items/highSchool')).buildHighSchool(scene, 0, 0),
-  'İçel Anadolu Lisesi': async (city) => (await import('../../src/world/items/icelLisesi')).buildIcelLisesi(city, 94, 82, 'OKUL'),
+  'İçel Anadolu Lisesi': async (city) => (await import('../../src/world/items/icelLisesi')).buildIcelLisesi(city, 94, 90, 'OKUL'),
   'Mersin Adalet Sarayı': async (city) => (await import('../../src/world/items/courthouse')).buildCourthouse(city, 102, 72, 'ADLİYE'),
+  'Mersin İl Halk Kütüphanesi': async (city) => (await import('../../src/world/items/publicLibrary')).buildPublicLibrary(city, 56, 20, 'KÜTÜPHANE'),
   'Mersin Meyve Hali': async (city) => (await import('../../src/world/items/wholesaleMarket')).buildWholesaleMarket(city, 168, 148, 'HAL'),
   'Tırmıl Sanayi Sitesi': async (city) => (await import('../../src/world/items/industrialEstate')).buildIndustrialEstate(city, 188, 118, 'SANAYİ'),
   'the şalgam kiosk': async ({ scene }) => (await import('../../src/world/items/specialtyKiosk')).buildSpecialtyKiosk(scene, 'salgamKiosk'),

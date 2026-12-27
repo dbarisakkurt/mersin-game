@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { BoxCollider } from '../../types';
+import { LAMP_BULB } from '../night';
 import { collapseByMaterial, partBox, partCylinder, partSphere } from './common';
 
 export function buildPedestrianStreetLamp(
@@ -77,6 +78,10 @@ export function buildPedestrianStreetLamp(
   partBox(group, 0.62, 0.045, 0.045, brass, 0.45, 3.37, 0, false);
 
   collapseByMaterial(group);
+  const bulbs = new THREE.Object3D();
+  bulbs.name = LAMP_BULB;
+  bulbs.position.y = 4.1;
+  group.add(bulbs);
   scene.add(group);
   if (colliders) {
     colliders.push({ minX: x - 0.38, maxX: x + 0.38, minZ: z - 0.38, maxZ: z + 0.38, label: 'pedestrian lamp' });

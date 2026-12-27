@@ -1,5 +1,6 @@
 /** The moving surface of the sea. */
 import type * as THREE from 'three';
+import { nightLevel } from '../night';
 
 /** Seconds since the start, shared by all water shaders. */
 export const waterTime = { value: 0 };
@@ -24,6 +25,7 @@ const LOWEST_VIEW = 0.5;
 export function addRipples(material: THREE.MeshStandardMaterial): void {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uWaterTime = waterTime;
+    shader.uniforms.uNight = nightLevel;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vSeaPosition;')
       .replace('#include <project_vertex>', `#include <project_vertex>
@@ -35,6 +37,7 @@ export function addRipples(material: THREE.MeshStandardMaterial): void {
         `#include <common>
         varying vec3 vSeaPosition;
         uniform float uWaterTime;
+        uniform float uNight;
         // Slope of a few waves running in different directions
         vec2 seaSlope(vec2 p) {
           vec2 slope = vec2(0.0);
@@ -58,7 +61,7 @@ export function addRipples(material: THREE.MeshStandardMaterial): void {
         '#include <opaque_fragment>',
         `vec3 seaView = normalize(cameraPosition - vSeaPosition);
         float seaGlance = pow(1.0 - clamp(dot(normalize(vec3(-seaTilt.x, 1.0, -seaTilt.y)), seaView), 0.0, 1.0), 4.0);
-        outgoingLight = mix(outgoingLight, vec3(0.27, 0.53, 0.68), seaGlance * 0.5);
+        outgoingLight = mix(outgoingLight * mix(1.0, 0.4, uNight), mix(vec3(0.27, 0.53, 0.68), vec3(0.012, 0.025, 0.055), uNight), seaGlance * 0.5);
         #include <opaque_fragment>`
       );
   };

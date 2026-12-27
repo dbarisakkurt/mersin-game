@@ -15,6 +15,7 @@ import { createSignTexture, createStuccoMaterial } from '../textures';
 import { buildTree } from '../trees';
 import { addBoxCollider, collapseByMaterial, collapseVertexColored, partBox, partCylinder, partPanel, setViewDistance } from './common';
 import { buildParkedCar } from './parkedCar';
+import { litWindows } from '../night';
 
 export const TUVAL_FLOORS = 3;
 const FLOOR = MURAL_WALL.height / TUVAL_FLOORS;
@@ -36,7 +37,7 @@ const LOOK = {
   unit: paint(0xe5e3db), fan: paint(0x54585a), pipe: paint(0x5a4038), stone: paint(0xb7a183), stoneDark: paint(0x96806a), fence: paint(0x1f5a41),
   asphalt: paint(0x55575a), kerb: paint(0xc9c4b8), paving: paint(0xb98f7e), soil: paint(0x6f8450),
 };
-const GLASS = new THREE.MeshStandardMaterial({ color: 0x2b3d47, roughness: 0.15, metalness: 0.4 });
+const GLASS = litWindows(new THREE.MeshStandardMaterial({ color: 0x2b3d47, roughness: 0.15, metalness: 0.4 }), 0.45);
 const LAUNDRY = [0xf4f1ea, 0xc4473c, 0x3f76a8, 0xe0b64a, 0x7aa77a, 0xd9a7b0].map((color) => paint(color));
 const CARS: ReadonlyArray<readonly [StreetCarBody, string, string]> = [
   ['sedan', '#7d1f24', '33 AKB 87'], ['hatchback', '#d9d9d4', '33 TVL 201'], ['sedan', '#4e6a7c', '33 AEK 415'], ['hatchback', '#2d3238', '33 BNR 602'],

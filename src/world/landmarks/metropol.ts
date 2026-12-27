@@ -2,10 +2,11 @@ import * as THREE from 'three';
 import { createMetropolFacadeTexture, createSignTexture, createStuccoMaterial } from '../textures';
 import { mergedMesh, translated } from '../geometry';
 import { partBox, partCylinder, partPanel } from '../items/common';
-import { addMesh, addWall } from './parts';
+import { addMesh } from './parts';
 import { ROOF_LEVEL, roofBarriers, towerOutline } from '../rooftop';
 import type { LandmarkBuildContext } from './shared';
 import { addBoxCollider } from './shared';
+import { litPaintedWindows, litWindows } from '../night';
 
 /** Shops on the street front of the Mertim podium. */
 const PODIUM_SHOPS = [
@@ -42,12 +43,12 @@ export function buildMetropolMersin(
   const roofMat = new THREE.MeshStandardMaterial({ color: 0xb9bcb8, roughness: 0.9 });
   const steelMat = new THREE.MeshStandardMaterial({ color: 0x555c60, roughness: 0.5, metalness: 0.6 });
   const darkMat = new THREE.MeshStandardMaterial({ color: 0x23292d, roughness: 0.5 });
-  const glassMat = new THREE.MeshStandardMaterial({ color: 0x2e4650, roughness: 0.12, metalness: 0.35 });
+  const glassMat = litWindows(new THREE.MeshStandardMaterial({ color: 0x2e4650, roughness: 0.12, metalness: 0.35 }));
   const beaconMat = new THREE.MeshStandardMaterial({ color: 0xff3b30, emissive: 0xff2418, emissiveIntensity: 1.4 });
 
   // Shaft: four window faces joined by plain cut corners
-  const wide = new THREE.MeshStandardMaterial({ map: createMetropolFacadeTexture(22, floors), roughness: 0.68 });
-  const narrow = new THREE.MeshStandardMaterial({ map: createMetropolFacadeTexture(14, floors), roughness: 0.68 });
+  const wide = litPaintedWindows(new THREE.MeshStandardMaterial({ map: createMetropolFacadeTexture(22, floors), roughness: 0.68 }));
+  const narrow = litPaintedWindows(new THREE.MeshStandardMaterial({ map: createMetropolFacadeTexture(14, floors), roughness: 0.68 }));
   const outline = towerOutline(width, depth);
   outline.forEach(([ax, az], i) => {
     const [bx, bz] = outline[(i + 1) % outline.length];

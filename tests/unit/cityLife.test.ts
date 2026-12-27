@@ -3,9 +3,12 @@ import * as THREE from 'three';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { phrases, population, props } from '../../src/data/city';
 import { BYSTANDER_SPOTS, Bystanders } from '../../src/entities/people/bystanders';
+import { PITCH_SPEAKER } from '../../src/entities/people/pitchPlayers';
+import { wrapLine } from '../../src/systems/speech';
 import { hear, loudness, panOf } from '../../src/systems/soundMap';
-import { plotsOverlap, type Plot } from '../../src/world/plots';
-import { resolvePlacement } from '../../src/world/layout';
+import { marketStalls } from '../../src/world/marketStalls';
+import { plotContains, plotsOverlap, toLocal, type Plot } from '../../src/world/plots';
+import { resolvePlacement, SITE_PLOTS } from '../../src/world/layout';
 import { COAST, onRoad, roadById, ROADS } from '../../src/world/roadNetwork';
 import { pavementParking } from '../../src/world/streetParking';
 import { VENDORS } from '../../src/world/vendors';
@@ -27,6 +30,22 @@ describe('people with something to do', () => {
     expect(looks.size).toBeGreaterThan(BYSTANDER_SPOTS.length / 2);
   });
 
+  it('buy and sell at every Pazar Yeri, beside the stalls and not inside them', () => {
+    const markets = SITE_PLOTS.filter(({ id }) => id.startsWith('streetMarket'));
+    expect(markets).toHaveLength(3);
+    for (const market of markets) {
+      const people = BYSTANDER_SPOTS.filter(({ x, z }) => plotContains(market, x, z));
+      expect(people.length, market.id).toBeGreaterThan(8);
+      expect(new Set(people.map(({ topic }) => topic)), market.id).toEqual(new Set(['marketSeller', 'marketCustomer', 'chat', undefined]));
+      for (const person of people) {
+        const { x, z } = toLocal(market, person.x, person.z);
+        for (const stall of marketStalls(market.width - 2, market.depth - 2)) {
+          expect(Math.abs(x - stall.x) < 2.6 && Math.abs(z - stall.z) < 1.4, `${market.id} at ${x}, ${z}`).toBe(false);
+        }
+      }
+    }
+  });
+
   it('are only drawn near the camera', () => {
     const [spot] = BYSTANDER_SPOTS;
     const bystanders = new Bystanders();
@@ -41,13 +60,23 @@ describe('speech', () => {
   it('has something to say for everyone who speaks', () => {
     const topics = [...VENDORS, ...BYSTANDER_SPOTS].flatMap(({ topic }) => (topic ? [topic] : []));
     for (const topic of new Set(topics)) expect(phrases[topic].length, topic).toBeGreaterThan(1);
-    // A bubble holds one short line in each language
+    // A bubble holds up to three short lines in each language
     for (const { tr, en } of Object.values(phrases).flat()) {
-      for (const line of [tr, en]) {
+      for (const line of [tr, en].flatMap(wrapLine)) {
         expect(line.trim().length, tr).toBeGreaterThan(0);
         expect(line.length, line).toBeLessThan(45);
       }
+      for (const text of [tr, en]) {
+        expect(wrapLine(text).length, text).toBeLessThanOrEqual(3);
+        expect(wrapLine(text).join(' ')).toBe(text);
+      }
     }
+  });
+
+  it('lets a student on the pitch dream of a game set in Mersin', () => {
+    expect(PITCH_SPEAKER?.topic).toBe('football');
+    expect(phrases.football[0].tr).toContain('Mersin');
+    expect(wrapLine(phrases.football[0].en)).toHaveLength(3);
   });
 });
 
@@ -119,7 +148,7 @@ describe('drivers', () => {
   afterEach(() => vi.restoreAllMocks());
 
   const seedRandom = (): void => {
-    let seed = 7;
+    let seed = 11;
     vi.spyOn(Math, 'random').mockImplementation(() => {
       seed = (seed * 16807) % 2147483647;
       return seed / 2147483647;

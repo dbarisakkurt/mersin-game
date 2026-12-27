@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mersin — Yenişehir & Pozcu</title>
+    <title>Mersin</title>
     <meta name="description" content="Explore Mersin, Turkey in your browser." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://dbarisakkurt.github.io/mersin-game/" />
@@ -11,9 +11,17 @@
     <meta property="og:description" content="Explore Mersin, Turkey in your browser." />
     <meta property="og:image" content="https://dbarisakkurt.github.io/mersin-game/preview.png" />
     <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      /* Shown while the city is built. The bar only moves by transform, which goes on while the page is busy. */
+      #loading { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; gap: 22px; background: #0b1620; color: #f7f3ea; font: 700 clamp(40px, 7vw, 84px) / 1 'Avenir Next Condensed', Bahnschrift, 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif; letter-spacing: 0.06em; }
+      #loading div { height: 4px; overflow: hidden; background: rgba(247, 243, 234, 0.18); }
+      #loading div::after { content: ''; display: block; width: 35%; height: 100%; background: #ffb52e; animation: loading 1.3s ease-in-out infinite alternate; }
+      @keyframes loading { from { transform: translateX(0); } to { transform: translateX(186%); } }
+    </style>
   </head>
   <body>
     <div id="app"></div>
+    <div id="loading" role="status" aria-label="Loading">MERSİN<div></div></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

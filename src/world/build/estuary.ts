@@ -75,6 +75,7 @@ function buildPlume(scene: THREE.Object3D, water: THREE.MeshStandardMaterial, le
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 4));
   geometry.setIndex(index);
   const material = water.clone();
+  // eslint-disable-next-line @typescript-eslint/unbound-method -- the shader change of the water does not use `this`
   material.onBeforeCompile = water.onBeforeCompile;
   material.vertexColors = true;
   material.side = THREE.DoubleSide;

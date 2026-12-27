@@ -12,6 +12,7 @@ import type { CityContext } from '../build/place';
 import { createTurkishFlagTexture } from '../textures';
 import { buildTree } from '../trees';
 import { addBoxCollider, addFlagpole, collapseByMaterial, createTextTexture, partBox, partCylinder, partPanel } from './common';
+import { litWindows } from '../night';
 
 const NAME = 'Mersin Adalet Sarayı';
 /** The curved front: half its width, where it stands in the middle and at the ends, and the back of that block. */
@@ -91,7 +92,7 @@ export function buildCourthouse(city: CityContext, width: number, depth: number,
   const [stone, pale, joint] = [paint(0xa9a8ac), paint(0xbdbcbf), paint(0x77777c)];
   const [dark, metal, roofing, redRoof] = [paint(0x2b4340, 0.15, 0.4), paint(0x8f979c, 0.4, 0.5), paint(0xc3c6c8, 0.7), paint(0xa8553f, 0.9)];
   const [brick, lawn, step] = [paint(0xa5604c, 0.95), paint(0x5c8f45, 0.95), paint(0xc6c4bf, 0.9)];
-  const glass = new THREE.MeshStandardMaterial({ map: createPaneTexture(), roughness: 0.14, metalness: 0.35 });
+  const glass = litWindows(new THREE.MeshStandardMaterial({ map: createPaneTexture(), roughness: 0.14, metalness: 0.35 }), 0.3);
 
   const curved = (x0: number, x1: number, y0: number, y1: number, inner: number, outer: number, material: THREE.Material, castShadow = false, closed = false): void => {
     const mesh = new THREE.Mesh(curvedBox(x0, x1, y0, y1, inner, outer, 2.1, closed), material);

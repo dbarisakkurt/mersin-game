@@ -1,0 +1,19 @@
+{
+  "items": [
+    {"id": "doner", "price": 180},
+    {"id": "tantuni", "price": 150},
+    {"id": "salgam", "price": 40}
+  ],
+  "stands": {
+    "tantuni": ["tantuni"],
+    "salgam": ["salgam"]
+  },
+  "kiosks": {
+    "kiosk": ["doner", "salgam"],
+    "salgamKiosk": ["salgam"]
+  },
+  "apartmentShops": {
+    "TANTUNİ": ["tantuni", "salgam"],
+    "DÖNER": ["doner"]
+  }
+}

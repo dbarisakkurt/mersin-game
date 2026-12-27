@@ -4,9 +4,10 @@ import type { BoxCollider } from '../../types';
 import { addSteam } from '../steam';
 import { buildVendor } from '../streetFurniture';
 import { createAwningTexture, createSignTexture } from '../textures';
+import { addMelonGoods, addSikmaGoods, MELON_HEAP } from './villageStandGoods';
 import { addBoxCollider, collapseVertexColored, partBox, partCylinder, partPanel, partSphere, setViewDistance } from './common';
 
-export type FoodStandType = 'tantuni' | 'juice' | 'salgam' | 'cezerye' | 'corn';
+export type FoodStandType = 'tantuni' | 'juice' | 'salgam' | 'cezerye' | 'corn' | 'sikma' | 'melon';
 
 const plain = (color: number): THREE.MeshStandardMaterial => new THREE.MeshStandardMaterial({ color });
 const STEEL = 0xb9c0c4;
@@ -18,6 +19,8 @@ const STANDS: Record<FoodStandType, { title: string; subtitle: string; color: st
   salgam: { title: 'ŞALGAM', subtitle: 'ACILI • ACISIZ • BUZ GİBİ', color: '#5a1846', accent: '#f0a7c8', body: 0x6b1d52, vendor: 0x5a1846 },
   cezerye: { title: 'CEZERYE', subtitle: 'CEVİZLİ • FISTIKLI • HİNDİSTAN CEVİZLİ', color: '#7a3a12', accent: '#f2c14e', body: 0x8a4a1c, vendor: 0x7a3a12 },
   corn: { title: 'SÜT MISIR • KESTANE', subtitle: 'KÖZDE • HAŞLAMA • SICAK SICAK', color: '#d9a400', accent: '#7a3a12', body: 0xe3b021, vendor: 0x3d7d55 },
+  sikma: { title: 'SIKMA • BÖREK', subtitle: 'SICAK SICAK • YANINDA BUZ GİBİ AYRAN', color: '#2f6d4a', accent: '#f7e2b0', body: 0x2f6d4a, vendor: 0xf1e8d2 },
+  melon: { title: 'KARPUZ • KAVUN', subtitle: 'KESMECE • BAL GİBİ', color: '#1f6b34', accent: '#ffd9d0', body: 0xc9303a, vendor: 0x2f5d8c },
 };
 
 /** Round pan with sizzling meat, chopping board, peppers and lavaş. */
@@ -93,6 +96,12 @@ function fill(type: FoodStandType, group: THREE.Group): void {
       addSteam(group, -0.95, top + 0.5, 0, 0.5, 0.6);
       break;
     }
+    case 'sikma':
+      addSikmaGoods(group, top);
+      break;
+    case 'melon':
+      addMelonGoods(group, top);
+      break;
     case 'cezerye':
       addCezeryeTrays(group, 0, top, 0, 5);
       break;
@@ -147,5 +156,6 @@ export function buildFoodStand(scene: THREE.Object3D, type: FoodStandType, colli
   scene.add(group);
   buildVendor(scene, 0.1, -0.85, 0, vendor);
   addBoxCollider(colliders, 0, -0.2, LENGTH + 0.1, 1.7, `food stand ${type}`);
+  if (type === 'melon') for (const side of [-1, 1]) addBoxCollider(colliders, side * MELON_HEAP.x, 0.1, MELON_HEAP.width, MELON_HEAP.depth, 'heap of melons');
   return group;
 }

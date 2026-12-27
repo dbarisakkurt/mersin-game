@@ -7,7 +7,9 @@ import {
   buildUluCami, buildUniversityGate, buildYumuktepe, type LandmarkBuildContext,
 } from '../landmarks';
 import { buildLandmarkInfoMarker } from '../landmarks/civic';
+import { buildKizkalesi, buildKorykosCastle, buildNamrunCastle } from '../landmarks/castles';
 import { buildNavalMuseum } from '../landmarks/navalMuseum';
+import { hillHeightAt } from '../hills';
 import { LANDMARK_INFOS } from '../landmarkInfo';
 import { LANDMARK_PLOTS, landmarkPosition, SITE_PLOTS } from '../layout';
 import {
@@ -16,6 +18,7 @@ import {
   buildTennisCourt, buildTree,
 } from '../props';
 import { twoSidedSign } from '../items/common';
+import { buildCarDealer } from '../items/carDealer';
 import { buildCourthouse } from '../items/courthouse';
 import { buildFactory } from '../items/factory';
 import { buildFairCentre } from '../items/fairCentre';
@@ -24,18 +27,29 @@ import { buildIcelLisesi } from '../items/icelLisesi';
 import { buildIndustrialEstate } from '../items/industrialEstate';
 import { buildKurtulusMonument } from '../items/kurtulusMonument';
 import { buildNoaxHotel } from '../items/noaxHotel';
+import { buildPublicLibrary } from '../items/publicLibrary';
 import { buildSeaLighthouse } from '../items/seaLighthouse';
+import { buildSchoolWall } from '../items/schoolWall';
+import { buildSmallFactory } from '../items/smallFactory';
 import { buildTurkTelekom } from '../items/turkTelekom';
 import { buildTuvalHomes } from '../items/tuvalHomes';
+import { buildUniversityCampus } from '../items/universityCampus';
+import { buildVillageSquare } from '../items/villageSquare';
+import { buildVillageTownHall } from '../items/villageTownHall';
 import { buildWholesaleMarket } from '../items/wholesaleMarket';
 import { buildBubbleTeaKiosk, buildFanShopKiosk } from '../items/forumKiosks';
 import { buildSpecialtyKiosk } from '../items/specialtyKiosk';
+import { buildYurtkur } from '../items/yurtkur';
 import { createSignTexture } from '../textures';
 import { buildChildrensPark } from './childrensPark';
 import { buildElevatorIcons } from './elevatorIcons';
+import { buildHousingEstate } from './housingEstate';
 import { slab, type GroundPainter } from './ground';
+import { buildApartmentHouse } from './apartmentHouse';
 import { buildBarisMeydani } from './barisMeydani';
+import { buildCourtPark } from './courtPark';
 import type { CityMaterials } from './materials';
+import { buildPedestrianStreet } from './pedestrianStreet';
 import { placeTurned, type CityContext } from './place';
 import { pickSpecies } from './planting';
 import { buildRiverPark } from './riverPark';
@@ -56,7 +70,7 @@ function buildPark({ scene, colliders, parks }: CityContext, site: SiteData, mat
     path.receiveShadow = true;
     scene.add(path);
   }
-  buildPlayground(scene, 0, -4, colliders, 'city', 0.12);
+  buildPlayground(scene, 0, -4, colliders, 'city', 0.12, site.title);
   [[-26, -15], [-26, 12], [27, -15], [27, 13], [-9, 20], [8, 20]].forEach(([x, z], i) => {
     scene.add(buildTree(pickSpecies('cityPark', i), x, 0.12, z, { colliders }));
   });
@@ -107,10 +121,13 @@ const SITE_BUILDERS: Record<SiteType, SiteBuilder> = {
     for (let x = -39; x <= -30; x += 3) buildRoadBarrier(scene, x, 51, 0, colliders, 'steel');
   },
   elementarySchool: ({ scene, colliders, buildings }) => buildElementarySchool(scene, 0, 0, colliders, buildings),
-  highSchool: ({ scene, colliders, buildings }, { title }) => buildHighSchool(scene, 0, 0, colliders, buildings, title),
+  highSchool: ({ scene, colliders, buildings }, { title, plot, gate }) => {
+    buildHighSchool(scene, 0, 0, colliders, buildings, title, gate !== undefined);
+    if (gate) buildSchoolWall(scene, plot, gate, title ?? 'LİSE', colliders);
+  },
   hotel: ({ scene, colliders, buildings }) => buildHotel(scene, 0, 0, colliders, buildings),
   hiltonHotel: ({ scene, colliders, buildings }) => buildHiltonHotel(scene, colliders, buildings),
-  hospital: ({ scene, colliders, buildings }, { title }) => buildHospital(scene, 0, 0, colliders, buildings, title),
+  hospital: ({ scene, colliders, buildings }, { title, subtitle, color }) => buildHospital(scene, 0, 0, colliders, buildings, title, subtitle, color),
   taxiStand: ({ scene, colliders, buildings }) => buildTaxiStand(scene, 0, 0, colliders, buildings),
   streetMarket: ({ scene, colliders, buildings }, site) => buildStreetMarket(scene, 0, 0, ...size(site), colliders, buildings),
   policeStation: ({ scene, colliders, buildings }, site) => buildPoliceStation(scene, 0, 0, ...size(site), colliders, buildings),
@@ -122,7 +139,10 @@ const SITE_BUILDERS: Record<SiteType, SiteBuilder> = {
   cemetery: ({ scene, colliders, buildings, parks }, site) =>
     buildCemetery(scene, ...size(site), site.title ?? 'ŞEHİR MEZARLIĞI', colliders, buildings, parks),
   factory: ({ scene, colliders, buildings }, site) => { buildFactory(scene, ...size(site), site.title ?? 'FABRİKA', colliders, buildings); },
+  smallFactory: (city, site) => { buildSmallFactory(city, ...size(site), site); },
   courthouse: (city, site) => { buildCourthouse(city, ...size(site), site.title ?? 'ADALET SARAYI'); },
+  publicLibrary: (city, site) => { buildPublicLibrary(city, ...size(site), site.title ?? 'HALK KÜTÜPHANESİ'); },
+  yurtkur: (city, site) => { buildYurtkur(city, ...size(site), site.title ?? 'YURTKUR', site.subtitle ?? ''); },
   wholesaleMarket: (city, site) => { buildWholesaleMarket(city, ...size(site), site.title ?? 'TOPTANCI HALİ'); },
   industrialEstate: (city, site) => { buildIndustrialEstate(city, ...size(site), site.title ?? 'SANAYİ SİTESİ'); },
   icelLisesi: (city, site) => { buildIcelLisesi(city, ...size(site), site.title ?? 'ANADOLU LİSESİ'); },
@@ -133,8 +153,16 @@ const SITE_BUILDERS: Record<SiteType, SiteBuilder> = {
   gymnasticsHall: (city, site) => { buildGymnasticsHall(city, ...size(site), site.title ?? 'CİMNASTİK SALONU'); },
   tuvalHomes: (city, site) => { buildTuvalHomes(city, ...size(site), site.title ?? 'TUVAL EVLERİ', site.murals ?? []); },
   kurtulusMonument: (city, site) => { buildKurtulusMonument(city, ...size(site)); },
+  villageSquare: (city, site) => { buildVillageSquare(city, ...size(site), site.title ?? 'KÖY MEYDANI'); },
+  villageTownHall: (city, site) => { buildVillageTownHall(city, ...size(site), site.title ?? 'BELEDİYE'); },
+  carDealer: (city, site) => { buildCarDealer(city, ...size(site), site.title ?? 'OTO GALERİ'); },
+  universityCampus: (city, site) => { buildUniversityCampus(city, ...size(site), site.title ?? 'ÜNİVERSİTE'); },
+  housingEstate: (city, site) => { buildHousingEstate(city, ...size(site), site); },
+  pedestrianStreet: (city, site) => { buildPedestrianStreet(city, site); },
+  apartmentHouse: (city, site) => { buildApartmentHouse(city, ...size(site), site); },
   riverPark: buildRiverPark,
   park: buildPark,
+  courtPark: (city, site, materials) => { buildCourtPark(city, ...size(site), site.title ?? 'PARK', materials); },
   childrensPark: (city, site, materials) => { buildChildrensPark(city, ...size(site), site.title ?? 'ÇOCUK PARKI', materials); },
   serviceLot: buildServiceLot,
   kiosk: ({ scene, colliders }, { title }) => buildKiosk(scene, 0, 0, 0, colliders, title),
@@ -177,7 +205,10 @@ const LANDMARK_BUILDERS: Record<LandmarkId, (city: CityContext, materials: CityM
   soli: (city) => buildSoliPompeiopolis({ ...city, x: 0, z: 0 }),
   yumuktepe: (city) => buildYumuktepe({ ...city, x: 0, z: 0 }),
   universite: (city) => buildUniversityGate({ ...city, x: 0, z: 0 }),
-  airport: (city, materials) => buildCukurovaAirport(city, materials),
+  airport: (city) => buildCukurovaAirport(city),
+  kizkalesi: buildKizkalesi,
+  korykos: buildKorykosCastle,
+  namrun: buildNamrunCastle,
 };
 
 /** Open car park on the west side of the shopping centre. */
@@ -197,14 +228,16 @@ function buildForumParking({ scene, parks }: CityContext, materials: CityMateria
 }
 
 /** Landmarks that bring their own ground. */
-const OWN_GROUND = new Set(['harbor', 'marina', 'soli', 'yumuktepe', 'airport', 'barisMeydani']);
-const LAWNS = new Set<SiteType>(['park', 'childrensPark', 'riverPark', 'kurtulusMonument', 'lighthouse', 'icelLisesi', 'soccerField', 'tennisCourt', 'basketballCourt', 'hiltonHotel']);
+const OWN_GROUND = new Set(['harbor', 'marina', 'soli', 'yumuktepe', 'airport', 'barisMeydani', 'kizkalesi', 'korykos', 'namrun']);
+const LAWNS = new Set<SiteType>(['park', 'courtPark', 'childrensPark', 'riverPark', 'kurtulusMonument', 'lighthouse', 'icelLisesi', 'soccerField', 'tennisCourt', 'basketballCourt', 'hiltonHotel', 'universityCampus']);
 
 /** Every landmark and public building, on its own piece of ground. */
 export function buildSites(city: CityContext, ground: GroundPainter, materials: CityMaterials): void {
   for (const id of Object.keys(LANDMARK_BUILDERS) as LandmarkId[]) {
+    const at = landmarkPosition(id);
     // Everything on the seafront was modelled for a park a little above the road
-    placeTurned(city, landmarkPosition(id), (local) => LANDMARK_BUILDERS[id](local, materials), id === 'barisMeydani' ? -0.06 : 0).name = `landmark-${id}`;
+    const y = id === 'barisMeydani' ? -0.06 : hillHeightAt(at.x, at.z);
+    placeTurned(city, at, (local) => LANDMARK_BUILDERS[id](local, materials), y).name = `landmark-${id}`;
   }
   for (const { id, x, z, width, depth, rotY } of LANDMARK_PLOTS) {
     if (!OWN_GROUND.has(id)) ground.add('verge', materials.sidewalk, tiled(slab(x, z, width + 3, depth + 3, rotY), width, depth));

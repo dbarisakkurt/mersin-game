@@ -3,6 +3,7 @@ import type { BoxCollider, BuildingFootprint } from '../../types';
 import { createSignTexture } from '../textures';
 import { buildBus } from './bus';
 import { addBoxCollider, collapseByMaterial, partBox, partCylinder, partPanel, twoSidedSign } from './common';
+import { litWindows } from '../night';
 
 const PLATFORMS = ['ADANA', 'ANTALYA', 'ANKARA', 'KONYA', 'İSTANBUL'];
 
@@ -22,7 +23,7 @@ export function buildBusTerminal(
 
   const wall = new THREE.MeshStandardMaterial({ color: 0xe9e4d6, roughness: 0.82 });
   const teal = new THREE.MeshStandardMaterial({ color: 0x1b7b8d, roughness: 0.5, metalness: 0.12 });
-  const glass = new THREE.MeshStandardMaterial({ color: 0x24485a, roughness: 0.12, metalness: 0.5 });
+  const glass = litWindows(new THREE.MeshStandardMaterial({ color: 0x24485a, roughness: 0.12, metalness: 0.5 }));
   const frame = new THREE.MeshStandardMaterial({ color: 0x4b565c, roughness: 0.45, metalness: 0.45 });
   const asphalt = new THREE.MeshStandardMaterial({ color: 0x4a5054, roughness: 0.95 });
   const paving = new THREE.MeshStandardMaterial({ color: 0xc5c0b2, roughness: 0.9 });

@@ -9,3 +9,9 @@ export function stubCanvas(): void {
   });
   vi.stubGlobal('document', { createElement: () => ({ width: 0, height: 0, getContext: () => context }) });
 }
+
+/** The same traffic in every run: with real chance, a test now and then met a rare jam or a red light. */
+export function seedRandom(seed: number): void {
+  let state = seed;
+  vi.spyOn(Math, 'random').mockImplementation(() => (state = (state * 16807) % 2147483647) / 2147483647);
+}

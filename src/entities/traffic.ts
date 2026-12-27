@@ -7,7 +7,7 @@ import { leadsOn, nextExit, routeOn, turnsAt, type Direction, type Exit, type Ro
 import type { Path } from '../world/path';
 import { sweepBetween, type Roundabout } from '../world/roundabout';
 import { laneHeight, underpassOn } from '../world/underpass';
-import { junctionAngle, laneOffsets, signalColorForAxis, stopDistance, TRAFFIC_SIGNALS, type SignalAxis } from '../world/layout';
+import { laneOffsets, signalColorForAxis, signalReach, TRAFFIC_SIGNALS, type SignalAxis } from '../world/layout';
 import { MAIN_ROADS, onRoad, ROADS, roundaboutAt, type Road } from '../world/roadNetwork';
 import { spinFrom } from '../systems/carPhysics';
 import { dentDepth, dentVehicle, repairVehicle } from './damage';
@@ -110,9 +110,8 @@ const STOP_LINES: ReadonlyMap<Road, StopLine[]> = (() => {
   const lines = new Map<Road, StopLine[]>();
   for (const signal of TRAFFIC_SIGNALS) {
     const { a, b, sA, sB, offset } = signal;
-    const angle = junctionAngle(signal);
     for (const [axis, road, other, s, sOther] of [['a', a, b, sA, sB], ['b', b, a, sB, sA]] as const) {
-      lines.set(road, [...(lines.get(road) ?? []), { s, reach: stopDistance(road, other, angle), axis, offset, other, sOther }]);
+      lines.set(road, [...(lines.get(road) ?? []), { s, reach: signalReach(signal, road), axis, offset, other, sOther }]);
     }
   }
   return lines;
@@ -385,7 +384,7 @@ export class TrafficSystem {
     }
 
     // Overtake someone slow, but do not jump the queue at the lights
-    const nearLights = (STOP_LINES.get(c.road) ?? []).some(({ s }) => (s - c.s) * c.dir > -5 && (s - c.s) * c.dir < 60);
+    const nearLights = (STOP_LINES.get(c.road) ?? []).some(({ s, reach }) => (s - c.s) * c.dir > -5 && (s - c.s) * c.dir < Math.max(60, reach + 40));
     const leader = nearLights || c.road.lanes < 2 ? undefined : this.cars.find((other) => {
       const ahead = (other.s - c.s) * c.dir;
       return other !== c && other.road === c.road && other.dir === c.dir && other.lane === c.lane && ahead > 0 && ahead < 28 + other.body.halfLength && other.speed < c.maxSpeed * 0.7;
@@ -602,6 +601,9 @@ export class TrafficSystem {
         // The ambulance squeezes through where others would not
         const width = c.siren || other.siren ? (c.body.halfWidth + other.body.halfWidth) * 0.97 : Math.max(2.3, c.body.halfWidth + other.body.halfWidth + 0.1);
         if (side > width) continue;
+        // Where two lanes meet at an angle both can see the other ahead: the one further along goes first, or both would wait for ever
+        const back = this.inFront(other, c);
+        if (back.side <= width && (back.forward > forward || (back.forward === forward && other.index > c.index))) continue;
         const gap = forward - room;
         if (gap < 7.5) target = Math.min(target, gap < 1.6 ? 0 : other.speed * 0.8 + (gap > 3 ? 0.6 : 0));
         else target = Math.min(target, Math.sqrt(other.speed ** 2 + 2 * 4 * (gap - 5)));

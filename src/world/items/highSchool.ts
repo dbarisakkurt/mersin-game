@@ -4,6 +4,7 @@ import type { BuildingFootprint, BoxCollider } from '../../types';
 import { createSignTexture } from '../textures';
 import { buildAtaturkBust } from './ataturkBust';
 import { addBoxCollider, addTurkishFlag, collapseByMaterial, partBox, partCylinder, partSphere, twoSidedSign } from './common';
+import { litWindows } from '../night';
 
 export function buildHighSchool(
   scene: THREE.Scene,
@@ -11,7 +12,9 @@ export function buildHighSchool(
   cz: number,
   colliders?: BoxCollider[],
   buildings?: BuildingFootprint[],
-  title = 'MERSİN ANADOLU LİSESİ'
+  title = 'MERSİN ANADOLU LİSESİ',
+  /** There is a wall with a gate, which has the name of the school and needs a free way in. */
+  isWalled = false
 ): THREE.Group {
   const group = new THREE.Group();
   group.name = 'high-school';
@@ -21,7 +24,7 @@ export function buildHighSchool(
   const wallBlue = new THREE.MeshStandardMaterial({ color: 0x2f6b8a, roughness: 0.7 });
   const wallGray = new THREE.MeshStandardMaterial({ color: 0x9aa3a8, roughness: 0.86 });
   const trim = new THREE.MeshStandardMaterial({ color: 0x35424a, roughness: 0.6, metalness: 0.25 });
-  const glass = new THREE.MeshStandardMaterial({ color: 0x224556, roughness: 0.12, metalness: 0.5 });
+  const glass = litWindows(new THREE.MeshStandardMaterial({ color: 0x224556, roughness: 0.12, metalness: 0.5 }));
   const frame = new THREE.MeshStandardMaterial({ color: 0x4b565c, roughness: 0.44, metalness: 0.45 });
   const door = new THREE.MeshStandardMaterial({ color: 0x2d5f79, roughness: 0.48, metalness: 0.16 });
   const roof = new THREE.MeshStandardMaterial({ color: 0xc9c5b7, roughness: 0.88 });
@@ -84,7 +87,7 @@ export function buildHighSchool(
       const wx = -W / 2 + 3.4 + i * 5.05;
       if (Math.abs(wx) < 5.0 && floor === 0) continue;
       if (i === 4 && floor === 1) continue;
-      partBox(group, 2.9, 1.92, 0.09, whiteLike(wall), wx, wy, mainZ + mainD / 2 + 0.04, false);
+      partBox(group, 2.9, 1.92, 0.09, whiteWall(), wx, wy, mainZ + mainD / 2 + 0.04, false);
       partBox(group, 2.6, 1.62, 0.12, glass, wx, wy, mainZ + mainD / 2 + 0.09, false);
       partBox(group, 0.1, 1.68, 0.14, frame, wx, wy, mainZ + mainD / 2 + 0.12, false);
       partBox(group, 2.64, 0.09, 0.14, frame, wx, wy + 0.24, mainZ + mainD / 2 + 0.12, false);
@@ -95,12 +98,12 @@ export function buildHighSchool(
     for (let j = 0; j < 4; j++) {
       const wz = -2.2 + j * 5.4;
       partBox(group, 0.09, 1.8, 2.95, glass, eastX - eastW / 2 - 0.04, wy, wz, false);
-      partBox(group, 0.12, 2.05, 3.22, whiteLike(wall), eastX - eastW / 2 - 0.01, wy, wz, false);
+      partBox(group, 0.12, 2.05, 3.22, whiteWall(), eastX - eastW / 2 - 0.01, wy, wz, false);
       partBox(group, 0.14, 0.1, 3.0, frame, eastX - eastW / 2 - 0.1, wy, wz, false);
     }
     for (let j = 0; j < 4; j++) {
       partBox(group, 3.0, 1.4, 0.09, glass, eastX + (j - 1.5) * 3.55, wy, wingZ + wingD / 2 + 0.04, false);
-      partBox(group, 3.25, 1.65, 0.12, whiteLike(wall), eastX + (j - 1.5) * 3.55, wy, wingZ + wingD / 2 + 0.01, false);
+      partBox(group, 3.25, 1.65, 0.12, whiteWall(), eastX + (j - 1.5) * 3.55, wy, wingZ + wingD / 2 + 0.01, false);
     }
   }
   // Gym high clerestory windows
@@ -108,15 +111,15 @@ export function buildHighSchool(
     for (let j = 0; j < 5; j++) {
       const wr = partBox(group, 0.09, 1.2, 3.2, glass, gymX + side * (gymW / 2 + 0.04), 8.9, wingZ + 1 - 8.4 + j * 4.2, false);
       wr.castShadow = false;
-      partBox(group, 0.12, 1.5, 3.5, whiteLike(wall), gymX + side * (gymW / 2 + 0.01), 8.9, wingZ + 1 - 8.4 + j * 4.2, false);
+      partBox(group, 0.12, 1.5, 3.5, whiteWall(), gymX + side * (gymW / 2 + 0.01), 8.9, wingZ + 1 - 8.4 + j * 4.2, false);
     }
   }
   // Main entrance: tall glazed atrium, canopy, stairs
   const entZ = mainZ + mainD / 2;
   partBox(group, 9.0, 8.8, 0.25, glass, 0, 4.6, entZ + 0.08, false);
   partBox(group, 10.1, 9.4, 0.35, wallBlue, 0, 4.85, entZ + 0.02);
-  for (const px of [-4.4, -2.1, 0, 2.1, 4.4]) partBox(group, 0.16, 9.4, 0.4, whiteLike(wall), px, 4.85, entZ + 0.22, false);
-  for (const py of [1.8, 3.8, 5.8, 7.8]) partBox(group, 10.0, 0.13, 0.42, whiteLike(wall), 0, py, entZ + 0.23, false);
+  for (const px of [-4.4, -2.1, 0, 2.1, 4.4]) partBox(group, 0.16, 9.4, 0.4, whiteWall(), px, 4.85, entZ + 0.22, false);
+  for (const py of [1.8, 3.8, 5.8, 7.8]) partBox(group, 10.0, 0.13, 0.42, whiteWall(), 0, py, entZ + 0.23, false);
   partBox(group, 3.6, 2.9, 0.12, door, 0, 1.72, entZ + 0.3, false);
   partBox(group, 13, 0.42, 6.0, trim, 0, 4.55, entZ + 3.1);
   partBox(group, 13.4, 0.2, 0.35, wallBlue, 0, 4.3, entZ + 6.0, false);
@@ -146,7 +149,7 @@ export function buildHighSchool(
     partBox(group, 0.14, 0.02, 5.0, line, courtX + side * 8.1, 0.285, courtZ, false);
     partCylinder(group, 0.12, 0.16, 3.5, steel, courtX + side * 13.8, 1.94, courtZ, 10);
     partBox(group, 0.3, 0.16, 3.2, steel, courtX + side * 13.3, 3.28, courtZ, false);
-    partBox(group, 0.08, 1.05, 1.8, whiteLike(wall), courtX + side * 12.72, 2.93, courtZ, false);
+    partBox(group, 0.08, 1.05, 1.8, whiteWall(), courtX + side * 12.72, 2.93, courtZ, false);
     const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.035, 8, 16), red);
     hoop.position.set(courtX + side * 12.28, 2.62, courtZ);
     hoop.rotation.x = Math.PI / 2;
@@ -160,19 +163,21 @@ export function buildHighSchool(
       group.add(buildTree(tx < 0 ? 'lemon' : 'orange', x, 0.2, 17.5, { colliderAt: { x: cx + x, z: cz + 17.5 } }));
     }
   }
-  for (const px of [-9.8, 9.8, 23, 31]) {
+  for (const px of [-9.8, isWalled ? 15 : 9.8, 23, 31]) {
     partCylinder(group, 0.07, 0.11, 14.2, steel, px, 7.2, 24.4, 8);
     partSphere(group, 0.16, yellow, px, 14.38, 24.4, 8, 6);
     if (px < 0) addTurkishFlag(group, px + 0.07, 12.9, 24.4, 1.65);
     else partBox(group, 2.5, 1.55, 0.04, wallBlue, px + 1.25, 12.55, 24.4, false);
   }
   buildAtaturkBust(group, -2.6, 22.2, colliders, { x: cx - 2.6, z: cz + 22.2 });
-  const totemTex = createSignTexture(title, 'KAMPÜS • GİRİŞ', '#2f6b8a', '#ffffff', '#f0c13a');
-  partBox(group, 0.55, 3.2, 0.45, trim, 5.2, 1.7, 23.8);
-  const totem = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.45), twoSidedSign(totemTex, 0.42));
-  totem.position.set(5.2, 3.15, 23.8);
-  group.add(totem);
-  partBox(group, 2.5, 1.62, 0.12, wallBlue, 5.2, 3.15, 23.72);
+  if (!isWalled) {
+    const totemTex = createSignTexture(title, 'KAMPÜS • GİRİŞ', '#2f6b8a', '#ffffff', '#f0c13a');
+    partBox(group, 0.55, 3.2, 0.45, trim, 5.2, 1.7, 23.8);
+    const totem = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.45), twoSidedSign(totemTex, 0.42));
+    totem.position.set(5.2, 3.15, 23.8);
+    group.add(totem);
+    partBox(group, 2.5, 1.62, 0.12, wallBlue, 5.2, 3.15, 23.72);
+  }
 
   collapseByMaterial(group);
   scene.add(group);
@@ -184,7 +189,7 @@ export function buildHighSchool(
 }
 
 let whiteWallMat: THREE.MeshStandardMaterial | undefined;
-function whiteLike(_base: THREE.Material): THREE.MeshStandardMaterial {
+function whiteWall(): THREE.MeshStandardMaterial {
   if (!whiteWallMat) whiteWallMat = new THREE.MeshStandardMaterial({ color: 0xf3f1e9, roughness: 0.78 });
   return whiteWallMat;
 }

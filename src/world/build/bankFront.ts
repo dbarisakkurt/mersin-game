@@ -4,6 +4,7 @@ import type { ShopBuildingSpec } from '../../data/city/types';
 import { buildAtm } from '../props';
 import { addTurkishFlag, partBox, partCylinder, partPanel } from '../items/common';
 import type { CityContext } from './place';
+import { litWindows } from '../night';
 
 /** White ring with the letters of the bank in it, `radius` pixels wide, on the canvas at (x, y). */
 export function drawBankLogo(c: CanvasRenderingContext2D, x: number, y: number, radius: number, blue: string): void {
@@ -58,7 +59,7 @@ export function addBankFront({ scene, colliders }: CityContext, spec: ShopBuildi
   group.name = 'bank-front';
   const blue = new THREE.MeshStandardMaterial({ color: spec.signBg, roughness: 0.45 });
   const steel = new THREE.MeshStandardMaterial({ color: 0xc3c9cd, roughness: 0.35, metalness: 0.6 });
-  const glass = new THREE.MeshStandardMaterial({ color: 0x6fa3c4, roughness: 0.1, metalness: 0.4 });
+  const glass = litWindows(new THREE.MeshStandardMaterial({ color: 0x6fa3c4, roughness: 0.1, metalness: 0.4 }));
   const half = spec.width / 2;
 
   // Pillars between tall panes, and a glass porch around the sliding door

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import type { CityContext } from '../build/place';
 import { addBoxCollider, addFlagpole, collapseByMaterial, partBox, partCylinder, partPanel, partSphere } from '../items/common';
 import { createSidewalkTexture, createSignTexture } from '../textures';
+import { litWindows } from '../night';
 
 const LABEL = 'Mersin Deniz Müzesi';
 const PLOT = { width: 30, depth: 21 } as const;
@@ -47,7 +48,7 @@ export function buildNavalMuseum({ scene, colliders, buildings }: CityContext): 
   const paint = (color: number, roughness = 0.8, metalness = 0): THREE.MeshStandardMaterial => new THREE.MeshStandardMaterial({ color, roughness, metalness });
   const white = paint(0xf3f4f1);
   const navy = paint(0x173a66, 0.6);
-  const glass = paint(0x2b4a5e, 0.15, 0.4);
+  const glass = litWindows(paint(0x2b4a5e, 0.15, 0.4));
   const steel = paint(0x4b545b, 0.5, 0.5);
   const grey = paint(0x8d9aa3, 0.6, 0.2);
   const red = paint(0xb5342c, 0.6);

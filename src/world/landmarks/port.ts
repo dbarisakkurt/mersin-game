@@ -7,6 +7,7 @@ import { buildTree } from '../trees';
 import { buildRailway } from './railway';
 import type { LandmarkBuildContext } from './shared';
 import { addBoxCollider } from './shared';
+import { litWindows } from '../night';
 
 /**
  * 8. Mersin Limanı (Port of Mersin) — east of Müftü Deresi / Cumhuriyet
@@ -119,7 +120,7 @@ export function buildMersinHarbor(
   hull.position.y = 2.4;
   hull.castShadow = true;
   ship.add(hull);
-  const bow = new THREE.Mesh(new THREE.ConeGeometry(12, 26, 4), hull.material as THREE.Material);
+  const bow = new THREE.Mesh(new THREE.ConeGeometry(12, 26, 4), hull.material);
   bow.rotation.set(0, Math.PI / 4, -Math.PI / 2);
   bow.scale.set(1, 1, 0.38);
   bow.position.set(96, 2.4, 0);
@@ -139,7 +140,7 @@ export function buildMersinHarbor(
   bridgeGlass.position.set(-61.6, 19.5, 0);
   ship.add(bridgeGlass);
   for (let lvl = 0; lvl < 4; lvl++) {
-    const winStrip = new THREE.Mesh(new THREE.BoxGeometry(13, 1.1, 0.3), bridgeGlass.material as THREE.Material);
+    const winStrip = new THREE.Mesh(new THREE.BoxGeometry(13, 1.1, 0.3), bridgeGlass.material);
     winStrip.position.set(-70, 9.5 + lvl * 3.4, 10.1);
     ship.add(winStrip);
   }
@@ -298,7 +299,6 @@ export function buildMersinGar(
   const group = new THREE.Group();
   group.position.set(cx, 0, cz);
   const steelMat = new THREE.MeshStandardMaterial({ color: 0x3a4a56, roughness: 0.45, metalness: 0.65 });
-  const glassMat = new THREE.MeshStandardMaterial({ color: 0x2c4256, roughness: 0.18, metalness: 0.4 });
   buildStationBuilding(group);
 
   // Forecourt
@@ -377,7 +377,7 @@ function buildStationBuilding(group: THREE.Group): void {
   const yellowMat = new THREE.MeshStandardMaterial({ color: 0xe3b75a, roughness: 0.7 });
   const paleYellowMat = new THREE.MeshStandardMaterial({ color: 0xeccb7c, roughness: 0.7 });
   const brownMat = new THREE.MeshStandardMaterial({ color: 0x6d4638, roughness: 0.65 });
-  const glassMat = new THREE.MeshStandardMaterial({ color: 0x51626e, roughness: 0.2, metalness: 0.1 });
+  const glassMat = litWindows(new THREE.MeshStandardMaterial({ color: 0x51626e, roughness: 0.2, metalness: 0.1 }));
   const pipeMat = new THREE.MeshStandardMaterial({ color: 0xe8e4da, roughness: 0.6 });
   const railMat = new THREE.MeshStandardMaterial({ color: 0x2b2f33, roughness: 0.5, metalness: 0.4 });
 

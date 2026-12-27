@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import type { SiteData } from '../../data/city/types';
 import { addBoxCollider, collapseVertexColored, partBox, partCylinder, partPanel, setViewDistance, twoSidedSign } from '../items/common';
 import { buildPedestrianStreetLamp, buildPicnicTable, buildPlayground, buildTree } from '../props';
 import { createSignTexture } from '../textures';

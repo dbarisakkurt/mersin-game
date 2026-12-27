@@ -81,14 +81,14 @@ export function poseFor(activity: Activity, phase: number, time: number, seat = 
     case 'startled':
       return { ...REST, armL: -1.5, armR: -1.5, spreadL: 0.5, spreadR: 0.5, elbowL: -0.9, elbowR: -0.9, lean: -0.12, kneeL: 0.15, kneeR: 0.15 };
     case 'sit':
-      return { ...REST, ...seated } as Pose;
+      return { ...REST, ...seated };
     case 'tea': {
       const sip = nowAndThen(time, 7.5, 0.3);
-      return { ...REST, ...seated, armR: -0.6 - 0.45 * sip, elbowR: -0.85 - 1.35 * sip, headNod: 0.12 * sip } as Pose;
+      return { ...REST, ...seated, armR: -0.6 - 0.45 * sip, elbowR: -0.85 - 1.35 * sip, headNod: 0.12 * sip };
     }
     case 'tavla': {
       const move = nowAndThen(time, 3.4, 0.45);
-      return { ...REST, ...seated, lean: 0.24, headTurn: 0, headNod: 0.3, armR: -0.85 - 0.35 * move, elbowR: -0.65 + 0.45 * move } as Pose;
+      return { ...REST, ...seated, lean: 0.24, headTurn: 0, headNod: 0.3, armR: -0.85 - 0.35 * move, elbowR: -0.65 + 0.45 * move };
     }
     case 'fishing': {
       const reel = Math.sin(time * 5) * 0.12 * nowAndThen(time, 9, 0.35);

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { BoxCollider, BuildingFootprint } from '../../types';
 import { createSignTexture } from '../textures';
 import { addBoxCollider, addFlagpole, collapseByMaterial, partBox, partCylinder, partPanel } from './common';
+import { litWindows } from '../night';
 
 /** İtfaiye with three engine bays and a hose tower. The doors face +Z. */
 export function buildFireStation(
@@ -20,7 +21,7 @@ export function buildFireStation(
   const wall = new THREE.MeshStandardMaterial({ color: 0xefe9db, roughness: 0.84 });
   const red = new THREE.MeshStandardMaterial({ color: 0xc62f28, roughness: 0.5 });
   const darkRed = new THREE.MeshStandardMaterial({ color: 0x94211d, roughness: 0.55 });
-  const glass = new THREE.MeshStandardMaterial({ color: 0x20404f, roughness: 0.12, metalness: 0.5 });
+  const glass = litWindows(new THREE.MeshStandardMaterial({ color: 0x20404f, roughness: 0.12, metalness: 0.5 }));
   const frame = new THREE.MeshStandardMaterial({ color: 0x4b565c, roughness: 0.45, metalness: 0.45 });
   const concrete = new THREE.MeshStandardMaterial({ color: 0x8c8a83, roughness: 0.94 });
   const yellow = new THREE.MeshStandardMaterial({ color: 0xf2c43d, roughness: 0.7 });

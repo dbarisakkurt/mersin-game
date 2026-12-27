@@ -14,7 +14,7 @@ const put = (who, { x, z }) => session.game.page.evaluate(([name, px, pz]) => {
 const text = (role) => session.game.role(role).textContent();
 const drive = async () => {
   await session.walkToCar();
-  await session.game.tap('KeyE');
+  await session.useCar();
 };
 
 describe('boxes', () => {
@@ -85,12 +85,16 @@ describe('races', () => {
 it('shows the way to the next goal of a mission', async () => {
   const { game } = session;
   await session.play();
+  await game.tap('KeyJ');
   await game.role('mission-landmarks').locator('button').click();
   await game.step(0.05);
   expect(await game.isShown('nav-panel')).toBe(true);
+  // The list closes, and leaves the mission that was chosen
+  expect(await game.role('mission-landmarks').isVisible()).toBe(true);
+  expect(await game.role('mission-boxes').isVisible()).toBe(false);
 });
 
-it('ends the game when all four missions are done, and lets the player go on', async () => {
+it('ends the game when all five missions are done, and lets the player go on', async () => {
   const { game } = session;
   await session.play();
   for (const box of missions.boxes) {
@@ -103,18 +107,22 @@ it('ends the game when all four missions are done, and lets the player go on', a
     expect(await game.isShown('landmark-info-modal'), info.id).toBe(true);
     await game.tap('Escape');
   }
-  expect(await text('missions-done')).toBe('2/4');
+  expect(await text('missions-done')).toBe('2/5');
   await put('player', views.spawn.player);
   await game.step(0.1);
   await drive();
   for (const { from, to } of missions.races) {
     expect(await game.isShown('finale')).toBe(false);
-    await put('car', from);
-    await game.step(0.1);
+    // Passing traffic may push the car, which then has to stop in the ring again
+    for (let tries = 0; tries < 5 && !(await game.isShown('race-clock')); tries++) {
+      await put('car', from);
+      await game.step(0.1);
+    }
+    expect(await game.isShown('race-clock'), from.name).toBe(true);
     await put('car', to);
     await game.step(0.05);
   }
-  expect(await text('missions-done')).toBe('4/4');
+  expect(await text('missions-done')).toBe('5/5');
   expect(await game.isShown('finale')).toBe(true);
   await expectToMatchBaseline(game.page, 'ui-finale');
 

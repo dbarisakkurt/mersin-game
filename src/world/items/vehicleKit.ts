@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { VehicleData } from '../../entities/vehicleSpecs';
 import type { BoxCollider } from '../../types';
-import { addRotatedCollider, partBox, partCylinder } from './common';
+import { addRotatedCollider, partBox } from './common';
 
 export interface WheelMaterials {
   tire: THREE.Material;
@@ -98,16 +98,6 @@ export function addHeadLights(
   }
 }
 
-export function addBumper(
-  group: THREE.Object3D,
-  x: number,
-  z: number,
-  width: number,
-  mat: THREE.Material
-): void {
-  partBox(group, 0.18, 0.22, width, mat, x, 0.55, z);
-}
-
 export function addLicensePlate(
   group: THREE.Object3D,
   x: number,
@@ -169,23 +159,4 @@ export function createGlassMaterial(color = 0x203b4a): THREE.MeshStandardMateria
     transparent: true,
     opacity: 0.82,
   });
-}
-
-export function createTyreMaterial(): THREE.MeshStandardMaterial {
-  return new THREE.MeshStandardMaterial({ color: 0x1c1f21, roughness: 0.92 });
-}
-
-export function partCylinderX(
-  parent: THREE.Object3D,
-  radius: number,
-  length: number,
-  mat: THREE.Material,
-  x: number,
-  y: number,
-  z: number,
-  segments = 10
-): THREE.Mesh {
-  const mesh = partCylinder(parent, radius, radius, length, mat, x, y, z, segments);
-  mesh.rotation.z = Math.PI / 2;
-  return mesh;
 }

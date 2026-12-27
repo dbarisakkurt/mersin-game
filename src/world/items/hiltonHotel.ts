@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { BoxCollider, BuildingFootprint } from '../../types';
 import { buildTree } from '../trees';
 import { addBoxCollider, collapseByMaterial, partBox, partCylinder, partPanel } from './common';
+import { litWindows } from '../night';
 
 const LABEL = 'Mersin HiltonSA';
 const CREAM = '#efe4cc';
@@ -72,7 +73,7 @@ export function buildHiltonHotel(scene: THREE.Scene, colliders: BoxCollider[], b
 
   const wall = new THREE.MeshStandardMaterial({ color: CREAM, roughness: 0.82 });
   const shade = new THREE.MeshStandardMaterial({ color: 0xb09c7c, roughness: 0.9 });
-  const glass = new THREE.MeshStandardMaterial({ color: 0x3f4a50, roughness: 0.2, metalness: 0.1 });
+  const glass = litWindows(new THREE.MeshStandardMaterial({ color: 0x3f4a50, roughness: 0.2, metalness: 0.1 }));
   const railing = new THREE.MeshStandardMaterial({ color: 0x54443a, roughness: 0.65 });
   const roof = new THREE.MeshStandardMaterial({ color: 0x8d8a82, roughness: 0.9 });
   const paving = new THREE.MeshStandardMaterial({ color: 0xcfc6b4, roughness: 0.92 });

@@ -8,9 +8,8 @@ const starts = [views.spawn, ...views.otherStarts];
 
 it.each(starts)('begins at $name, where one can walk to the car and drive off', async ({ name, player, car }) => {
   const { game } = session;
-  expect(await game.role('start-point').locator('option').allTextContents()).toEqual(starts.map((start) => start.name));
-  await game.role('start-point').selectOption({ label: name });
-  await session.play();
+  expect(await game.role('start-point').locator('label').allTextContents()).toEqual(starts.map((start) => start.name));
+  await session.play(name);
   const begun = await game.state();
   expect(distance(begun.player, player)).toBeLessThan(0.1);
   expect(distance(begun.car, car)).toBeLessThan(0.1);
@@ -20,7 +19,7 @@ it.each(starts)('begins at $name, where one can walk to the car and drive off', 
 
   await session.walkToCar();
   expect(await game.isShown('prompt')).toBe(true);
-  await game.tap('KeyE');
+  await session.useCar();
   expect(await game.isShown('speed-panel')).toBe(true);
   await game.hold(['KeyW'], 1.5);
   expect(distance((await game.state()).car, car)).toBeGreaterThan(5);

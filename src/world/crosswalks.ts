@@ -4,8 +4,8 @@
  */
 import { props, sites } from '../data/city';
 import type { Placement, SiteType } from '../data/city/types';
-import { hasBikeLane } from './bikeLanes';
-import { junctionAngle, OPEN_GROUNDS, resolvePlacement, SITE_PLOTS, stopDistance, TRAFFIC_SIGNALS } from './layout';
+import { bikeLaneBars } from './bikeLanes';
+import { OPEN_GROUNDS, resolvePlacement, signalReach, SITE_PLOTS, TRAFFIC_SIGNALS } from './layout';
 import { nearOverpass } from './overpass';
 import { crossings } from './path';
 import { plotContains, toWorld } from './plots';
@@ -44,7 +44,7 @@ export const AT_THE_KERB = ([
 /** Whether the stripes lie on this road alone, with a free pavement at both ends. */
 function isClear(road: Road, s: number): boolean {
   if (s < 5 || s > road.path.length - 5 || underpassOn(road, s, 12)) return false;
-  if (hasBikeLane(road, s, 1) || hasBikeLane(road, s, -1)) return false;
+  if (bikeLaneBars(road, s)) return false;
   const middle = road.path.at(s);
   if (RIVER.project(middle.x, middle.z).distance < RIVER_WIDTH / 2 + 14 || roundaboutAt(middle.x, middle.z, 34)) return false;
   for (const side of [-1, 1]) {
@@ -73,10 +73,9 @@ function closest(s: number, reach: number, test: (s: number) => boolean): number
 
 // At the lights
 for (const signal of TRAFFIC_SIGNALS) {
-  const angle = junctionAngle(signal);
-  for (const [road, other, middle] of [[signal.a, signal.b, signal.sA], [signal.b, signal.a, signal.sB]] as const) {
+  for (const [road, middle] of [[signal.a, signal.sA], [signal.b, signal.sB]] as const) {
     if (signal.extraArm && road === signal.a) continue;
-    const reach = stopDistance(road, other, angle) - 1.5;
+    const reach = signalReach(signal, road) - 1.5;
     for (const s of [middle - reach, middle + reach]) if (s > 2 && s < road.path.length - 2) add({ road, s, kind: 'lights' });
   }
 }
@@ -103,7 +102,7 @@ export const SCHOOL_ZONES: readonly SchoolZone[] = sites.filter(({ type }) => SC
 });
 
 // Along the boulevards: first near the bus stops, then wherever the way to the next one is long
-const boulevards = MAIN_ROADS.filter(({ id }) => id !== 'havalimani');
+const boulevards = MAIN_ROADS.filter(({ setting }) => setting !== 'open');
 const suits = (road: Road, gap: number) => (s: number): boolean => isApart(road, s, gap) && isAwayFromJunctions(road, s) && isClear(road, s);
 for (const { on: id, x, z } of props.busStops) {
   const road = boulevards.find((candidate) => candidate.id === id);

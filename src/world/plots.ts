@@ -57,39 +57,63 @@ export function plotsOverlap(a: Plot, b: Plot, gap = 0): boolean {
   return true;
 }
 
-/** Shortest distance from the plot's outline to a path; 0 when the path enters the plot. */
-export function plotToPath(plot: Plot, path: Path): number {
+/**
+ * Shortest distance from the plot's outline to a path; 0 when the path enters the plot. Anything
+ * from `within` metres on may come back as Infinity, which is found out much faster.
+ */
+export function plotToPath(plot: Plot, path: Path, within = Infinity): number {
   const halfW = plot.width / 2;
   const halfD = plot.depth / 2;
-  const local = path.points.map(([x, z]) => toLocal(plot, x, z));
+  const reach = Math.hypot(halfW, halfD);
+  if (!path.mayReach(plot.x, plot.z, reach + within)) return Infinity;
+  const { points } = path;
+  const cos = Math.cos(plot.rotY);
+  const sin = Math.sin(plot.rotY);
   let best = Infinity;
-  for (let i = 1; i < local.length; i++) {
-    const a = local[i - 1];
-    const b = local[i];
-    if (Math.min(a.x, b.x) > halfW + best || Math.max(a.x, b.x) < -halfW - best) continue;
-    // Clip the segment against the rectangle
-    let enter = 0;
-    let leave = 1;
-    for (const [from, to, half] of [[a.x, b.x, halfW], [a.z, b.z, halfD]] as const) {
-      const change = to - from;
-      if (Math.abs(change) < 1e-9) {
-        if (Math.abs(from) > half) leave = -1;
-        continue;
-      }
-      const t1 = (-half - from) / change;
-      const t2 = (half - from) / change;
-      enter = Math.max(enter, Math.min(t1, t2));
-      leave = Math.min(leave, Math.max(t1, t2));
-    }
-    if (enter <= leave) return 0;
-    for (const p of [a, b]) {
-      best = Math.min(best, Math.hypot(Math.max(0, Math.abs(p.x) - halfW), Math.max(0, Math.abs(p.z) - halfD)));
-    }
-    const lengthSq = (b.x - a.x) ** 2 + (b.z - a.z) ** 2 || 1;
-    for (const [cx, cz] of [[-halfW, -halfD], [halfW, -halfD], [halfW, halfD], [-halfW, halfD]]) {
-      const t = Math.max(0, Math.min(1, ((cx - a.x) * (b.x - a.x) + (cz - a.z) * (b.z - a.z)) / lengthSq));
-      best = Math.min(best, Math.hypot(cx - a.x - (b.x - a.x) * t, cz - a.z - (b.z - a.z) * t));
+  for (let i = 1; i < points.length; i++) {
+    const far = reach + Math.min(best, within);
+    const fromX = points[i - 1][0] - plot.x;
+    const fromZ = points[i - 1][1] - plot.z;
+    const toX = points[i][0] - plot.x;
+    const toZ = points[i][1] - plot.z;
+    if ((fromX > far && toX > far) || (fromX < -far && toX < -far) || (fromZ > far && toZ > far) || (fromZ < -far && toZ < -far)) continue;
+    const ax = fromX * cos - fromZ * sin;
+    const az = fromX * sin + fromZ * cos;
+    const bx = toX * cos - toZ * sin;
+    const bz = toX * sin + toZ * cos;
+    if (entersBox(ax, az, bx, bz, halfW, halfD)) return 0;
+    best = Math.min(
+      best,
+      Math.hypot(Math.max(0, Math.abs(ax) - halfW), Math.max(0, Math.abs(az) - halfD)),
+      Math.hypot(Math.max(0, Math.abs(bx) - halfW), Math.max(0, Math.abs(bz) - halfD))
+    );
+    const lengthSq = (bx - ax) ** 2 + (bz - az) ** 2 || 1;
+    for (let corner = 0; corner < 4; corner++) {
+      const cx = corner === 0 || corner === 3 ? -halfW : halfW;
+      const cz = corner < 2 ? -halfD : halfD;
+      const t = Math.max(0, Math.min(1, ((cx - ax) * (bx - ax) + (cz - az) * (bz - az)) / lengthSq));
+      best = Math.min(best, Math.hypot(cx - ax - (bx - ax) * t, cz - az - (bz - az) * t));
     }
   }
   return best;
+}
+
+/** Whether a line from a to b touches the rectangle around (0, 0). */
+function entersBox(ax: number, az: number, bx: number, bz: number, halfW: number, halfD: number): boolean {
+  let enter = 0;
+  let leave = 1;
+  for (let axis = 0; axis < 2; axis++) {
+    const from = axis === 0 ? ax : az;
+    const change = axis === 0 ? bx - ax : bz - az;
+    const half = axis === 0 ? halfW : halfD;
+    if (Math.abs(change) < 1e-9) {
+      if (Math.abs(from) > half) return false;
+      continue;
+    }
+    const t1 = (-half - from) / change;
+    const t2 = (half - from) / change;
+    enter = Math.max(enter, Math.min(t1, t2));
+    leave = Math.min(leave, Math.max(t1, t2));
+  }
+  return enter <= leave;
 }

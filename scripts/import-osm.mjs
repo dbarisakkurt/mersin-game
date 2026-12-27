@@ -4,13 +4,13 @@
  * positions of the landmarks. The game only reads the JSON.
  *
  * Usage: npm run import:osm [-- --input saved.json] [--save saved.json]
- *        npm run import:osm -- --added   only redo the ADDED_STREETS, the PLACES and the labels of the main roads, nothing is downloaded
+ *        npm run import:osm -- --added   only redo the ADDED_STREETS, COAST_WEST, the PLACES and the labels of the main roads, nothing is downloaded
  * Data © OpenStreetMap contributors, ODbL 1.0.
  */
 import { readFile, writeFile } from 'node:fs/promises';
-import { fromMetres, project } from '../src/world/geo.ts';
+import { fromMetres, MAP_SCALE, project } from '../src/world/geo.ts';
 import { toLocal, toWorld } from '../src/world/plots.ts';
-import { MAIN_ROADS, EXTRA_ROADS, KEEP_STREETS, LONGER_STREETS, ADDED_STREETS, COAST_GUIDE, COAST_ROADS, RIVER_GUIDE, RIVER_NORTH, PLACES } from './osm-guides.mjs';
+import { MAIN_ROADS, EXTRA_ROADS, KEEP_STREETS, LONGER_STREETS, ADDED_STREETS, COAST_GUIDE, COAST_ROADS, COAST_WEST, COAST_WEST_LENGTH, RIVER_GUIDE, RIVER_NORTH, PLACES } from './osm-guides.mjs';
 
 const ENDPOINT = 'https://overpass-api.de/api/interpreter';
 const NORTH = 36.835;
@@ -111,7 +111,7 @@ const labelOf = (name) => name.replace(/ Sokak$/, ' Sk.').replace(/ (Caddesi|Cad
 
 /** Join the streets of the guides that are not taken from OSM to the others. */
 function addStreets(roads) {
-  for (const { startOn, endOn, points, ...road } of ADDED_STREETS) {
+  for (const { startOn, endOn, replaces, points, ...road } of ADDED_STREETS) {
     /** The spot on the street of that name, which may come in several pieces, closest to a point. */
     const joint = (name, point) => {
       const [hit] = roads.filter(({ label }) => label === labelOf(name)).map((street) => closest(street.points, point)).sort((a, b) => a.distance - b.distance);
@@ -119,8 +119,22 @@ function addStreets(roads) {
       return hit.point;
     };
     const line = [joint(startOn, points[0]), ...points.slice(1, -1), endOn ? joint(endOn, points.at(-1)) : points.at(-1)];
-    roads.push({ ...road, points: round(simplify(smooth(resample(line, 8), 4), 0.3)) });
+    const street = { ...road, points: round(simplify(smooth(resample(line, 8), 4), 0.3)) };
+    // The order of the roads decides which houses stand along each of them, so a street that grows keeps its place
+    const place = replaces ? roads.findIndex(({ id, label, points: [first] }) => id === road.id || (label === replaces && closest(line, first).distance < 10)) : -1;
+    if (place < 0) roads.push(street);
+    else roads[place] = street;
   }
+}
+
+/** The shore with the hand-drawn stretch in the west in front of it. */
+function withWest(coast) {
+  const line = simplify(smooth(resample([...COAST_WEST, coast[0]], 14), 4), 0.4);
+  // Lengthen or shorten the far end, which nobody gets to see up close
+  const [first, second] = line;
+  const share = (dist(first, second) + COAST_WEST_LENGTH - lengthOf(line)) / dist(first, second);
+  if (share < 0.2) throw new Error('COAST_WEST is too long.');
+  return [...round([lerp(second, first, share), ...line.slice(1, -1)]), ...coast];
 }
 
 const placesOnMap = () => Object.fromEntries(Object.entries(PLACES).map(([id, [x, z]]) => [id, round([fromMetres(x, z)])[0]]));
@@ -141,10 +155,12 @@ async function save(network) {
 // Every imported line stays as it is, whatever has changed in OSM since
 if (process.argv.includes('--added')) {
   const network = JSON.parse(await readFile(OUTPUT, 'utf8'));
-  const added = new Set(ADDED_STREETS.map(({ id }) => id));
+  const added = new Set(ADDED_STREETS.filter(({ replaces }) => !replaces).map(({ id }) => id));
   network.roads = network.roads.filter(({ id }) => !added.has(id));
   for (const { id, name, label = name } of MAIN_ROADS) network.roads.find((road) => road.id === id).label = label;
   addStreets(network.roads);
+  const west = COAST_GUIDE[0][0] / MAP_SCALE - 0.1;
+  network.coast = withWest(network.coast.filter(([x]) => x > west));
   network.places = placesOnMap();
   await save(network);
   process.exit();
@@ -381,7 +397,7 @@ const river = [...simplify(riverAlong(RIVER_NORTH), 0.4), ...simplify(riverAlong
 const network = {
   source: '© OpenStreetMap contributors, ODbL 1.0 (scripts/import-osm.mjs)',
   roads,
-  coast: round(simplify(coast, 0.4)),
+  coast: withWest(round(simplify(coast, 0.4))),
   river: round(river),
   places: placesOnMap(),
 };

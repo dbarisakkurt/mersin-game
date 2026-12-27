@@ -6,7 +6,8 @@ const update = process.argv.some((arg) => arg === '-u' || arg === '--update');
 export default defineConfig({
   test: {
     projects: [
-      { test: { name: 'unit', include: ['tests/unit/**/*.test.ts'] } },
+      // The traffic simulations take seconds, and longer on the small machines of GitHub
+      { test: { name: 'unit', include: ['tests/unit/**/*.test.ts'], testTimeout: 20_000, hookTimeout: 30_000 } },
       {
         test: {
           name: 'e2e',

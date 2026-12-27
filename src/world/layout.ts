@@ -7,7 +7,7 @@
  */
 import { junctions, landmarkEntries, landmarks, sites } from '../data/city';
 import type { Placement } from '../data/city/types';
-import { toWorld, type Plot } from './plots';
+import { plotCorners, toWorld, type Plot } from './plots';
 import { crossings } from './path';
 import { COAST, MAIN_JUNCTIONS, roadById, ROADS, roundaboutOf, type Junction, type Road } from './roadNetwork';
 import { isGradeSeparated } from './underpass';
@@ -57,13 +57,13 @@ export const OPEN_GROUNDS: ReadonlyArray<Plot & { id: string }> = [
 export const SITE_PLOTS: ReadonlyArray<Plot & { id: string }> = sites.map((site) => ({ id: site.id, ...resolvePlot(site) }));
 
 const allPoints = ROADS.flatMap((road) => road.path.points);
-const airport = LANDMARK_PLOTS.find(({ id }) => id === 'airport');
-/** The player can go a little beyond the last street, and never past the airport. */
+const plotPoints = LANDMARK_PLOTS.flatMap(plotCorners);
+/** The player can go a little beyond the last street, and never past the airport or the castle in the sea. */
 export const WORLD_BOUNDS = {
-  minX: Math.min(...allPoints.map(([x]) => x)) - 40,
-  maxX: Math.max(...allPoints.map(([x]) => x), airport ? airport.x + airport.width / 2 : 0) + 40,
-  minZ: Math.min(...allPoints.map(([, z]) => z), airport ? airport.z - airport.depth / 2 : 0) - 60,
-  maxZ: Math.max(...allPoints.map(([, z]) => z)) + 60,
+  minX: Math.min(...allPoints.map(([x]) => x), ...plotPoints.map(({ x }) => x)) - 40,
+  maxX: Math.max(...allPoints.map(([x]) => x), ...plotPoints.map(({ x }) => x)) + 40,
+  minZ: Math.min(...allPoints.map(([, z]) => z), ...plotPoints.map(({ z }) => z)) - 60,
+  maxZ: Math.max(...allPoints.map(([, z]) => z), ...plotPoints.map(({ z }) => z)) + 60,
 };
 
 /** Kültür Park runs along the coast road, from Mezitli to the harbour. */
@@ -112,8 +112,18 @@ export function stopDistance(road: Road, other: Road, angle: number): number {
   return (other.width / 2 + (road.width / 2) * Math.cos(angle * RADIANS)) / slant + 5;
 }
 
+/** From the outer kerb of a roundabout with lights to the stop line in front of it. */
+const RING_STOP = 9;
+
+/** How far before the middle of a junction with lights the traffic on one of its two roads stops. */
+export function signalReach(signal: Junction, road: Road): number {
+  const { a, b, x, z } = signal;
+  const ring = roundaboutOf(a, b, x, z);
+  return ring ? ring.outer + RING_STOP : stopDistance(road, road === a ? b : a, junctionAngle(signal));
+}
+
 const goesWithoutLights = ({ a, b, x, z }: Junction): boolean =>
-  roundaboutOf(a, b, x, z) !== null || isGradeSeparated(a, b, x, z) ||
+  roundaboutOf(a, b, x, z)?.lights === false || isGradeSeparated(a, b, x, z) ||
   junctions.withoutLights.some((spot) => spot.roads.includes(a.id) && spot.roads.includes(b.id) && Math.hypot(spot.x - x, spot.z - z) < 15);
 
 export const TRAFFIC_SIGNALS: readonly TrafficSignal[] = (() => {

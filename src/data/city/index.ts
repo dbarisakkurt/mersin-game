@@ -3,8 +3,10 @@
  * string / number, so the few fields using unions are asserted here;
  * tests/unit/cityData.test.ts checks the actual values.
  */
+import avenuesJson from './avenues.json';
 import buildingsJson from './buildings.json';
 import farmlandJson from './farmland.json';
+import foodJson from './food.json';
 import junctionsJson from './junctions.json';
 import landmarksJson from './landmarks.json';
 import missionsJson from './missions.json';
@@ -13,12 +15,16 @@ import phrasesJson from './phrases.json';
 import populationJson from './population.json';
 import propsJson from './props.json';
 import sitesJson from './sites.json';
+import streetRowsJson from './streetRows.json';
 import terrain from './terrain.json';
 import viewsJson from './views.json';
+import villagesJson from './villages.json';
 import zonesJson from './zones.json';
 import type {
+  AvenueData,
   CyclistData,
   FarmlandData,
+  FoodData,
   HangoutData,
   JunctionsData,
   LandmarkData,
@@ -34,9 +40,12 @@ import type {
   ShotView,
   SiteData,
   StartPoint,
+  StreetRowData,
+  TitleShot,
   TrafficCarData,
   ZonesData,
 } from './types';
+import type { VillagesData } from './villageTypes';
 
 export { terrain };
 
@@ -56,6 +65,15 @@ export const junctions: JunctionsData = junctionsJson as JunctionsData;
 
 /** Fields, orchards and greenhouses along the airport road. */
 export const farmland = farmlandJson as FarmlandData;
+
+/** Kızkalesi and Çamlıyayla: hills, houses and the beach. */
+export const villages = villagesJson as VillagesData;
+
+/** Avenues whose plots are listed one by one, instead of a closed row of houses. */
+export const avenues = avenuesJson as readonly AvenueData[];
+
+/** Dense streets with houses of a certain height, on both sides and in a second row behind. */
+export const streetRows = streetRowsJson as unknown as readonly StreetRowData[];
 
 export const buildings = {
   ...buildingsJson,
@@ -82,10 +100,15 @@ export const models = {
 };
 
 /** What there is to do in the game. */
-export const missions: MissionsData = missionsJson;
+export const missions = missionsJson as MissionsData;
+
+/** What the player can buy to eat and drink, and where. */
+export const food = foodJson as FoodData;
 
 export const views = {
   /** Where the player can choose to begin; the first is the usual one. */
   startPoints: [viewsJson.spawn, ...viewsJson.otherStarts] as readonly StartPoint[],
   shots: viewsJson.shots as Record<string, ShotView>,
+  /** The pictures behind the main menu, one after the other. */
+  title: viewsJson.title as readonly TitleShot[],
 };

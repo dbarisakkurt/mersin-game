@@ -32,94 +32,6 @@ canvas {
   z-index: 10;
 }
 
-/* Title Overlay */
-.title-overlay {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: radial-gradient(circle at center, rgba(16, 29, 40, 0.12) 0%, rgba(12, 22, 30, 0.56) 100%);
-  pointer-events: auto;
-  transition: opacity 0.35s ease, transform 0.35s ease;
-}
-
-.title-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  padding: 36px 46px;
-  border-radius: 20px;
-  background: rgba(15, 25, 34, 0.72);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 232, 198, 0.22);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-  text-align: center;
-}
-
-.plate-chip {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 5px;
-  overflow: hidden;
-  border: 2px solid #181a1d;
-  font-family: 'Chakra Petch', sans-serif;
-  font-weight: 700;
-  letter-spacing: 1px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-}
-
-.plate-tr {
-  background: #15459c;
-  color: #fff;
-  padding: 3px 7px;
-  font-size: 12px;
-}
-
-.plate-num {
-  background: #f5f5f2;
-  color: #141416;
-  padding: 3px 10px;
-  font-size: 14px;
-}
-
-.game-title {
-  font-family: 'Chakra Petch', sans-serif;
-  font-size: 64px;
-  font-weight: 700;
-  letter-spacing: 8px;
-  line-height: 1;
-  color: #fff5e3;
-  text-shadow: 0 6px 24px rgba(235, 130, 52, 0.38);
-}
-
-.game-subtitle {
-  color: rgba(240, 235, 224, 0.85);
-  font-size: 14px;
-  letter-spacing: 0.8px;
-}
-
-.start-choice {
-  margin-top: 6px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: rgba(235, 230, 220, 0.85);
-  font-size: 13px;
-}
-
-.start-choice select {
-  width: 210px;
-  padding: 8px 12px;
-  border: 1px solid rgba(255, 232, 198, 0.3);
-  border-radius: 8px;
-  background: #1a2833;
-  color: #fff5e3;
-  font: 600 14px 'Inter', sans-serif;
-  cursor: pointer;
-}
-
 .play-btn {
   margin-top: 8px;
   padding: 14px 52px;
@@ -146,26 +58,6 @@ canvas {
   transform: translateY(0) scale(0.99);
 }
 
-.title-hints {
-  margin-top: 6px;
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-  justify-content: center;
-  color: rgba(235, 230, 220, 0.72);
-  font-size: 12px;
-}
-
-.title-disclaimer {
-  margin: 0;
-  color: rgba(235, 230, 220, 0.72);
-  font-size: 12px;
-}
-
-.title-disclaimer a {
-  color: inherit;
-}
-
 kbd {
   display: inline-block;
   padding: 2px 6px;
@@ -188,76 +80,52 @@ kbd {
 
 .location-badge {
   position: fixed;
-  top: 18px;
-  right: 20px;
-  padding: 10px 16px;
-  border-radius: 12px;
-  background: rgba(14, 24, 32, 0.65);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 238, 210, 0.18);
-  text-align: right;
-}
-
-.location-top {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.location-plate {
-  font-family: 'Chakra Petch', sans-serif;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: #d9432f;
-  color: #fff;
-}
-
-.location-city {
-  font-family: 'Chakra Petch', sans-serif;
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: 2px;
+  top: 22px;
+  right: 26px;
   color: #fff5e3;
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  text-align: right;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), 0 0 12px rgba(0, 0, 0, 0.55);
+  transition: opacity 0.8s ease;
 }
 
-.location-sub {
-  margin-top: 2px;
-  font-size: 11px;
-  color: rgba(240, 235, 224, 0.78);
-  display: flex;
-  gap: 6px;
-  justify-content: flex-end;
-}
-
-.location-sub .dot {
-  opacity: 0.45;
+.location-heading {
+  margin-left: 6px;
+  color: #ffcf54;
+  font-size: 13px;
 }
 
 .mute-btn {
   position: fixed;
   top: 18px;
   left: 20px;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 238, 210, 0.18);
-  background: rgba(14, 24, 32, 0.65);
-  backdrop-filter: blur(10px);
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: none;
   color: #fff;
-  font-size: 17px;
   cursor: pointer;
   pointer-events: auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.15s ease;
+  opacity: 0.45;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+  transition: opacity 0.15s ease;
 }
 
-.mute-btn:hover {
-  background: rgba(26, 40, 52, 0.85);
+.mute-btn svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.mute-btn:hover,
+.mute-btn[aria-pressed='true'] {
+  opacity: 1;
 }
 
 /* Minimap */
@@ -268,10 +136,9 @@ kbd {
   width: 188px;
   height: 188px;
   border-radius: 50%;
-  padding: 2px;
   background: rgba(14, 24, 32, 0.78);
-  border: 2.5px solid rgba(255, 235, 198, 0.45);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  border: 1.5px solid rgba(255, 245, 225, 0.35);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
   pointer-events: auto;
   cursor: pointer;
   transition: transform 0.14s ease, border-color 0.14s ease;
@@ -305,22 +172,6 @@ kbd {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.minimap-hint {
-  position: absolute;
-  bottom: -8px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 1px 8px;
-  border-radius: 6px;
-  background: #141c24;
-  border: 1px solid rgba(255, 235, 198, 0.45);
-  color: rgba(255, 240, 210, 0.9);
-  font-family: 'Chakra Petch', sans-serif;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.8px;
 }
 
 /* Full City Map Modal (Tab) */
@@ -487,11 +338,9 @@ kbd {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 10px 14px;
-  border-radius: 14px;
-  background: rgba(14, 24, 32, 0.84);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(53, 200, 255, 0.55);
+  padding: 8px 14px;
+  background: linear-gradient(90deg, transparent, rgba(8, 14, 20, 0.5) 18%, rgba(8, 14, 20, 0.5) 82%, transparent);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), 0 0 12px rgba(0, 0, 0, 0.55);
   pointer-events: auto;
 }
 
@@ -529,7 +378,7 @@ kbd {
   height: 28px;
   border: none;
   border-radius: 7px;
-  background: rgba(255, 255, 255, 0.1);
+  background: none;
   color: #fff;
   cursor: pointer;
 }
@@ -607,38 +456,79 @@ kbd {
 /* Missions */
 .mission-panel {
   position: fixed;
-  top: 68px;
-  left: 20px;
-  width: 262px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: rgba(14, 24, 32, 0.65);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 238, 210, 0.18);
+  top: 60px;
+  left: 26px;
+  width: 268px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), 0 0 12px rgba(0, 0, 0, 0.55);
 }
 
 .mission-panel h2 {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 4px;
+  margin-bottom: 1px;
   color: #ffd166;
   font-family: 'Chakra Petch', sans-serif;
   font-size: 12px;
   letter-spacing: 1.4px;
 }
 
+.mission-panel h2 button {
+  width: auto;
+  height: auto;
+  padding: 2px 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-shadow: inherit;
+}
+
+.mission-panel h2 kbd {
+  margin-left: 4px;
+  padding: 0 5px;
+  font-size: 10px;
+}
+
 .mission-panel ul {
   list-style: none;
+}
+
+/* Closed: only the mission the player is busy with */
+.mission-panel.compact li:not(.current),
+.mission-panel.compact ul + h2 {
+  display: none;
+}
+
+/* Open: a list to read, on a dark ground that fades out to the right */
+.mission-panel:not(.compact)::before {
+  content: '';
+  position: absolute;
+  inset: -8px -60px -8px -26px;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(8, 14, 20, 0.72) 55%, transparent);
 }
 
 .mission-panel li {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 34px;
+  min-height: 25px;
   color: rgba(245, 240, 229, 0.92);
   font-size: 12px;
-  line-height: 1.25;
+  line-height: 1.2;
+}
+
+/* All of it has to fit above the minimap in a window 540 pixels high */
+.mission-panel li + li {
+  margin-top: 1px;
+}
+
+.mission-panel .side-missions li {
+  min-height: 22px;
+}
+
+.mission-panel ul + h2 {
+  margin-top: 4px;
 }
 
 .mission-panel li.done {
@@ -660,7 +550,7 @@ kbd {
 .mission-panel button {
   flex: none;
   width: 24px;
-  height: 24px;
+  height: 22px;
   border: none;
   border-radius: 6px;
   background: rgba(53, 200, 255, 0.22);
@@ -670,7 +560,7 @@ kbd {
   pointer-events: auto;
 }
 
-.mission-panel button:hover {
+.mission-panel li button:hover {
   background: rgba(53, 200, 255, 0.42);
 }
 
@@ -679,15 +569,13 @@ kbd {
   position: fixed;
   left: 50%;
   translate: -50% 0;
-  background: rgba(14, 24, 32, 0.84);
   color: #fff5e3;
   text-align: center;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), 0 0 12px rgba(0, 0, 0, 0.55);
 }
 
 .race-clock {
   top: 90px;
-  padding: 2px 20px;
-  border-radius: 12px;
   font-family: 'Chakra Petch', sans-serif;
   font-size: 32px;
   font-weight: 700;
@@ -700,18 +588,17 @@ kbd {
 .mission-toast {
   top: 148px;
   width: max-content;
-  max-width: calc(100vw - 600px);
+  max-width: calc(100vw - 520px);
   min-width: 260px;
-  padding: 9px 18px;
-  border-radius: 14px;
-  border: 1px solid rgba(110, 230, 150, 0.65);
+  padding: 9px 60px;
+  background: linear-gradient(90deg, transparent, rgba(8, 14, 20, 0.55) 20%, rgba(8, 14, 20, 0.55) 80%, transparent);
   font-size: 15px;
   font-weight: 600;
   transition: opacity 0.2s ease;
 }
 
 .mission-toast.bad {
-  border-color: rgba(255, 90, 77, 0.8);
+  color: #ff9a8e;
 }
 
 .finale {
@@ -762,18 +649,14 @@ kbd {
   bottom: 92px;
   left: 50%;
   transform: translateX(-50%);
-  padding: 10px 18px;
-  border-radius: 999px;
-  background: rgba(14, 24, 32, 0.84);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 209, 102, 0.6);
+  padding: 9px 50px;
+  background: linear-gradient(90deg, transparent, rgba(8, 14, 20, 0.55) 25%, rgba(8, 14, 20, 0.55) 75%, transparent);
   color: #fff8e8;
   font-size: 14px;
   font-weight: 600;
   display: flex;
   align-items: center;
   gap: 8px;
-  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.38);
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
@@ -790,28 +673,17 @@ kbd {
 
 .speed-panel {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 14px;
-  padding: 10px 18px;
-  border-radius: 14px;
-  background: rgba(14, 24, 32, 0.72);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 238, 210, 0.2);
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), 0 0 12px rgba(0, 0, 0, 0.55);
+  transition: opacity 0.2s ease;
 }
 
 .gear-badge {
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, #f29d38 0%, #d9432f 100%);
-  color: #fff;
+  color: #ffcf54;
   font-family: 'Chakra Petch', sans-serif;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .speed-readout {
@@ -822,7 +694,7 @@ kbd {
 
 .speed-val {
   font-family: 'Chakra Petch', sans-serif;
-  font-size: 40px;
+  font-size: 54px;
   font-weight: 700;
   line-height: 1;
   color: #fff5e3;
@@ -840,18 +712,14 @@ kbd {
 
 .controls-bar {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   flex-wrap: wrap;
   justify-content: flex-end;
-  padding: 7px 12px;
-  border-radius: 10px;
-  background: rgba(14, 24, 32, 0.6);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: rgba(240, 235, 224, 0.85);
+  color: rgba(250, 246, 236, 0.92);
   font-size: 11px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), 0 0 12px rgba(0, 0, 0, 0.55);
+  transition: opacity 0.8s ease;
 }
-
 
 /* Development screenshot mode (?shot=...): hide all HUD chrome */
 body.screenshot-mode .game-ui {
@@ -925,4 +793,63 @@ body.screenshot-mode .game-ui {
   max-width: 420px;
   font-size: 14px;
   opacity: 0.75;
+}
+
+/* Money and the saved game */
+.wallet {
+  position: fixed;
+  top: 50px;
+  right: 26px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  color: #8fe3a5;
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), 0 0 12px rgba(0, 0, 0, 0.55);
+  transition: opacity 0.5s ease;
+}
+
+.wallet-change {
+  transition: opacity 0.3s ease;
+}
+
+.wallet-change.paid {
+  color: #ff8a7d;
+}
+
+/* Name of a neighbourhood */
+.district-title {
+  position: fixed;
+  right: 26px;
+  bottom: 132px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  color: #fff8ea;
+  text-align: right;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7), 0 0 28px rgba(0, 0, 0, 0.5);
+  transition: opacity 1.1s ease, transform 1.1s ease;
+}
+
+.district-title strong {
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: clamp(34px, 5vw, 62px);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.05;
+}
+
+.district-title span {
+  color: #ffcf54;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+/* It says the same */
+.hud-layer:has(.district-title:not(.hidden)) .location-badge {
+  opacity: 0;
 }

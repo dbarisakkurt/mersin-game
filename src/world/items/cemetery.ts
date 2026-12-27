@@ -4,6 +4,7 @@ import type { BoxCollider, BuildingFootprint, ParkArea } from '../../types';
 import { createSignTexture } from '../textures';
 import { buildTree } from '../trees';
 import { addBoxCollider, addFlagpole, collapseByMaterial, partBox, partCylinder, partPanel } from './common';
+import { litWindows } from '../night';
 
 /** Half the opening of the main gate, wide enough for a hearse. */
 const GATE = 4;
@@ -68,7 +69,7 @@ export function buildCemetery(
   const paving = new THREE.MeshStandardMaterial({ color: 0xb9b2a4, roughness: 0.92 });
   const grass = new THREE.MeshStandardMaterial({ color: 0x5f8148, roughness: 0.96 });
   const marble = new THREE.MeshStandardMaterial({ color: 0xf3f1ea, roughness: 0.5 });
-  const glass = new THREE.MeshStandardMaterial({ color: 0x2b444c, roughness: 0.2, metalness: 0.3 });
+  const glass = litWindows(new THREE.MeshStandardMaterial({ color: 0x2b444c, roughness: 0.2, metalness: 0.3 }));
   const roof = new THREE.MeshStandardMaterial({ color: 0xa9563a, roughness: 0.85 });
 
   partBox(group, halfX * 2, 0.1, halfZ * 2, grass, 0, 0.05, 0, false);

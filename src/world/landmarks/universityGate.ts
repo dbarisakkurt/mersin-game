@@ -3,6 +3,7 @@ import { buildTree } from '../trees';
 import { addFlagpole, collapseByMaterial, partBox, partCylinder, partPanel } from '../items/common';
 import { createLimestoneMaterial, createPlazaPavingTexture, createWallLetteringTexture } from '../textures';
 import { addMesh, addWall, archFrameGeometry, placeLandmark, wallFace, type LandmarkPlacement } from './parts';
+import { litWindows } from '../night';
 
 /** Half the opening over the street: room for the carriageway and both pavements. */
 const OPENING = 8.4;
@@ -42,7 +43,7 @@ export function buildUniversityGate(placement: LandmarkPlacement): THREE.Group {
   const trim = new THREE.MeshStandardMaterial({ color: 0xe6dcc6, roughness: 0.85 });
   const column = new THREE.MeshStandardMaterial({ color: 0xb79f7a, roughness: 0.8 });
   const blueGlass = new THREE.MeshStandardMaterial({ color: 0x86a9bd, roughness: 0.2, metalness: 0.2 });
-  const darkGlass = new THREE.MeshStandardMaterial({ color: 0x26333a, roughness: 0.2, metalness: 0.2 });
+  const darkGlass = litWindows(new THREE.MeshStandardMaterial({ color: 0x26333a, roughness: 0.2, metalness: 0.2 }), 0.6);
   const metal = new THREE.MeshStandardMaterial({ color: 0x3a3f42, roughness: 0.5, metalness: 0.4 });
   const lamp = new THREE.MeshStandardMaterial({ color: 0xf4ecd6, roughness: 0.5 });
   const pole = new THREE.MeshStandardMaterial({ color: 0xc9ccce, roughness: 0.45, metalness: 0.3 });

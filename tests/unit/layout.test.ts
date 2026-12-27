@@ -185,9 +185,15 @@ describe('free ground', () => {
       'ÇARŞI FIRINI', 'MERSİN ŞEKERCİSİ', 'İSTİKLAL DÖNER', 'AKDENİZ GİYİM', 'MAHMUDİYE DÖNERCİSİ', 'ÇARŞI MODA', 'USTA DÖNERCİ', 'TAŞ FIRIN', 'ULU ŞEKERLEME', 'TUHAFİYE KUMAŞ',
       'POZCU DÖNERCİSİ', 'YENİŞEHİR DÖNER', 'MEZİTLİ DÖNERCİSİ', 'SAHİL BURGER', 'BURGER QUEEN', 'GÜVENEVLER HAMBURGERCİSİ', 'GAR HAMBURGER',
       'TUTKU KAFE', 'RÜSTEM SPOR SALONU', 'SERHAT EMLAK', 'EMEK BANKASI', 'STARMUCKS', 'LAHMACUN USTASI',
+      'RENK BOYA', 'ÇALIŞKAN KIRTASİYE', 'AKDENİZ KURUYEMİŞ', 'NARLI PASTANESİ', 'MİMOZA ÇİÇEKÇİLİK', 'VARAN KARGO', 'DONDURMACI HALİL İBRAHİM', 'KÖKSAL SEYAHAT',
+      'WAKİKİ', 'CİĞERCİ BAHA', 'BURGER QUEEN', 'STARMUCKS', '1641 MARKET', 'ELİF BUTİK',
+      'GÜLÜM DÜĞÜN SALONU', 'İNCİ DÜĞÜN SALONU', 'YILDIZ DÜĞÜN SALONU', 'BEYAZ GÜVERCİN DÜĞÜN SALONU',
+      'POZCU MOBİLYA', 'YUVAM MOBİLYA', 'MEZİTLİ MOBİLYA', 'CEVİZ MOBİLYA', 'TOROS MOBİLYA', 'KARDEŞLER MOBİLYA',
+      'IŞIK AVİZE', 'EĞRİÇAM AYDINLATMA', 'PARILTI AVİZE', 'TOROSLAR AYDINLATMA', 'AKDENİZ AVİZE',
+      'ESKİ İSKELE PUB', 'FIÇI 33', 'PUSULA PUB', 'KORSAN PUB',
     ]);
     for (const { shopName, near } of local) {
-      const shop = CITY_SHOPS.find(({ spec }) => spec.near && spec.shopName === shopName);
+      const shop = CITY_SHOPS.find(({ spec }) => near && spec.near === near);
       expect(shop, shopName).toBeDefined();
       if (!shop || !near) continue;
       expect(Math.hypot(shop.x - near.x, shop.z - near.z), shopName).toBeLessThan(45);

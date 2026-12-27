@@ -185,6 +185,11 @@ export class StreetCars {
     };
   }
 
+  /** Takes away the parked cars where a car of a saved game is about to stand, which may be one of them. */
+  public clearSpot(x: number, z: number, radius: number): void {
+    for (const box of this.wallsNear(x, z)) if (box.parked && distanceToBox(box, x, z) < radius) this.release(box);
+  }
+
   private takeParked(box: BoxCollider): ReturnType<CarChoice['take']> {
     const released = this.release(box);
     if (released) this.drive(released.vehicle, released.at.x, released.at.y, released.at.z, released.yaw);

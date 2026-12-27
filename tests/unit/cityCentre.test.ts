@@ -71,8 +71,9 @@ describe('public buildings', () => {
   it('has the gymnastics hall south of 13. Cadde and east of 34. Cadde, where OpenStreetMap has it', () => {
     const hall = plotOf('gymnasticsHall');
     const [x, z] = project(36.78409, 34.55087);
-    expect(Math.hypot(hall.x - x, hall.z - z)).toBeLessThan(25);
-    const street = ROADS.find(({ label, path }) => label === '13. Cd.' && path.project(x, z).distance < 60);
+    // A little further south, because 13. Cadde has its real width
+    expect(Math.hypot(hall.x - x, hall.z - z)).toBeLessThan(27);
+    const street = ROADS.find(({ label, path }) => label === '13. Cadde' && path.project(x, z).distance < 60);
     if (!street) return expect.fail('no 13. Cadde');
     expect(plotToPath(hall, street.path)).toBeLessThan(street.width / 2 + street.walk + 3);
     // Both streets are drawn so that the hall is on their right: 13. Cadde eastwards, 34. Cadde northwards
@@ -80,7 +81,7 @@ describe('public buildings', () => {
     expect(roadById('cadde-34').path.project(hall.x, hall.z).offset).toBeGreaterThan(0);
     // The end wall with the coloured fins faces 13. Cadde
     const fins = toWorld(hall, hall.width / 2, 0);
-    expect(street.path.project(fins.x, fins.z).distance).toBeLessThan(hall.width / 4);
+    expect(street.path.project(fins.x, fins.z).distance).toBeLessThan(street.width / 2 + street.walk + 5);
   });
 
   it('gives Türk Telekom and the house of Ciğerci Baha six or seven floors', () => {

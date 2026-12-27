@@ -8,12 +8,13 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { carParts, colored } from './carParts';
 import { CAR_SHAPES, type StreetCarBody } from './carShapes';
+import { mirrorFinish } from './mirrorFinish';
 import { TAIL_LIGHT } from './vehicleKit';
 
 /** Look of the merged finishes. */
-export const shinyFinish = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.14, metalness: 0.4 });
+export const shinyFinish = mirrorFinish(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.14, metalness: 0.4 }));
 export const matteFinish = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.05 });
-const paint = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3, metalness: 0.25 });
+const paint = mirrorFinish(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3, metalness: 0.25 }));
 const tailLight = new THREE.MeshStandardMaterial({ color: 0xa01512, emissive: 0x7a0d0d, emissiveIntensity: 0.4, roughness: 0.2, name: TAIL_LIGHT });
 
 /** Plate with its blue strip and a hint of writing. */

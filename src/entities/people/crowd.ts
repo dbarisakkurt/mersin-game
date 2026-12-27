@@ -5,7 +5,7 @@ import { browsGeometry, faceGeometry, headGeometry, mergePieces, moustacheGeomet
 import type { Look } from './look';
 import { HIP_HEIGHT, type Pose } from './pose';
 
-export type Prop = 'phone' | 'tea' | 'rod' | 'cane' | 'stroller' | 'rope';
+export type Prop = 'phone' | 'tea' | 'beer' | 'rod' | 'cane' | 'stroller' | 'rope';
 
 export interface Figure {
   x: number;
@@ -83,6 +83,7 @@ const PARTS = {
   backpack: (): THREE.BufferGeometry => merge([box(0.27, 0.36, 0.15, 0, 1.26 - HIP_HEIGHT, -0.21)], [box(0.2, 0.14, 0.05, 0, 1.17 - HIP_HEIGHT, -0.3)]),
   phone: (): THREE.BufferGeometry => merge([box(0.075, 0.15, 0.014, 0, -0.32, 0.03), 0x16191d]),
   tea: (): THREE.BufferGeometry => merge([cylinder(0.03, 0.022, 0.085, 0, -0.32, 0.05), 0xa5371a]),
+  beer: (): THREE.BufferGeometry => merge([cylinder(0.04, 0.032, 0.14, 0, -0.32, 0.055), 0xe09a25], [cylinder(0.042, 0.041, 0.03, 0, -0.236, 0.055), 0xfff6e2]),
   rod: (): THREE.BufferGeometry => merge(
     [cylinder(0.006, 0.018, 3.6, 0, 1.4, 0, 5).rotateX(1.9).translate(0, -0.28, 0), 0x3a2a1c],
     [cylinder(0.035, 0.035, 0.05, 0, 0, 0, 8).rotateZ(Math.PI / 2).translate(0.03, -0.3, 0.06), 0x9aa2a6]
@@ -106,7 +107,7 @@ const PART_NAMES = Object.keys(PARTS) as Part[];
 /** Two of these per person. */
 const PAIRED = new Set<Part>(['thigh', 'shin', 'shoe', 'upperArm', 'forearm', 'hand']);
 /** Too small for their shadow to be noticed. */
-const SHADOWLESS = new Set<Part>(['shoe', 'hand', 'hair', 'face', 'brows', 'moustache', 'phone', 'tea', 'bun']);
+const SHADOWLESS = new Set<Part>(['shoe', 'hand', 'hair', 'face', 'brows', 'moustache', 'phone', 'tea', 'beer', 'bun']);
 
 /** Metres from the camera within which faces are modelled. */
 const FACE_DISTANCE = 22;
@@ -227,7 +228,7 @@ export class CrowdRenderer {
       this.at(end, joint, 0, -UPPER_ARM, 0, left ? pose.elbowL : pose.elbowR);
       this.put('forearm', end, look.forearm);
       this.put('hand', end, look.skin);
-      if (!left && (prop === 'phone' || prop === 'tea' || prop === 'cane' || prop === 'rod')) this.put(prop, end, 0xffffff);
+      if (!left && (prop === 'phone' || prop === 'tea' || prop === 'beer' || prop === 'cane' || prop === 'rod')) this.put(prop, end, 0xffffff);
     }
     if (prop === 'stroller') this.put('stroller', root, look.top);
     if (prop === 'rope') {

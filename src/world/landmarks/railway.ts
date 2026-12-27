@@ -5,6 +5,7 @@ import { createTextTexture, partBox, partCylinder, partPanel, twoSidedSign } fro
 import { addMesh } from './parts';
 import type { LandmarkBuildContext } from './shared';
 import { addBoxCollider } from './shared';
+import { litWindows } from '../night';
 
 /**
  * Track layout behind Mersin Garı, in metres from the station centre with -z
@@ -113,7 +114,7 @@ export function buildRailway(group: THREE.Group, cx: number, cz: number, ctx: La
     white: new THREE.MeshStandardMaterial({ color: 0xf0f2f2, roughness: 0.35, metalness: 0.1 }),
     blue: new THREE.MeshStandardMaterial({ color: 0x1f4a86, roughness: 0.4 }),
     red: new THREE.MeshStandardMaterial({ color: 0xc22a30, roughness: 0.4 }),
-    glass: new THREE.MeshStandardMaterial({ color: 0x1b2730, roughness: 0.12, metalness: 0.4 }),
+    glass: litWindows(new THREE.MeshStandardMaterial({ color: 0x1b2730, roughness: 0.12, metalness: 0.4 }), 0.6),
     dark: new THREE.MeshStandardMaterial({ color: 0x2b2e31, roughness: 0.75, metalness: 0.2 }),
     grey: new THREE.MeshStandardMaterial({ color: 0xa9b0b4, roughness: 0.6, metalness: 0.2 }),
     lamp: new THREE.MeshStandardMaterial({ color: 0xfff6dc, emissive: 0xffedbb, emissiveIntensity: 0.9 }),

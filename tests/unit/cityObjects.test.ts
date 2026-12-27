@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { population } from '../../src/data/city';
 import type { BoxCollider } from '../../src/types';
-import { CORNICHE_STRIPS, junctionAngle, signalColorForAxis, stopDistance, TRAFFIC_SIGNALS } from '../../src/world/layout';
+import { CORNICHE_STRIPS, signalColorForAxis, signalReach, TRAFFIC_SIGNALS } from '../../src/world/layout';
 import { plotsOverlap, type Plot } from '../../src/world/plots';
 import { COAST, roadById } from '../../src/world/roadNetwork';
 
@@ -116,7 +116,7 @@ describe('stadium', () => {
           ray.set(new THREE.Vector3(dz * along - dx * 90, y, dx * along - dz * 90), new THREE.Vector3(dx, 0, dz));
           const [first, second] = ray.intersectObjects(scene.children, true);
           if (second && second.object !== first.object && second.distance - first.distance < 0.004) {
-            flicker.add(`${first.point.toArray().map((n) => n.toFixed(1))}`);
+            flicker.add(first.point.toArray().map((n) => n.toFixed(1)).join());
           }
         }
       }
@@ -195,9 +195,9 @@ describe('moving vehicles', () => {
         for (const signal of TRAFFIC_SIGNALS) {
           const axis = signal.a.id === car.road ? 'a' : signal.b.id === car.road ? 'b' : null;
           if (!axis) continue;
-          const [road, other, s] = axis === 'a' ? [signal.a, signal.b, signal.sA] : [signal.b, signal.a, signal.sB];
+          const [road, s] = axis === 'a' ? [signal.a, signal.sA] : [signal.b, signal.sB];
           const dir = Math.sign(along);
-          const line = s - dir * (stopDistance(road, other, junctionAngle(signal)) - 1.5);
+          const line = s - dir * (signalReach(signal, road) - 1.5);
           const front = dir * (boxes[i].depth / 2);
           const entered = (then + front - line) * dir < 0 && (now.s + front - line) * dir >= 0;
           if (entered && !car.siren && signalColorForAxis(time, axis, signal.offset) === 'red') ranRed.add(`${plate} at ${signal.id}`);

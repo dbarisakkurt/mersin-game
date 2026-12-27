@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { addFlagpole, collapseByMaterial, partBox, partCylinder, partPanel } from '../items/common';
 import { createLimestoneMaterial, createPlazaPavingTexture, createTerracottaRoofMaterial, createWallLetteringTexture } from '../textures';
 import { addArchedOpening, addBalustrade, addMesh, addPanedWindow, addWall, archFrameGeometry, archPanelGeometry, ashlarGeometry, hipRoofGeometry, placeLandmark, wallFace, type LandmarkPlacement } from './parts';
+import { litWindows } from '../night';
 
 const WIDTH = 60;
 const DEPTH = 17;
@@ -73,7 +74,7 @@ export function buildEskiBelediye(placement: LandmarkPlacement): THREE.Group {
   const trimMat = new THREE.MeshStandardMaterial({ color: 0xe9dcc0, roughness: 0.85 });
   const woodMat = new THREE.MeshStandardMaterial({ color: 0x9c6234, roughness: 0.7 });
   const eavesMat = new THREE.MeshStandardMaterial({ color: 0x70432a, roughness: 0.8 });
-  const glassMat = new THREE.MeshStandardMaterial({ color: 0x4a5a63, roughness: 0.2, metalness: 0.1 });
+  const glassMat = litWindows(new THREE.MeshStandardMaterial({ color: 0x4a5a63, roughness: 0.2, metalness: 0.1 }));
   const doorMat = new THREE.MeshStandardMaterial({ color: 0x4b3a2c, roughness: 0.8 });
   const pipeMat = new THREE.MeshStandardMaterial({ color: 0x3f4549, roughness: 0.5, metalness: 0.3 });
   const poleMat = new THREE.MeshStandardMaterial({ color: 0xc9ccce, roughness: 0.45, metalness: 0.3 });

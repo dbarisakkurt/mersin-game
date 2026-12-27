@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { buildTree } from '../trees';
 import { createGrassTexture, createHandwrittenTexture, createLeadDomeMaterial, createLimestoneMaterial, createMonumentSignTexture, createMosqueWindowTexture, createPlazaPavingTexture, createWallLetteringTexture } from '../textures';
-import { mergedMesh, translated } from '../geometry';
 import { partBox, partCylinder, partPanel } from '../items/common';
 import { addArchedOpening, addMesh, addWall, archFrameGeometry, wallFace } from './parts';
 import type { LandmarkBuildContext } from './shared';
 import { addBoxCollider } from './shared';
+import { litWindows } from '../night';
 
 /**
  * 1. Mersin Arkeoloji Müzesi
@@ -226,7 +226,7 @@ export function buildMugdatCamii(
     metalness: 0.08,
   });
   const winMat = new THREE.MeshStandardMaterial({ map: createMosqueWindowTexture(), roughness: 0.28 });
-  const darkGlassMat = new THREE.MeshStandardMaterial({ color: 0x46586a, roughness: 0.2, metalness: 0.1 });
+  const darkGlassMat = litWindows(new THREE.MeshStandardMaterial({ color: 0x46586a, roughness: 0.2, metalness: 0.1 }), 0.5);
   const redStoneMat = new THREE.MeshStandardMaterial({ color: 0xa8503f, roughness: 0.8 });
   const woodPortalMat = new THREE.MeshStandardMaterial({ color: 0x5a3a22, roughness: 0.72 });
 

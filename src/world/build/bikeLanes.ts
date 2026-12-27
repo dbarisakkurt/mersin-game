@@ -1,9 +1,12 @@
 /** Paints the bicycle lanes: blue surface, white lines and a bicycle with an arrow every few metres. */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { BIKE_LANES } from '../bikeLanes';
+import { BIKE_LANES, type BikeLane } from '../bikeLanes';
+import { CROSSWALK_DEPTH, CROSSWALKS } from '../crosswalks';
+import { onRoad } from '../roadNetwork';
 import type { GroundPainter } from './ground';
 import type { CityMaterials } from './materials';
+import { stretches } from './roads';
 
 const ICON_STEP = 22;
 const STROKE = 0.075;
@@ -31,16 +34,32 @@ function createIcon(): THREE.BufferGeometry {
   return icon.scale(1, STRETCH, 1).rotateX(-Math.PI / 2);
 }
 
+/** Stretches of a lane between the junctions and the zebra crossings. */
+function openStretches({ road, from, to, offset, crossings }: BikeLane): Array<[number, number]> {
+  if (!crossings) return [[from, to]];
+  const half = CROSSWALK_DEPTH / 2 + 0.4;
+  const cuts = CROSSWALKS.filter((crosswalk) => crosswalk.road === road).map(({ s }) => s).sort((a, b) => a - b);
+  return stretches(road, offset, (x, z) => !onRoad(x, z, 0.5, road), 1).flatMap(([start, end]) => {
+    const inside = cuts.filter((s) => s > start - half && s < end + half);
+    return [start, ...inside.map((s) => s + half)]
+      .map((begin, i): [number, number] => [Math.max(from, begin), Math.min(to, i < inside.length ? inside[i] - half : end)])
+      .filter(([begin, stop]) => stop - begin > 3);
+  });
+}
+
 export function paintBikeLanes(ground: GroundPainter, materials: CityMaterials): void {
   const icon = createIcon();
-  for (const { road: { path }, side, from, to, width, offset } of BIKE_LANES) {
-    // One layer above the markings and repairs of the road itself
-    ground.addRibbon('marking', materials.bikePath, path, from, to, offset, width);
-    ground.addRibbon('crosswalk', materials.white, path, from, to, offset - side * (width / 2), 0.2);
-    ground.addRibbon('crosswalk', materials.white, path, from, to, offset + side * (width / 2 - 0.08), 0.1);
-    for (let s = from + 5; s < to - 5; s += ICON_STEP) {
-      const { x, z, dx, dz } = path.beside(s, offset);
-      ground.add('crosswalk', materials.white, icon.clone().rotateY(Math.atan2(-side * dx, -side * dz)).translate(x, 0, z));
+  for (const lane of BIKE_LANES) {
+    const { road: { path }, side, width, offset } = lane;
+    for (const [from, to] of openStretches(lane)) {
+      // One layer above the markings and repairs of the road itself
+      ground.addRibbon('marking', materials.bikePath, path, from, to, offset, width);
+      ground.addRibbon('crosswalk', materials.white, path, from, to, offset - side * (width / 2), 0.2);
+      ground.addRibbon('crosswalk', materials.white, path, from, to, offset + side * (width / 2 - 0.08), 0.1);
+      for (let s = from + 5; s < to - 5; s += ICON_STEP) {
+        const { x, z, dx, dz } = path.beside(s, offset);
+        ground.add('crosswalk', materials.white, icon.clone().rotateY(Math.atan2(-side * dx, -side * dz)).translate(x, 0, z));
+      }
     }
   }
 }

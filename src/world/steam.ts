@@ -1,5 +1,6 @@
 /** Steam over the food stands. */
 import * as THREE from 'three';
+import { nightLevel } from './night';
 
 const PUFFS = 16;
 const LIFE = 2.6;
@@ -29,15 +30,17 @@ function steamMaterial(): THREE.ShaderMaterial {
         gl_Position = projectionMatrix * mvPosition;
       }`,
     fragmentShader: `
+      uniform float uNight;
       varying float vAge;
       void main() {
         float d = length(gl_PointCoord - 0.5);
         float alpha = (1.0 - smoothstep(0.05, 0.5, d)) * smoothstep(0.0, 0.12, vAge) * (1.0 - vAge) * 0.3;
         if (alpha < 0.005) discard;
-        gl_FragColor = vec4(vec3(0.96), alpha);
+        gl_FragColor = vec4(vec3(1.0) * mix(1.0, 0.1, uNight), alpha);
       }`,
   });
   material.uniforms.uTime = steamTime;
+  material.uniforms.uNight = nightLevel;
   return material;
 }
 
